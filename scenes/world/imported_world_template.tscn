@@ -4,6 +4,7 @@
 
 [node name="ImportedWorld" type="Node3D"]
 script = ExtResource("1")
+boat_spawn_yaw_degrees = 180.0
 world_id = "imported_world_v1"
 use_prototype_environment = false
 use_collision_landing = true

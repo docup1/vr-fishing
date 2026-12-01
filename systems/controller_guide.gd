@@ -44,7 +44,7 @@ func _draw_side(top: Vector2, left: bool, font: Font) -> void:
 	var rows: Array[String] = [
 		"Стик — ходьба" if left else "Стик — поворот",
 		"Нажать стик — ящик" if left else "A — книга / выбор",
-		"X — действие / выйти" if left else "B — удочка / вёсла",
+		"X — взять / действие" if left else "B — взять / убрать",
 		"Y — карта" if left else "Курок — заброс",
 		"Меню — пауза" if left else "Хват — держать удочку",
 	]
@@ -53,9 +53,9 @@ func _draw_side(top: Vector2, left: bool, font: Font) -> void:
 		draw_circle(top + Vector2(211, y - 6), 4, ACCENT)
 		draw_string(font, top + Vector2(222, y), rows[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, INK)
 	if left:
-		draw_string(font, top + Vector2(20, 357), "На острове стик двигает героя.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED)
+		draw_string(font, top + Vector2(20, 357), "Хват рядом с удочкой — взять.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED)
 	else:
-		draw_string(font, top + Vector2(20, 357), "Курок ведущей руки забрасывает.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED)
+		draw_string(font, top + Vector2(20, 357), "Курок руки с удочкой забрасывает.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED)
 
 func _button(font: Font, center: Vector2, caption: String) -> void:
 	draw_circle(center, 15, BUTTON)

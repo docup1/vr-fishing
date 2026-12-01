@@ -45,7 +45,7 @@ func run_test() -> void:
 	check(not game.vr_holding_oar[0], "releasing simulated grip releases oar")
 	game.left_handed = false
 	game._settings_system.apply()
-	game.rod_mode = true
+	game._vr_fishing_system.pick_up(1)
 	game.state = "reeling"
 	game.tuning.reel_direction = 1.0
 	game._vr_fishing_system.reset()
@@ -98,6 +98,21 @@ func run_test() -> void:
 	forward_release.keycode = KEY_UP
 	forward_release.pressed = false
 	Input.parse_input_event(forward_release)
+	game._end_attempt("")
+	game._update_vr_trigger(0.0)
+	game._vr_fishing_system.toggle_rod(1)
+	game._vr_fishing_system.pick_up(0)
+	game.state = "reeling"
+	game._vr_fishing_system.reset()
+	Input.parse_input_event(l_press)
+	await process_frame
+	game._update_vr_input(0.05)
+	Input.parse_input_event(i_press)
+	await process_frame
+	game._update_vr_input(0.05)
+	check(game.vr_reel_active, "opposite hand reels when left hand holds rod")
+	Input.parse_input_event(l_release)
+	Input.parse_input_event(i_release)
 	game._save_system.reset()
 	game.queue_free()
 	print("PASS: simulator, oar grip, stroke and boat movement" if failures == 0 else "Simulator failures: %d" % failures)

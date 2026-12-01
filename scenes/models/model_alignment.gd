@@ -10,6 +10,8 @@ extends Resource
 @export var oar_native_length := 1.597
 @export var catch_box_position := Vector3(0.815, -0.044, -0.77)
 @export var rod_vr_position := Vector3(0, -0.04, -0.10)
+@export var rod_vr_stow_position := Vector3(-0.50, 0.50, -0.72)
+@export var rod_vr_stow_rotation_degrees := Vector3(0, 190, 0)
 @export var rod_vr_rotation_degrees := Vector3(0, 90, 0)
 @export var rod_vr_model_offset := Vector3.ZERO
 @export var rod_vr_tip := Vector3(0, 0, -1.98)

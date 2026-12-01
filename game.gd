@@ -11,6 +11,7 @@ var user_reel_assist := false
 var vr_active := false
 var rod_mode := false
 var rod_dropped := false
+var vr_rod_hand := -1
 var vr_reel_active := false
 var vr_reel_rate := 0.0
 var cast_direction_override := Vector3.ZERO

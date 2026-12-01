@@ -164,6 +164,10 @@ func _interact() -> void:
 			game._show_message("Сначала останови лодку у берега.", 4)
 			return
 		if Vector2(game.boat.position.x - game.BOAT_MOORING.x, game.boat.position.z - game.BOAT_MOORING.z).length() < 2.2:
+			if game.vr_active and game.rod_mode:
+				game.rod_mode = false
+				game._vr_fishing_system.place_on_boat(false)
+				game._vr_fishing_system.reset()
 			game.riding = false
 			game.oar_auto_grab = [false, false]
 			game.boat_blocker.collision_layer = 1
@@ -194,6 +198,10 @@ func _interact() -> void:
 			if landing == null:
 				game._show_message("Остановись рядом с безопасным берегом.", 4)
 				return
+			if game.vr_active and game.rod_mode:
+				game.rod_mode = false
+				game._vr_fishing_system.place_on_boat(false)
+				game._vr_fishing_system.reset()
 			game.riding = false
 			game.oar_auto_grab = [false, false]
 			game.boat_blocker.collision_layer = 1

@@ -14,6 +14,7 @@ const ModelAlignment = preload("res://scenes/models/model_alignment.gd")
 @export_range(0.1, 1.0) var min_ground_normal_y := 0.75
 @export var player_spawn := Vector3(0, 0, 20)
 @export var boat_spawn := Vector3(0, 0, 1.8)
+@export var boat_spawn_yaw_degrees := 0.0
 @export var home_exit_spawn := Vector3(0, 0, 4.8)
 @export var book_position := Vector3(-2.5, 0, 21)
 @export var bed_position := Vector3(2.8, 0, 21)

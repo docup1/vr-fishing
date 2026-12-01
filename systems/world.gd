@@ -133,6 +133,7 @@ func _build_world() -> void:
 	game.boat.position = game.world_definition.boat_spawn
 	game.add_child(game.boat)
 	game.boat_hull = Node3D.new()
+	game.boat_hull.rotation.y = deg_to_rad(game.world_definition.boat_spawn_yaw_degrees)
 	game.boat.add_child(game.boat_hull)
 	var boat_asset = (load("res://GLB/Models/boat.glb") as PackedScene).instantiate() as Node3D
 	boat_asset.name = "DesignerBoat"
@@ -217,8 +218,9 @@ func _build_world() -> void:
 	# A simple rod stays visible at the bottom right of the view.
 	game.rod = Node3D.new()
 	if game.vr_active:
-		game.rod.position = alignment.rod_vr_position
-		game.right_controller.add_child(game.rod)
+		game.rod.position = alignment.rod_vr_stow_position
+		game.rod.rotation_degrees = alignment.rod_vr_stow_rotation_degrees
+		game.boat_hull.add_child(game.rod)
 	else:
 		game.rod.position = alignment.rod_desktop_position
 		game.camera.add_child(game.rod)

@@ -74,10 +74,10 @@ func run():
 	right_hand.force_grip_trigger()
 	game.left_handed = true
 	game._settings_system.apply()
-	check(game.rod.get_parent() == game.left_controller, "left-handed option attaches rod to left controller")
+	check(game.rod.get_parent() == game.boat_hull and game.rod.position.x > 0.0, "left-handed option places rod on left side of boat")
 	game.left_handed = false
 	game._settings_system.apply()
-	check(game.rod.get_parent() == game.right_controller, "right-handed option restores rod")
+	check(game.rod.get_parent() == game.boat_hull and game.rod.position.x < 0.0, "right-handed option places rod on right side of boat")
 	game._save_system.reset()
 	game.queue_free()
 	print("PASS: model orientation and dimensions" if failures == 0 else "FAIL: model orientation and dimensions")

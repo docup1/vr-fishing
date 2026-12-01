@@ -20,9 +20,6 @@ func save_settings():
 func apply():
 	var bus = AudioServer.get_bus_index("Master")
 	if bus >= 0: AudioServer.set_bus_volume_linear(bus, game.user_volume)
-	if game.vr_active and not game.rod_dropped and is_instance_valid(game.rod):
-		var controller = game.left_controller if game.left_handed else game.right_controller
-		if game.rod.get_parent() != controller:
-			game.rod.reparent(controller, false)
-			game._vr_fishing_system.reset()
+	if game.vr_active and not game.rod_mode and is_instance_valid(game.rod):
+		game._vr_fishing_system.place_on_boat(false)
 	game._position_vr_ui()

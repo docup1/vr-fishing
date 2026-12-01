@@ -34,7 +34,8 @@ func _water_position(offset: Vector2) -> Vector3:
 
 func _update_fishing_visuals() -> void:
 	if game.state not in ["casting", "waiting", "bite", "reeling"]:
-		game.rod.rotation = game.rod.rotation.lerp(Vector3.ZERO, 0.08)
+		if not game.vr_active or game.rod_mode:
+			game.rod.rotation = game.rod.rotation.lerp(Vector3.ZERO, 0.08)
 		return
 	if game.state == "reeling":
 		game.holding_zone.position = _water_position(game.fishing_aim)

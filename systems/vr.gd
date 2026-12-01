@@ -108,7 +108,7 @@ func _on_vr_left_button(action: String) -> void:
 	if action == "ax_button" and game.state == "dialogue":
 		game._choose_dialogue(2)
 	elif action == "ax_button" and game.state == "idle" and not game.book_open and not game.map_open:
-		game._interact()
+		if not game._vr_fishing_system.pick_up(0): game._interact()
 	elif action == "by_button" and game.state == "idle":
 		game.map_open = not game.map_open
 		if game.map_open:
@@ -144,7 +144,7 @@ func _on_vr_right_button(action: String) -> void:
 	elif action == "by_button" and game.state == "dialogue":
 		game._choose_fish(false)
 	elif action == "by_button" and game.riding and game.state == "idle":
-		game._vr_fishing_system.toggle_rod()
+		game._vr_fishing_system.toggle_rod(1)
 	elif action == "by_button" and game.riding and game.state in ["casting", "waiting", "bite", "reeling"]:
 		game._end_attempt("Попытка отменена. Удочка осталась в руках.")
 		game._vr_fishing_system.reset()
@@ -156,8 +156,8 @@ func _update_vr_input(delta: float) -> void:
 	_update_vr_rowing(delta)
 	if game.vr_simulator:
 		if game.rod_mode:
-			var rod_controller = game.left_controller if game.left_handed else game.right_controller
-			var reel_controller = game.right_controller if game.left_handed else game.left_controller
+			var rod_controller: XRController3D = game._vr_fishing_system.rod_controller()
+			var reel_controller: XRController3D = game._vr_fishing_system.reel_controller()
 			game.vr_reel_active = false
 			game.vr_reel_rate = 0.0
 			game._vr_fishing_system._update_motion(game.xr_origin.to_local(rod_controller.global_position), delta)
@@ -167,7 +167,7 @@ func _update_vr_input(delta: float) -> void:
 	else:
 		_update_watch_input()
 		game._vr_fishing_system.update(delta)
-		var rod_controller: XRController3D = game.left_controller if game.left_handed else game.right_controller
+		var rod_controller: XRController3D = game._vr_fishing_system.rod_controller()
 		_update_vr_trigger(rod_controller.get_float("trigger") if game.rod_mode and rod_controller.get_is_active() else 0.0)
 	var stick = Vector2(float(Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_LEFT)), float(Input.is_key_pressed(KEY_UP)) - float(Input.is_key_pressed(KEY_DOWN))) if game.vr_simulator and game.state == "reeling" else (Vector2.ZERO if game.vr_simulator else game.right_controller.get_vector2("primary"))
 	if game.vr_simulator and game.state == "reeling" and game.sim_joy_id >= 0:
@@ -204,7 +204,7 @@ func _update_vr_trigger(value: float) -> void:
 	elif value >= game.VR_TRIGGER_PRESS:
 		game.vr_trigger_pressed = true
 		if game.rod_mode and game.riding and game.state == "idle" and not game.book_open and not game.map_open:
-			var rod_controller: XRController3D = game.left_controller if game.left_handed else game.right_controller
+			var rod_controller: XRController3D = game._vr_fishing_system.rod_controller()
 			var cast_direction: Vector3 = game.rod_tip.global_position - rod_controller.global_position
 			cast_direction.y = 0.0
 			if cast_direction.length_squared() > 0.01:
@@ -280,7 +280,7 @@ func _update_vr_rowing(delta: float) -> void:
 		fx.scale = Vector3.ONE * (0.9 + absf(hand_force) * 0.45)
 		game.vr_row_strength += game.vr_oar_force[index] * 0.6
 	game.vr_row_strength = clampf(game.vr_row_strength, 0.0, 1.0)
-	game.rod.visible = game.rod_mode or game.rod_dropped
+	game.rod.visible = true
 
 func haptic_strength(intensity: float) -> float:
 	return clampf(intensity * game.tuning.haptics * game.user_haptic_scale * XRToolsUserSettings.haptics_scale, 0.0, 1.0)
@@ -341,7 +341,7 @@ func _update_sim_gamepad(delta: float) -> void:
 func _update_simulated_hands(delta: float) -> void:
 	var controllers = [game.left_controller, game.right_controller]
 	# The reel hand depends on the rod hand's current transform.
-	var indices = ([0, 1] if game.left_handed else [1, 0]) if game.rod_mode else [0, 1]
+	var indices = ([0, 1] if game.vr_rod_hand == 0 else [1, 0]) if game.rod_mode else [0, 1]
 	for index in indices:
 		var controller: XRController3D = controllers[index]
 		var oar = game.boat_hull.get_node("RightOar" if index == 0 else "LeftOar") as Node3D
@@ -352,7 +352,7 @@ func _update_simulated_hands(delta: float) -> void:
 			if game.sim_joy_id >= 0:
 				horizontal = Input.get_joy_axis(game.sim_joy_id, JOY_AXIS_LEFT_X if index == 0 else JOY_AXIS_RIGHT_X)
 				vertical = -Input.get_joy_axis(game.sim_joy_id, JOY_AXIS_LEFT_Y if index == 0 else JOY_AXIS_RIGHT_Y)
-			var reel_index = 1 if game.left_handed else 0
+			var reel_index = 1 - game.vr_rod_hand
 			if game.state == "reeling" and index == reel_index:
 				# The simulated stick moves this hand around the reel in its local plane.
 				horizontal += float(Input.is_key_pressed(KEY_L)) - float(Input.is_key_pressed(KEY_J))
@@ -367,7 +367,7 @@ func _update_simulated_hands(delta: float) -> void:
 				horizontal += float(Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_LEFT))
 				vertical += float(Input.is_key_pressed(KEY_UP)) - float(Input.is_key_pressed(KEY_DOWN))
 			if absf(horizontal) > 0.15: game.sim_hand_offsets[index].x = clampf(game.sim_hand_offsets[index].x + horizontal * delta * 2.0, -0.5, 0.5)
-			var rod_index = 0 if game.left_handed else 1
+			var rod_index = game.vr_rod_hand
 			if index == rod_index and game.state == "idle":
 				if absf(vertical) > 0.15: game.sim_hand_offsets[index].z = clampf(game.sim_hand_offsets[index].z - vertical * delta * 2.0, -0.5, 0.5)
 			elif absf(vertical) > 0.15:

@@ -69,7 +69,7 @@ func _update_fishing(delta: float) -> void:
 				game.bite_seconds = 3.5
 				game._audio_system.play_bite()
 				if game.vr_active:
-					game._vr_system.hand_haptic(0 if game.left_handed else 1, 0.65, 0.18)
+					game._vr_system.hand_haptic(game.vr_rod_hand if game.vr_rod_hand in [0, 1] else 1, 0.65, 0.18)
 				game._show_message("ПОКЛЁВКА! Нажми F, чтобы подсечь!", 3.5)
 		"bite":
 			game.bite_seconds -= delta

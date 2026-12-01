@@ -19,7 +19,7 @@ func run_test() -> void:
 	check(game.camera is XRCamera3D, "tracked stereo camera")
 	check(game.left_controller.tracker == "left_hand" and game.right_controller.tracker == "right_hand", "controller trackers")
 	check(game.vr_hand_anchors.size() == 2 and game.vr_hand_anchors[0].collision_mask == 1, "physical hand anchors collide with world")
-	check(game.rod.get_parent() == game.right_controller, "rod follows controller")
+	check(game.rod.get_parent() == game.boat_hull and game.rod.visible, "rod starts on the boat within reach of either hand")
 	check(game.fish_model.name == "Fish1" and game.fish_model.get_child_count() >= 2, "downloaded fish is used in catch dialogue")
 	var rod_model := game.rod.get_child(0) as Node3D
 	check(rod_model.basis.x.normalized().dot(Vector3.FORWARD) > 0.99 and game.rod_tip.position.z < -1.5, "VR rod points forward and line starts at its tip")

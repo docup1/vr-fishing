@@ -13,7 +13,8 @@ func run() -> void:
 	game.riding = true
 	game.rod_mode = false
 	game.player.position = game.boat.position + Vector3(0, game.tuning.seat_height, 0)
-	game.player.rotation.y = PI
+	game.player.rotation.y = game.boat_hull.rotation.y + PI
+	game.vr_boat_last_yaw = game.boat_hull.rotation.y
 	game.camera.rotation = Vector3(-0.9, 0, 0)
 	game.oar_auto_grab = [true, true]
 	await create_timer(0.5).timeout

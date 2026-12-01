@@ -4,3 +4,4 @@
 
 [node name="PrototypeWorldDefinition" type="Node3D"]
 script = ExtResource("1")
+boat_spawn_yaw_degrees = 180.0

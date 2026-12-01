@@ -8,7 +8,7 @@ if (-not (Get-Command $Godot -ErrorAction SilentlyContinue)) {
     exit 1
 }
 $tests = @(
-    "flow.gd", "vr_flow.gd", "simulator_flow.gd", "vr_fishing_playthrough.gd", "tuning_flow.gd",
+    "flow.gd", "vr_flow.gd", "simulator_flow.gd", "vr_fishing_playthrough.gd", "vr_rod_hands.gd", "tuning_flow.gd",
     "persistence_flow.gd", "vr_gestures.gd", "narrative_flow.gd",
     "model_contract.gd", "desktop_model_contract.gd", "model_alignment.gd", "world_flow.gd",
     "story_content.gd", "story_layout.gd", "boss_zones.gd", "gui_controller_guide.gd", "remote_tuning_flow.gd"

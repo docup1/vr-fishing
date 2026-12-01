@@ -145,7 +145,14 @@ func _load_game() -> bool:
 	if not game.vr_active and desktop_view is Array and desktop_view.size() == 2:
 		game.player.rotation.y = float(desktop_view[0])
 		game.camera.rotation.x = clampf(float(desktop_view[1]), -1.25, 1.1)
-	game.boat_hull.rotation.y = 0.0 if moved_world else float(data.get("boat_yaw", 0.0))
+	var saved_boat_yaw := float(data.get("boat_yaw", 0.0))
+	var default_boat_yaw := deg_to_rad(game.world_definition.boat_spawn_yaw_degrees)
+	var at_old_mooring: bool = Vector2(game.boat.position.x - game.world_definition.boat_spawn.x, game.boat.position.z - game.world_definition.boat_spawn.z).length() < 2.2
+	game.boat_hull.rotation.y = default_boat_yaw if moved_world or (at_old_mooring and absf(angle_difference(saved_boat_yaw, 0.0)) < 0.05) else saved_boat_yaw
+	if game.vr_active and game.rod_mode:
+		game.rod_mode = false
+		game._vr_fishing_system.place_on_boat(false)
+		game._vr_fishing_system.reset()
 	game.riding = false if moved_world else bool(data.get("riding", false))
 	game.boat_blocker.collision_layer = 0 if game.riding else 1
 	game.boat_velocity = Vector3.ZERO
