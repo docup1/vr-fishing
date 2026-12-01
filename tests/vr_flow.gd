@@ -97,6 +97,7 @@ func run_test() -> void:
 	check(not game._update_oar_grab(0, grip_point.global_position, false, true), "releasing grip releases the oar")
 	check(oar.get_parent() == game.boat_hull and oar.position.is_equal_approx(pivot_before), "released oar stays attached to the boat")
 	var backward_local: Vector3 = game.xr_origin.global_basis.inverse() * -game.boat_hull.global_basis.z.normalized()
+	game.tuning.stroke_direction = 1.0
 	check(game._row_hand_strength(0, Vector3.ZERO, true, 0.05) == 0.0, "grabbing an oar does not create a stroke")
 	var stroke: float = game._row_hand_strength(0, backward_local * 0.08, true, 0.05)
 	check(stroke > 0.5, "pulling the tracked hand backward creates a stroke")
@@ -105,6 +106,11 @@ func run_test() -> void:
 	check(game._row_hand_strength(0, Vector3.ZERO, true, 0.05) == 0.0, "regrabbing resets the hand sample")
 	check(game._row_hand_strength(0, backward_local * 2.0, true, 0.2) == 0.0, "tracking gap does not create rowing force")
 	check(game._row_hand_strength(0, backward_local * 2.0, true, 0.05) == 0.0, "stationary hand after a tracking gap does not create a stroke")
+	game._row_hand_strength(0, Vector3.ZERO, false, 0.05)
+	game._row_hand_strength(0, Vector3.ZERO, true, 0.05)
+	game.tuning.stroke_direction = -1.0
+	check(game._row_hand_strength(0, backward_local * 0.08, true, 0.05) < -0.5, "stroke direction can be inverted while VR is running")
+	game.tuning.stroke_direction = 1.0
 	check(game._oar_water_force(1.0, -0.1, true) == 0.0, "raised blade creates no thrust")
 	check(game._oar_water_force(-1.0, 0.3, true) < 0.0, "submerged reverse stroke creates reverse thrust")
 	game.boat.position = Vector3(0, 0, -5)

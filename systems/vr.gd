@@ -226,7 +226,7 @@ func _row_hand_strength(index: int, local_position: Vector3, gripping: bool, del
 	var forward = game.boat_hull.global_basis.z
 	forward.y = 0.0
 	forward = forward.normalized()
-	return clampf(-hand_velocity.dot(forward) / 1.2, -1.0, 1.0)
+	return clampf(-hand_velocity.dot(forward) / 1.2, -1.0, 1.0) * game.tuning.stroke_direction
 
 func _update_vr_rowing(delta: float) -> void:
 	var can_row = game.riding and game.state == "idle" and not game.rod_mode and not game.book_open and not game.map_open

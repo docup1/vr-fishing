@@ -12,6 +12,7 @@ func run():
 	root.add_child(game)
 	await process_frame
 	game.tuning = game.tuning_defaults.duplicate()
+	check(game.tuning.stroke_direction == -1.0, "new VR profile uses corrected stroke direction")
 	game._apply_tuning_geometry()
 	game._tuning_toggle()
 	check(game.tuning_open, "open developer panel")

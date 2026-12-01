@@ -2,6 +2,7 @@ extends RefCounted
 
 const SCHEMA := {
 	"acceleration": ["Усилие гребка (коэффициент)", 0.1, 15.0, 0.1, 3.5],
+	"stroke_direction": ["Направление гребка (−1 / +1)", -1.0, 1.0, 2.0, -1.0],
 	"player_mass": ["Масса игрока (кг)", 30.0, 200.0, 5.0, 80.0],
 	"boat_mass": ["Масса лодки (кг)", 10.0, 200.0, 5.0, 50.0],
 	"drag": ["Сопротивление", 0.0, 5.0, 0.05, 0.55],
@@ -129,6 +130,7 @@ func _reset_defaults() -> void:
 func _slider_changed(value: float, key: String) -> void:
 	game.tuning_index = game.tuning.keys().find(key)
 	game.tuning[key] = value
+	if key == "stroke_direction": game.tuning[key] = 1.0 if value >= 0.0 else -1.0
 	if key in ["oar_width", "oar_height", "oar_rest_angle", "grip_length", "blade_length"]:
 		game._apply_tuning_geometry()
 	update_panel()
@@ -138,7 +140,7 @@ func set_remote_value(key: String, value: Variant) -> bool:
 		return false
 	var bounds: Array = SCHEMA[key]
 	game.tuning[key] = clampf(float(value), bounds[1], bounds[2])
-	if key == "reel_direction": game.tuning[key] = 1.0 if float(value) >= 0.0 else -1.0
+	if key in ["reel_direction", "stroke_direction"]: game.tuning[key] = 1.0 if float(value) >= 0.0 else -1.0
 	if key in ["oar_width", "oar_height", "oar_rest_angle", "grip_length", "blade_length"]:
 		# Remote adjustments must be visible while rowing. The next tracked hand
 		# sample will orient the shaft around its unchanged boat-side pivot.
@@ -212,6 +214,7 @@ func adjust(direction: int) -> void:
 	var key: String = keys[game.tuning_index]
 	var data: Array = SCHEMA[key]
 	game.tuning[key] = clampf(float(game.tuning[key]) + direction * data[3], data[1], data[2])
+	if key == "stroke_direction": game.tuning[key] = 1.0 if game.tuning[key] >= 0.0 else -1.0
 	if key in ["oar_width", "oar_height", "oar_rest_angle", "grip_length", "blade_length"]:
 		game._apply_tuning_geometry()
 	update_panel()
@@ -272,7 +275,7 @@ func load_profile() -> void:
 		if data.has(key) and (data[key] is float or data[key] is int):
 			var bounds: Array = SCHEMA[key]
 			game.tuning[key] = clampf(float(data[key]), bounds[1], bounds[2])
-			if key == "reel_direction": game.tuning[key] = 1.0 if float(data[key]) >= 0.0 else -1.0
+			if key in ["reel_direction", "stroke_direction"]: game.tuning[key] = 1.0 if float(data[key]) >= 0.0 else -1.0
 	if old_oars:
 		game.tuning.oar_height = SCHEMA.oar_height[4]
 		game.tuning.oar_rest_angle = SCHEMA.oar_rest_angle[4]
@@ -309,13 +312,16 @@ func import_profile() -> void:
 	var imported := {}
 	for key in SCHEMA:
 		var value: Variant = values.get(key)
+		if key == "stroke_direction" and value == null:
+			imported[key] = SCHEMA[key][4]
+			continue
 		if not (value is int or value is float) or not is_finite(float(value)):
 			game.tuning_feedback = "В файле отсутствует параметр: " + key
 			update_panel()
 			return
 		var bounds: Array = SCHEMA[key]
 		imported[key] = clampf(float(value), bounds[1], bounds[2])
-		if key == "reel_direction": imported[key] = 1.0 if float(value) >= 0.0 else -1.0
+		if key in ["reel_direction", "stroke_direction"]: imported[key] = 1.0 if float(value) >= 0.0 else -1.0
 	game.tuning = imported
 	game._apply_tuning_geometry()
 	if not game.tuning_geometry_pending: game.tuning_feedback = "Импорт готов. F5 / Y — сохранить профиль"

@@ -13,6 +13,7 @@ func run_test() -> void:
 	await process_frame
 	check(game.vr_simulator and game.vr_active and not root.use_xr, "simulator starts without XR hardware")
 	check(game.save_path.begins_with("user://sim_test_"), "simulator uses isolated test save")
+	game.tuning.stroke_direction = 1.0
 	game.player.position = Vector3(0, 0, 5)
 	game._on_vr_left_button("ax_button")
 	check(game.riding, "simulator boards boat")

@@ -46,6 +46,8 @@ func run() -> void:
 	var changed: String = await request("POST", "/api/set", '{"key":"oar_height","value":0.6}')
 	check(changed.begins_with("HTTP/1.1 200") and is_equal_approx(game.tuning.oar_height, 0.6), "PC slider changes live game state")
 	check(is_equal_approx(game.boat_hull.get_node("LeftOar").position.y, 0.6), "oar geometry updates even while both hands hold it")
+	var direction: String = await request("POST", "/api/set", '{"key":"stroke_direction","value":1}')
+	check(direction.begins_with("HTTP/1.1 200") and game.tuning.stroke_direction == 1.0, "PC panel reverses rowing direction without restarting VR")
 	var invalid: String = await request("POST", "/api/set", '{"key":"unknown","value":3}')
 	check(invalid.begins_with("HTTP/1.1 400") and is_equal_approx(game.tuning.oar_height, 0.6), "invalid control cannot alter tuning")
 	game._save_system.reset()

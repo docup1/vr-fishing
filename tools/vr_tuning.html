@@ -23,16 +23,16 @@
   @media(max-width:600px){body{padding:14px}.header{display:block}.badge{display:inline-block;margin-top:12px}.row{grid-template-columns:1fr 130px 55px}}
 </style>
 <div class="header"><div><h1>Настройка VR-физики</h1><p>Меняйте параметры здесь, пока игра работает в шлеме.</p></div><div id="connection" class="badge offline">Подключение…</div></div>
-<section style="margin-bottom:16px"><div class="metrics"><div class="metric"><small>Скорость лодки</small><strong id="speed">—</strong></div><div class="metric"><small>Усилие левое / правое</small><strong id="force">—</strong></div><div class="metric"><small>Глубина лопастей</small><strong id="depth">—</strong></div></div><p id="status">Ожидание данных…</p><div class="actions"><button id="profile">Профиль: …</button><button id="save">Сохранить профиль</button><button id="reset">Сбросить параметры</button></div><div id="feedback"></div></section>
+<section style="margin-bottom:16px"><div class="metrics"><div class="metric"><small>Скорость лодки</small><strong id="speed">—</strong></div><div class="metric"><small>Усилие левое / правое</small><strong id="force">—</strong></div><div class="metric"><small>Глубина лопастей</small><strong id="depth">—</strong></div></div><p id="status">Ожидание данных…</p><div class="actions"><button id="invert">Поменять направление гребка</button><button id="profile">Профиль: …</button><button id="save">Сохранить профиль</button><button id="reset">Сбросить параметры</button></div><div id="feedback"></div></section>
 <div id="groups" class="grid"></div>
 <script>
 const groups = [
   ['Весла и посадка', ['oar_width','oar_height','oar_rest_angle','grip_length','blade_length','seat_height','grab_radius']],
-  ['Движение лодки', ['acceleration','player_mass','boat_mass','drag','turn','turn_drag','max_speed','water_depth']],
+  ['Движение лодки', ['stroke_direction','acceleration','player_mass','boat_mass','drag','turn','turn_drag','max_speed','water_depth']],
   ['Рыбалка и отклик', ['hook_velocity','reel_radius','reel_speed','reel_direction','haptics']]
 ];
 const sliders = new Map(), pending = new Map(), dragging = new Set();
-let connected = false;
+let connected = false, strokeDirection = -1;
 async function api(path, body){
   const response = await fetch(path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'});
   const result = await response.json();
@@ -76,6 +76,8 @@ async function refresh(){
     document.getElementById('depth').textContent=state.depth.map(x=>Number(x).toFixed(2)).join(' / ')+' м';
     document.getElementById('status').textContent=(state.riding?'В лодке':'Вне лодки')+' · Хват: '+state.holding.map(x=>x?'да':'нет').join(' / ')+(state.geometry_pending?' · Геометрия ожидает отпускания весел':'');
     document.getElementById('profile').textContent='Профиль: '+state.profile_name;
+    strokeDirection=Number(state.values.stroke_direction);
+    document.getElementById('invert').textContent='Поменять направление гребка (сейчас '+(strokeDirection<0?'−1':'+1')+')';
     document.getElementById('feedback').textContent=state.feedback||'Изменения действуют сразу. Кнопка сохранения нужна, чтобы они остались после перезапуска.';
     connected=true;
   }catch(error){
@@ -85,6 +87,7 @@ async function refresh(){
 }
 async function action(name){try{await api('/api/action',{action:name});await refresh();}catch(error){document.getElementById('feedback').textContent=error.message;}}
 document.getElementById('profile').onclick=()=>action('next_profile');
+document.getElementById('invert').onclick=()=>sendValue('stroke_direction',-strokeDirection);
 document.getElementById('save').onclick=()=>action('save');
 document.getElementById('reset').onclick=()=>action('reset');
 refresh();setInterval(()=>{if(connected||!pending.size)refresh();},450);
