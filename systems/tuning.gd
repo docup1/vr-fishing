@@ -11,14 +11,14 @@ const SCHEMA := {
 	"grab_radius": ["Радиус хвата (м)", 0.1, 1.2, 0.05, 0.65],
 	"water_depth": ["Полное погружение (м)", 0.03, 1.0, 0.01, 0.15],
 	"oar_width": ["Ширина уключин (м)", 0.6, 1.6, 0.05, 0.98],
-	"oar_height": ["Высота уключин (м)", 0.3, 1.2, 0.05, 0.65],
-	"oar_rest_angle": ["Начальный угол вёсел (°)", 15.0, 80.0, 1.0, 48.7],
+	"oar_height": ["Высота уключин (м)", 0.3, 1.2, 0.05, 0.50],
+	"oar_rest_angle": ["Начальный угол вёсел (°)", 10.0, 80.0, 1.0, 15.0],
 	"grip_length": ["Длина рукояти (м)", 0.4, 1.2, 0.05, 0.70],
 	"blade_length": ["Длина до лопасти (м)", 0.8, 2.0, 0.05, 1.306],
 	"seat_height": ["Высота сиденья (м)", 0.1, 1.2, 0.05, 0.5],
 	"haptics": ["Сила вибрации", 0.0, 2.0, 0.1, 1.0],
 	"hook_velocity": ["Скорость подсечки (м/с)", 0.2, 3.0, 0.1, 0.7],
-	"reel_radius": ["Радиус катушки (м)", 0.1, 0.5, 0.02, 0.28],
+	"reel_radius": ["Радиус движения руки у катушки (м)", 0.1, 0.6, 0.02, 0.46],
 	"reel_speed": ["Чувствительность катушки", 0.1, 3.0, 0.1, 0.4],
 	"reel_direction": ["Направление катушки (+1/-1)", -1.0, 1.0, 2.0, 1.0],
 }
@@ -250,11 +250,19 @@ func load_profile() -> void:
 	if not FileAccess.file_exists(path()): return
 	var data = JSON.parse_string(FileAccess.get_file_as_string(path()))
 	if not data is Dictionary: return
+	# Old defaults put both handles around eye level. Keep intentional custom
+	# profiles, but migrate the exact former factory settings on this device.
+	var old_oars: bool = is_equal_approx(float(data.get("oar_height", -1.0)), 0.65) and is_equal_approx(float(data.get("oar_rest_angle", -1.0)), 48.7)
 	for key in game.tuning:
 		if data.has(key) and (data[key] is float or data[key] is int):
 			var bounds: Array = SCHEMA[key]
 			game.tuning[key] = clampf(float(data[key]), bounds[1], bounds[2])
 			if key == "reel_direction": game.tuning[key] = 1.0 if float(data[key]) >= 0.0 else -1.0
+	if old_oars:
+		game.tuning.oar_height = SCHEMA.oar_height[4]
+		game.tuning.oar_rest_angle = SCHEMA.oar_rest_angle[4]
+	if is_equal_approx(float(data.get("reel_radius", -1.0)), 0.28):
+		game.tuning.reel_radius = SCHEMA.reel_radius[4]
 
 func save_profile() -> void:
 	var file = FileAccess.open(path(), FileAccess.WRITE)

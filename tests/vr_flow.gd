@@ -67,12 +67,16 @@ func run_test() -> void:
 	game._on_vr_left_button("ax_button")
 	check(game.riding, "X boards boat")
 	check(is_equal_approx(game.boat_hull.rotation.y, boat_yaw_before_boarding), "boarding does not turn the boat toward the player's gaze")
-	check(Vector2(game.camera.global_position.x - game.boat.global_position.x, game.camera.global_position.z - game.boat.global_position.z).length() < 0.001, "boarding centers the tracked head over the boat")
+	var seat: Vector3 = game.boat.global_position + Basis(Vector3.UP, game.boat_hull.rotation.y) * Vector3(0, 0, -0.75)
+	check(Vector2(game.camera.global_position.x - seat.x, game.camera.global_position.z - seat.z).length() < 0.001, "boarding places the tracked head at the rowing seat")
+	check(absf(angle_difference(game.player.rotation.y, game.boat_hull.rotation.y + PI)) < 0.001, "boarding faces the bow")
+	check(absf(game.camera.global_position.y - game._boat_system._seated_eye_height()) < 0.001, "VR eye height is calibrated to a seated position")
 	var player_yaw_before: float = game.player.rotation.y
 	game.boat_hull.rotation.y += 0.4
 	game._update_boat_pose(0.016)
 	check(absf(angle_difference(player_yaw_before, game.player.rotation.y) - 0.4) < 0.001, "boat rotation carries player orientation")
-	check(Vector2(game.camera.global_position.x - game.boat.global_position.x, game.camera.global_position.z - game.boat.global_position.z).length() < 0.001, "boat rotation keeps head centered")
+	seat = game.boat.global_position + Basis(Vector3.UP, game.boat_hull.rotation.y) * Vector3(0, 0, -0.75)
+	check(Vector2(game.camera.global_position.x - seat.x, game.camera.global_position.z - seat.z).length() < 0.001, "boat rotation keeps the head over the seat")
 	var oar := game.boat_hull.get_node("RightOar") as Node3D
 	var pivot_before: Vector3 = oar.position
 	var grip_point := oar.get_node("GripPoint") as Node3D
@@ -126,7 +130,8 @@ func run_test() -> void:
 	game.boat_velocity = Vector3.ZERO
 	game._advance_boat(1.0, Vector2(0, -1))
 	game._update_boat_pose(1.0)
-	check(Vector2(game.camera.global_position.x - game.boat.global_position.x, game.camera.global_position.z - game.boat.global_position.z).length() < 0.001, "tracked head stays with the moving boat")
+	seat = game.boat.global_position + Basis(Vector3.UP, game.boat_hull.rotation.y) * Vector3(0, 0, -0.75)
+	check(Vector2(game.camera.global_position.x - seat.x, game.camera.global_position.z - seat.z).length() < 0.001, "tracked head stays over the moving boat seat")
 	var bow_direction: Vector3 = game.boat_hull.global_basis.z
 	bow_direction.y = 0
 	check(bow_direction.normalized().dot(game.boat_velocity.normalized()) > 0.8, "boat bow faces its direction of travel")

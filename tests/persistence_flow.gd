@@ -35,7 +35,7 @@ func run():
 	game.vr_active = true
 	game.player.rotation.y = 0.2
 	game.camera.rotation.x = 0.1
-	check(game._save_system._load_game() and is_equal_approx(game.player.rotation.y, 0.2) and is_equal_approx(game.camera.rotation.x, 0.1), "desktop view does not override tracked VR orientation")
+	check(game._save_system._load_game() and absf(angle_difference(game.player.rotation.y, game.boat_hull.rotation.y + PI)) < 0.001 and is_equal_approx(game.camera.rotation.x, 0.1), "loaded VR rider faces the bow while tracked head orientation remains free")
 	game.vr_active = false
 	var save_absolute = ProjectSettings.globalize_path(game.save_path)
 	check(DirAccess.rename_absolute(save_absolute, save_absolute + ".bak") == OK, "simulate interruption during save replacement")

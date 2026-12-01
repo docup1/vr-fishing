@@ -41,12 +41,14 @@ func _make_controller(tracker_path: String) -> XRController3D:
 		var watch = game._world_system._mesh_from_asset("res://GLB/Models/watch.glb")
 		watch.name = "WristWatch"
 		watch.position = game.world_definition.model_alignment.watch_position
+		watch.rotation_degrees = game.world_definition.model_alignment.watch_rotation_degrees
 		hand.get_child(0).add_child(watch)
 		game.watch_label = Label3D.new()
 		game.watch_label.position = game.world_definition.model_alignment.watch_label_position
-		game.watch_label.rotation_degrees = game.world_definition.model_alignment.watch_label_rotation_degrees
-		game.watch_label.font_size = 24
-		game.watch_label.pixel_size = 0.001
+		game.watch_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		game.watch_label.no_depth_test = true
+		game.watch_label.font_size = 16
+		game.watch_label.pixel_size = 0.0005
 		game.watch_label.text = "08:00"
 		hand.get_child(0).add_child(game.watch_label)
 	var anchor = CharacterBody3D.new()
@@ -309,9 +311,14 @@ func _update_oar_grab(index: int, hand_position: Vector3, pressed: bool, can_row
 		if hand_position.distance_to(closest) <= game.tuning.grab_radius:
 			game.vr_holding_oar[index] = true
 	if game.vr_holding_oar[index]:
-		# The handle follows the hand around the fixed oarlock.
-		var direction = game.boat_hull.global_basis.inverse() * (hand_position - oar.global_position)
+		# One fixed oarlock is a two-axis joint. The shaft may pitch and sweep,
+		# but its handle cannot flip through the hull or rise above the seated head.
+		var direction: Vector3 = game.boat_hull.global_basis.inverse() * (hand_position - oar.global_position)
 		if direction.length_squared() > 0.01:
+			var inward := 1.0 if oar.name == "LeftOar" else -1.0
+			direction.x = inward * clampf(direction.x * inward, 0.20, 1.0)
+			direction.y = clampf(direction.y, -0.50, 0.40)
+			direction.z = clampf(direction.z, -0.55, 0.55)
 			oar.quaternion = Quaternion(Vector3.UP, direction.normalized())
 	return game.vr_holding_oar[index]
 

@@ -1,5 +1,8 @@
 extends RefCounted
 
+const SEATED_EYE_OFFSET := 0.55
+const VR_SEAT_OFFSET := Vector3(0, 0, -0.75)
+
 var game
 
 func _init(owner):
@@ -108,6 +111,9 @@ func _boat_blocked(pos: Vector2) -> bool:
 func _extra_draft() -> float:
 	return clampf((game.tuning.player_mass + game.tuning.boat_mass - 130.0) / 2800.0, -0.08, 0.15)
 
+func _seated_eye_height() -> float:
+	return game.world_definition.water_origin.y + 0.1 - _extra_draft() + game.tuning.seat_height + SEATED_EYE_OFFSET
+
 func _update_boat_pose(delta: float) -> void:
 	# Sample both ends and sides of the hull; the shader uses the same waves.
 	var yaw_basis = Basis(Vector3.UP, game.boat_hull.rotation.y)
@@ -139,15 +145,18 @@ func _update_boat_pose(delta: float) -> void:
 	if not game.riding:
 		return
 	if game.vr_active:
+		if game.vr_boat_head_height <= 0.0:
+			game.vr_boat_head_height = game.camera.global_position.y - game.player.global_position.y
 		var yaw_delta = angle_difference(game.vr_boat_last_yaw, game.boat_hull.rotation.y)
 		game.player.rotate_y(yaw_delta)
 		game.vr_boat_last_yaw = game.boat_hull.rotation.y
 		var head_offset = game.player.global_basis * game.vr_boat_head_offset
-		game.player.position = game.boat.position - Vector3(head_offset.x, 0, head_offset.z)
+		var seat = game.boat.position + Basis(Vector3.UP, game.boat_hull.rotation.y) * VR_SEAT_OFFSET
+		game.player.position = seat - Vector3(head_offset.x, 0, head_offset.z)
 	else:
 		game.player.position = game.boat.position
 	# Keep the camera level for comfort; only a small vertical bob follows the hull.
-	game.player.position.y = game.world_definition.water_origin.y + 0.1 - extra_draft + game.tuning.seat_height if game.vr_active else game.boat.position.y + game.tuning.seat_height + game.boat_hull.position.y
+	game.player.position.y = _seated_eye_height() - game.vr_boat_head_height if game.vr_active else game.boat.position.y + game.tuning.seat_height + game.boat_hull.position.y
 
 func _interact() -> void:
 	if game.riding:
@@ -206,11 +215,14 @@ func _interact() -> void:
 		game.player_velocity = Vector3.ZERO
 		game.boat_yaw_velocity = 0.0
 		if game.vr_active:
+			game.player.rotation.y = game.boat_hull.rotation.y + PI
 			var head_offset = game.camera.global_position - game.player.global_position
+			game.vr_boat_head_height = head_offset.y
 			game.vr_boat_head_offset = game.player.global_basis.inverse() * Vector3(head_offset.x, 0, head_offset.z)
 			game.vr_boat_last_yaw = game.boat_hull.rotation.y
-			game.player.position = game.boat.position - Vector3(head_offset.x, 0, head_offset.z)
-			game.player.position.y = game.world_definition.water_origin.y + 0.1 - _extra_draft() + game.tuning.seat_height
+			var seat = game.boat.position + Basis(Vector3.UP, game.boat_hull.rotation.y) * VR_SEAT_OFFSET
+			game.player.position = seat - Vector3(head_offset.x, 0, head_offset.z)
+			game.player.position.y = _seated_eye_height() - game.vr_boat_head_height
 		else:
 			game.player.position = game.boat.position + Vector3(0, game.tuning.seat_height + game.boat_hull.position.y, 0)
 		game._show_message("Руки у вёсел: приблизь контроллеры к рукоятям и греби. B — удочка." if game.vr_active else "Плыви к месту ловли или острову. M — карта, C — ящик.", 6)

@@ -84,6 +84,7 @@ var water_material: ShaderMaterial
 var water_time := 0.0
 var boat_velocity := Vector3.ZERO
 var vr_boat_head_offset := Vector3.ZERO
+var vr_boat_head_height := 0.0
 var vr_boat_last_yaw := 0.0
 var oar_water_fx: Array[Node3D] = []
 var player_velocity := Vector3.ZERO

@@ -35,6 +35,10 @@ func run():
 	system._update_motion(Vector3.ZERO, 0.02)
 	system._update_motion(Vector3(0,0.04,0), 0.02)
 	check(game.state == "reeling", "upward gesture hooks")
+	system._update_motion(Vector3(0,0.04,0), 0.02)
+	check(game.aim_destination.length() < 0.01, "rod aim begins at the centre of the water target")
+	system._update_motion(Vector3(0.3,0.04,0), 0.02)
+	check(game.aim_destination.length() > 0.5, "moving the rod hand steers the fishing target")
 	var center: Vector3 = game.reel_crank.position
 	game.vr_reel_active = false
 	system._update_reel_position(center + Vector3(0,0,0.10), 0.02)
@@ -46,6 +50,9 @@ func run():
 	check(not game.vr_reel_active, "opposite rotation does not reel")
 	system._update_reel_position(center + Vector3(1,0,0), 0.02)
 	check(not game.vr_reel_active, "hand away from reel cannot reel")
+	system._update_reel_position(center + Vector3(0,0,0.35), 0.02)
+	system._update_reel_position(center + Vector3(0,0.05,0.346), 0.02)
+	check(game.vr_reel_active, "a wider hand circle still turns the reel")
 	game.user_reel_assist = false
 	check(not system._apply_button_reel(1.0, 0.02), "trigger does not reel while accessibility option is disabled")
 	game.user_reel_assist = true

@@ -151,7 +151,9 @@ func _load_game() -> bool:
 	game.boat_velocity = Vector3.ZERO
 	game.boat_yaw_velocity = 0.0
 	if game.vr_active and game.riding:
+		game.player.rotation.y = game.boat_hull.rotation.y + PI
 		var offset: Vector3 = game.camera.global_position - game.player.global_position
+		game.vr_boat_head_height = offset.y
 		game.vr_boat_head_offset = game.player.global_basis.inverse() * Vector3(offset.x, 0, offset.z)
 		game.vr_boat_last_yaw = game.boat_hull.rotation.y
 	game._refresh_collection()

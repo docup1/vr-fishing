@@ -10,8 +10,8 @@ project_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 log_file=$(mktemp "${TMPDIR:-/tmp}/boxfish-check.XXXXXXXX") || exit 1
 trap 'rm -f -- "$log_file"' EXIT HUP INT TERM
 failures=0
-for test in flow.gd vr_flow.gd simulator_flow.gd tuning_flow.gd persistence_flow.gd vr_gestures.gd narrative_flow.gd model_contract.gd desktop_model_contract.gd model_alignment.gd world_flow.gd story_content.gd story_layout.gd boss_zones.gd; do
-    if [ "$test" = simulator_flow.gd ]; then
+for test in flow.gd vr_flow.gd simulator_flow.gd vr_fishing_playthrough.gd tuning_flow.gd persistence_flow.gd vr_gestures.gd narrative_flow.gd model_contract.gd desktop_model_contract.gd model_alignment.gd world_flow.gd story_content.gd story_layout.gd boss_zones.gd gui_controller_guide.gd; do
+    if [ "$test" = simulator_flow.gd ] || [ "$test" = gui_controller_guide.gd ]; then
         "$godot" --headless --path "$project_root" --xr-mode off --script "res://tests/$test" -- --simulate-vr >"$log_file" 2>&1
     else
         "$godot" --headless --path "$project_root" --xr-mode off --script "res://tests/$test" >"$log_file" 2>&1

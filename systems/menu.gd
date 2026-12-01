@@ -4,12 +4,14 @@ var game
 var root: Control
 var title: Label
 var status: Label
+var controller_guide: Control
 var buttons: Array[Button] = []
 var selection := 0
 var mode := ""
 var confirmation := ""
 var old_mouse_mode := Input.MOUSE_MODE_VISIBLE
 var settings_parent := "main"
+var controls_parent := "main"
 var vr_stick_ready := true
 
 func _init(owner):
@@ -35,6 +37,9 @@ func build():
 	status.add_theme_font_size_override("font_size", 16)
 	status.add_theme_color_override("font_color", Color(0.28, 0.27, 0.21))
 	column.add_child(status)
+	controller_guide = load("res://systems/controller_guide.gd").new() as Control
+	controller_guide.visible = false
+	column.add_child(controller_guide)
 	root.visible = false
 
 func show_main():
@@ -85,9 +90,12 @@ func update_vr_input() -> void:
 		vr_stick_ready = false
 
 func rebuild():
+	var column = title.get_parent()
 	for button in buttons:
+		column.remove_child(button)
 		button.queue_free()
 	buttons.clear()
+	controller_guide.visible = mode == "controls" and confirmation.is_empty()
 	var entries: Array = []
 	if confirmation != "":
 		title.text = "Начать заново?"
@@ -97,21 +105,24 @@ func rebuild():
 		title.text = "НАСТРОЙКИ"
 		status.text = "Нажмите на параметр, чтобы изменить"
 		entries = [["Громкость: %d%%" % int(game.user_volume * 100), "volume"], ["Вибрация: %d%%" % int(game.user_haptic_scale * 100), "haptics"], ["Расстояние интерфейса: %.1f м" % game.ui_distance, "ui_distance"], ["Ведущая рука: %s" % ("левая" if game.left_handed else "правая"), "handedness"], ["Катушка курком: %s" % ("вкл." if game.user_reel_assist else "выкл."), "reel_assist"], ["Назад", "settings_back"]]
+	elif mode == "controls":
+		title.text = "УПРАВЛЕНИЕ · META QUEST 3"
+		status.text = "Схема контроллеров и действия в игре"
+		entries = [["Назад", "controls_back"]]
 	elif mode == "main":
 		title.text = "РЫБАЦКИЙ ДНЕВНИК"
 		var save_status: String = game._save_system.inspect_save().status
 		status.text = "Сохранение повреждено. Файл сохранён." if save_status == "invalid" else ("Сохранение создано более новой версией игры." if save_status == "incompatible" else "Тихое озеро ждёт вас")
-		entries = [["Продолжить", "continue"], ["Новая игра", "new"], ["Настройки", "settings"], ["Выход", "quit"]]
+		entries = [["Продолжить", "continue"], ["Новая игра", "new"], ["Управление", "controls"], ["Настройки", "settings"], ["Выход", "quit"]]
 	else:
 		title.text = "ПАУЗА"
 		status.text = "Выберите действие"
 		entries = [["Продолжить", "resume"], ["Сохранить", "save"]]
 		if OS.is_debug_build() and game.state == "idle": entries.append(["Настройка гребли", "tuning"])
-		entries.append_array([["Настройки", "settings"], ["Сбросить прогресс", "reset"], ["Главное меню", "main"]])
-	var height = 130.0 + entries.size() * 59.0
+		entries.append_array([["Управление", "controls"], ["Настройки", "settings"], ["Сбросить прогресс", "reset"], ["Главное меню", "main"]])
+	root.size.x = 980.0 if controller_guide.visible else 550.0
+	var height = 560.0 if controller_guide.visible else 130.0 + entries.size() * 59.0
 	root.size.y = height
-	game._ui_system.fit_modal(root)
-	var column = title.get_parent()
 	for item in entries:
 		var button := Button.new()
 		button.text = item[0]
@@ -132,6 +143,7 @@ func rebuild():
 	if selection >= buttons.size(): selection = 0
 	if buttons[selection].disabled and buttons.size() > 1: selection = 1
 	buttons[selection].grab_focus()
+	game._ui_system.fit_modal(root)
 
 func move_selection(step: int):
 	if buttons.is_empty(): return
@@ -177,6 +189,15 @@ func perform(action: String):
 		"settings":
 			settings_parent = mode
 			mode = "settings"
+			selection = 0
+			rebuild()
+		"controls":
+			controls_parent = mode
+			mode = "controls"
+			selection = 0
+			rebuild()
+		"controls_back":
+			mode = controls_parent
 			selection = 0
 			rebuild()
 		"settings_back":
