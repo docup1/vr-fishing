@@ -1,0 +1,59 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/world/world_definition.gd" id="1"]
+
+[node name="ImportedWorld" type="Node3D"]
+script = ExtResource("1")
+world_id = "imported_world_v1"
+use_prototype_environment = false
+use_collision_landing = true
+use_collision_boat = true
+use_scene_markers = true
+walkable_areas = []
+boat_obstacles = []
+
+[node name="DesignerLocation" type="Node3D" parent="."]
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="PlayerSpawn" type="Marker3D" parent="Markers"]
+position = Vector3(0, 0, 20)
+
+[node name="BoatSpawn" type="Marker3D" parent="Markers"]
+position = Vector3(0, 0, 1.8)
+
+[node name="HomeExit" type="Marker3D" parent="Markers"]
+position = Vector3(0, 0, 4.8)
+
+[node name="Book" type="Marker3D" parent="Markers"]
+position = Vector3(-2.5, 0, 21)
+
+[node name="Bed" type="Marker3D" parent="Markers"]
+position = Vector3(2.8, 0, 21)
+
+[node name="HomeLight" type="Marker3D" parent="Markers"]
+position = Vector3(0, 2.7, 18.8)
+
+[node name="Collection" type="Marker3D" parent="Markers"]
+position = Vector3(0, 2.15, 23.02)
+
+[node name="Rescue" type="Marker3D" parent="Markers"]
+position = Vector3(-33, 0, -35)
+
+[node name="Zone_reeds" type="Marker3D" parent="Markers"]
+position = Vector3(0, 0, -10)
+
+[node name="Zone_pier" type="Marker3D" parent="Markers"]
+position = Vector3(-33, 0, -8)
+
+[node name="Zone_snags" type="Marker3D" parent="Markers"]
+position = Vector3(33, 0, -8)
+
+[node name="Zone_willow" type="Marker3D" parent="Markers"]
+position = Vector3(-35, 0, -38)
+
+[node name="Zone_deep" type="Marker3D" parent="Markers"]
+position = Vector3(0, 0, -38)
+
+[node name="Zone_moon" type="Marker3D" parent="Markers"]
+position = Vector3(35, 0, -38)

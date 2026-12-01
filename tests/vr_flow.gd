@@ -22,11 +22,11 @@ func run_test() -> void:
 	check(game.rod.get_parent() == game.right_controller, "rod follows controller")
 	check(game.fish_model.name == "Fish1" and game.fish_model.get_child_count() >= 2, "downloaded fish is used in catch dialogue")
 	var rod_model := game.rod.get_child(0) as Node3D
-	check(rod_model.basis.z.normalized().dot(Vector3.DOWN) > 0.99 and game.rod_tip.position.y < -1.5, "rod matches oar orientation and line starts at its tip")
+	check(rod_model.basis.x.normalized().dot(Vector3.DOWN) > 0.99 and game.rod_tip.position.y < -1.5, "rod matches oar orientation and line starts at its tip")
 	for oar_name in ["LeftOar", "RightOar"]:
 		var paddle := game.boat_hull.get_node(oar_name).get_child(0) as Node3D
 		var imported_mesh := paddle.get_child(0) as Node3D
-		var blade_axis: Vector3 = (paddle.basis * imported_mesh.basis * Vector3.UP).normalized()
+		var blade_axis: Vector3 = (paddle.basis * imported_mesh.basis * Vector3.RIGHT).normalized()
 		check(blade_axis.dot(Vector3.DOWN) > 0.99, "%s imported blade points vertically down" % oar_name)
 	check(game.vr_ui_viewport != null and game.pixel_renderer == null, "stereo UI without mono pixel viewport")
 	check(game.camera.get_node_or_null("VRPixelEffect") == null, "VR view is not covered by a screen-reading effect")
@@ -45,13 +45,21 @@ func run_test() -> void:
 	check(game.camera.global_position.distance_to(head_before) < 0.001, "turn keeps head position fixed")
 	game._on_vr_left_button("by_button")
 	check(game.map_open, "Y opens map")
+	game.map_hints = ["Первая заметка", "Вторая заметка", "Третья заметка"]
+	game._on_vr_left_button("ax_button")
+	check(game.map_page == 1, "X opens map notes in VR")
+	game._on_vr_left_button("ax_button")
+	check(game.map_page == 2, "X advances to the next map notes")
 	game._on_vr_left_button("by_button")
 	game._on_vr_right_button("ax_button")
 	check(game.book_open, "A opens book")
 	game._on_vr_right_button("ax_button")
 	game.player.position = Vector3(0, 0, 5)
+	game.boat_hull.rotation.y = 0.37
+	var boat_yaw_before_boarding: float = game.boat_hull.rotation.y
 	game._on_vr_left_button("ax_button")
 	check(game.riding, "X boards boat")
+	check(is_equal_approx(game.boat_hull.rotation.y, boat_yaw_before_boarding), "boarding does not turn the boat toward the player's gaze")
 	check(Vector2(game.camera.global_position.x - game.boat.global_position.x, game.camera.global_position.z - game.boat.global_position.z).length() < 0.001, "boarding centers the tracked head over the boat")
 	var player_yaw_before: float = game.player.rotation.y
 	game.boat_hull.rotation.y += 0.4
@@ -68,12 +76,12 @@ func run_test() -> void:
 	var paddle := oar.get_child(0) as Node3D
 	var hand_below: Vector3 = oar.global_position + game.boat_hull.global_basis * Vector3(0.6, -0.6, 0)
 	game._update_oar_grab(0, hand_below, true, true)
-	var blade_above: Vector3 = paddle.to_global(Vector3(0, 0, 1.8989))
+	var blade_above: Vector3 = (oar.get_node("BladeTip") as Marker3D).global_position
 	check(blade_above.y > game._water_height(blade_above.x, blade_above.z), "lowering handle lifts blade out of water without releasing")
 	check(game.vr_holding_oar[0], "oar stays held while lifting blade")
 	var hand_above: Vector3 = oar.global_position + game.boat_hull.global_basis * Vector3(-0.2, 1.0, 0)
 	game._update_oar_grab(0, hand_above, true, true)
-	var blade_below: Vector3 = paddle.to_global(Vector3(0, 0, 1.8989))
+	var blade_below: Vector3 = (oar.get_node("BladeTip") as Marker3D).global_position
 	check(blade_below.y < blade_above.y and blade_below.y < game._water_height(blade_below.x, blade_below.z), "raising handle lowers blade into water")
 	check(not game._update_oar_grab(0, grip_point.global_position, false, true), "releasing grip releases the oar")
 	check(oar.get_parent() == game.boat_hull and oar.position.is_equal_approx(pivot_before), "released oar stays attached to the boat")
@@ -83,6 +91,9 @@ func run_test() -> void:
 	check(stroke > 0.5, "pulling the tracked hand backward creates a stroke")
 	check(game._row_hand_strength(0, Vector3.ZERO, true, 0.05) < -0.5, "opposite stroke creates reverse force")
 	check(game._row_hand_strength(0, Vector3.ZERO, false, 0.05) == 0.0, "released hand does not propel the boat")
+	check(game._row_hand_strength(0, Vector3.ZERO, true, 0.05) == 0.0, "regrabbing resets the hand sample")
+	check(game._row_hand_strength(0, backward_local * 2.0, true, 0.2) == 0.0, "tracking gap does not create rowing force")
+	check(game._row_hand_strength(0, backward_local * 2.0, true, 0.05) == 0.0, "stationary hand after a tracking gap does not create a stroke")
 	check(game._oar_water_force(1.0, -0.1, true) == 0.0, "raised blade creates no thrust")
 	check(game._oar_water_force(-1.0, 0.3, true) < 0.0, "submerged reverse stroke creates reverse thrust")
 	game.boat.position = Vector3(0, 0, -5)
@@ -123,9 +134,21 @@ func run_test() -> void:
 	check(game.state == "reeling", "right trigger hooks")
 	game.state = "dialogue"
 	game.current_type = "other"
+	game.current_dialogue_id = "other"
+	game._narrative_system.start("other")
 	game.current_fish = "Test"
 	game._on_vr_right_button("by_button")
 	check(game.state == "idle" and game.pending_fish.size() == 1, "B keeps fish")
+	for i in range(6): game.pending_fish.append({"name": "Вид %d" % i, "type": "other"})
+	game._on_vr_left_button("primary_click")
+	game._on_vr_left_button("menu_button")
+	check(game._menu_system.root.visible and not game.box_open, "pause opens and closes catch box in VR")
+	game._on_vr_left_button("menu_button")
+	game._on_vr_left_button("primary_click")
+	game._on_vr_left_button("by_button")
+	check(game.box_open and game.box_page == 1 and game.box_panel.text.contains("Вид 5"), "Y opens next catch box page")
+	game._on_vr_left_button("primary_click")
+	check(not game.box_open, "left stick closes catch box")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	game.queue_free()
 	print("PASS: VR rig, menus, boat, casting, hooking and fish choice" if failures == 0 else "VR failures: %d" % failures)

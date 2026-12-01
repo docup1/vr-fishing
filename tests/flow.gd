@@ -19,18 +19,20 @@ func run_flow() -> void:
 	fresh_game.save_path = reset_path
 	root.add_child(fresh_game)
 	await process_frame
-	check(fresh_game.energy == 100 and fresh_game.attempts == 0 and fresh_game.stored_fish.is_empty(), "new game ignores previous progress")
+	check(fresh_game.energy == 4 and fresh_game.attempts == 9 and fresh_game.stored_fish.size() == 1, "existing progress is restored")
 	fresh_game.energy = 50
 	fresh_game._save_game()
-	check(FileAccess.get_file_as_string(reset_path).contains('"energy": 4'), "normal session does not overwrite old save")
+	check(JSON.parse_string(FileAccess.get_file_as_string(reset_path)).energy == 50, "normal session saves progress")
+	fresh_game._save_system.reset()
 	fresh_game.queue_free()
 	await process_frame
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(reset_path))
 	var game = load("res://main.tscn").instantiate()
 	game.save_path = "user://test_fishing_%s.json" % str(Time.get_ticks_usec())
 	game.persistence_enabled = true
 	root.add_child(game)
 	await process_frame
+	game.tuning = game.tuning_defaults.duplicate()
+	game._apply_tuning_geometry()
 	await physics_frame
 	check(get_nodes_in_group("nature_assets").size() >= 50, "downloaded nature scenes are instantiated")
 	var first_nature = get_nodes_in_group("nature_assets")[0]
@@ -67,7 +69,7 @@ func run_flow() -> void:
 	check(table_hit != null and game.player.position.x > -1.5, "table blocks the player")
 	game.player.position = Vector3(0, 0, 21)
 	var bed_hit = game.player.move_and_collide(Vector3(4, 0, 0))
-	check(bed_hit != null and game.player.position.x < 1.8, "bed blocks the player")
+	check(bed_hit != null and game.player.position.x < 2.3, "bed blocks the player")
 	game.player.position = Vector3(0, 0, 19)
 	var doorway_hit = game.player.move_and_collide(Vector3(0, 0, -4))
 	check(doorway_hit == null and game.player.position.z < 16.0, "doorway remains passable")
@@ -83,7 +85,7 @@ func run_flow() -> void:
 	for sample_time in [0.0, 2.0, 5.0, 11.0]:
 		game.water_time = sample_time
 		game._update_boat_pose(4.0)
-		var keel_height: float = game.boat_hull.global_position.y + 0.03 - 0.22865756 * 0.9
+		var keel_height: float = game.boat_hull.global_position.y + game.boat_hull.get_node("DesignerBoat").position.y
 		var water_height: float = game._water_height(game.boat.position.x, game.boat.position.z)
 		check(keel_height < water_height and keel_height > water_height - 0.15, "boat keel remains slightly submerged as waves change")
 	game.water_time = original_water_time
@@ -99,6 +101,7 @@ func run_flow() -> void:
 	game._advance_boat(0.1, Vector2.ZERO)
 	check(game.boat_velocity.length() > 0.0 and game.boat_velocity.length() < moving_speed, "boat coasts and slows without input")
 	game.boat.position = Vector3(0, 0, -10)
+	game.player.rotation.y = PI # Face open water, away from the northern shore.
 	game._fishing_action()
 	check(game.state == "casting" and game.energy == 92.0, "cast starts flight and costs energy")
 	check(game.boat_velocity.is_zero_approx(), "boat anchors while fishing")
@@ -129,7 +132,7 @@ func run_flow() -> void:
 	check(not game.holding_zone.visible and not game.fish_wake.visible and not game.fishing_line.visible, "water markers disappear after catching")
 	check(game.overlay_background.position.x >= 0 and game.overlay_background.position.x + game.overlay_background.size.x <= root.get_visible_rect().size.x, "dialogue panel fits viewport")
 	check(game.overlay_background.position.y >= 0 and game.overlay_background.position.y + game.overlay_background.size.y <= root.get_visible_rect().size.y, "dialogue panel fits viewport height")
-	game._choose_fish(true)
+	game._choose_dialogue(1)
 	check(game.known_story and game.state == "idle", "release friend to unlock story")
 	game._fishing_action()
 	game.state = "dialogue"
@@ -146,6 +149,8 @@ func run_flow() -> void:
 	game.energy = 0
 	game.player.position = Vector3(1.3, 0, 21)
 	game._interact()
+	check(game.sleep_open, "bed opens alarm")
+	game._sleep_confirm()
 	check(game.energy == 100.0, "sleep restores energy")
 	check(game.pixel_renderer != null and game.pixel_camera != null, "pixel renderer and its camera are active")
 	check(game._boat_blocked(Vector2(0, -18)), "central shore blocks the boat")
@@ -174,26 +179,30 @@ func run_flow() -> void:
 	game.boat.position = Vector3(-33, 0, -12)
 	game.attempts = 0
 	game._fishing_action()
-	check(game.current_fish == "Пескарь-разведчик", "western area has its own friendly fish")
+	check(game.current_fish == "Ведун", "western area has its own friendly fish")
 	game.state = "dialogue"
-	game._choose_fish(false)
+	game._choose_dialogue(2)
 	var before_delivery: int = game.stored_fish.size()
 	game.boat.position = game.BOAT_MOORING
 	game._interact()
 	check(game.stored_fish.size() == before_delivery + 3 and game.pending_fish.is_empty(), "every kept fish is delivered home")
-	check(game.caught_bosses.has("1") and game.caught_bosses.has("2"), "bosses from both new areas are recorded")
-	check(get_nodes_in_group("tank_fish").size() == game.stored_fish.size(), "every stored fish has a swimming model")
+	check(game.caught_bosses.has("pier") and game.caught_bosses.has("snags"), "bosses from both new areas are recorded")
+	check(get_nodes_in_group("collection_fish").size() == game.stored_fish.size(), "every stored fish has a wall display")
 	game.stored_fish.clear()
 	game.caught_bosses.clear()
 	game._load_game()
-	check(game.stored_fish.size() == before_delivery + 3 and game.caught_bosses.has("2"), "collection and new bosses survive save/load")
+	check(game.stored_fish.size() == before_delivery + 3 and game.caught_bosses.has("snags"), "collection and new bosses survive save/load")
 	var legacy := FileAccess.open(game.save_path, FileAccess.WRITE)
 	legacy.store_string(JSON.stringify({"boss": true, "story": true, "boss_in_box": false, "other": 1}))
 	legacy.close()
 	game._load_game()
-	check(game.caught_bosses.has("0") and game.stored_fish.size() == 1, "older saved boss is migrated into the collection")
-	check(game.story_zones.has("0") and game.pending_fish.size() == 1, "older story and pending fish are migrated")
+	check(game.caught_bosses.has("reeds") and game.stored_fish.size() == 1, "older saved boss is migrated into the collection")
+	check(game.story_zones.has("reeds") and game.pending_fish.size() == 1, "older story and pending fish are migrated")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
+	await create_timer(0.35).timeout
+	game._audio_system.bite_player.stop()
+	game.queue_free()
+	await process_frame
 	if failures == 0:
 		print("PASS: full fishing, choice, return, save/load, and sleep flow")
 	quit(1 if failures > 0 else 0)

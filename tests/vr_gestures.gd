@@ -1,0 +1,85 @@
+extends SceneTree
+var failures := 0
+func _initialize(): call_deferred("run")
+func check(ok: bool, message: String):
+	if not ok:
+		failures += 1
+		push_error("FAILED: " + message)
+func run():
+	var game = load("res://main.tscn").instantiate()
+	game.vr_active = true
+	game.save_path = "user://gesture_test_%d.json" % Time.get_ticks_usec()
+	root.add_child(game)
+	await process_frame
+	game.riding = true
+	game.boat.position = Vector3(20,0,-30)
+	var system = game._vr_fishing_system
+	system.toggle_rod()
+	check(game.rod_mode and game.rod.visible, "toggle draws rod")
+	system._update_motion(Vector3.ZERO, 0.02)
+	system._update_motion(Vector3(0,0,0.03), 0.02)
+	check(game.state == "idle" and system.windup_ready, "backward motion starts windup")
+	system._update_motion(Vector3(0,0,-0.1), 0.02)
+	check(game.state == "casting", "forward gesture after windup casts")
+	game.state = "waiting"
+	game.wait_seconds = 0.0
+	game._session_system._update_fishing(0.02)
+	check(game.state == "bite", "bite event works without a connected XR device")
+	check(game._audio_system.bite_player.playing and game._audio_system.bite_player.stream.data.size() > 0, "bite plays a sound cue")
+	game.user_haptic_scale = 0.0
+	check(is_zero_approx(game._vr_system.haptic_strength(0.65)), "haptics setting silences all controller feedback")
+	game.user_haptic_scale = 1.0
+	game.state = "bite"
+	system.reset()
+	system._update_motion(Vector3.ZERO, 0.02)
+	system._update_motion(Vector3(0,0.04,0), 0.02)
+	check(game.state == "reeling", "upward gesture hooks")
+	var center = Vector3(-0.15, 0.12, 0)
+	game.vr_reel_active = false
+	system._update_reel_position(center + Vector3(0,0,0.10), 0.02)
+	system._update_reel_position(center + Vector3(0,0.04,0.092), 0.02)
+	check(game.vr_reel_active and game.vr_reel_rate > 0.0, "circular hand movement reels at a measured speed")
+	check(absf(game.reel_crank.rotation.x) > 0.01, "reel crank follows hand rotation")
+	game.vr_reel_active = false
+	system._update_reel_position(center + Vector3(0,0,0.10), 0.02)
+	check(not game.vr_reel_active, "opposite rotation does not reel")
+	system._update_reel_position(center + Vector3(1,0,0), 0.02)
+	check(not game.vr_reel_active, "hand away from reel cannot reel")
+	game.user_reel_assist = false
+	check(not system._apply_button_reel(1.0, 0.02), "trigger does not reel while accessibility option is disabled")
+	game.user_reel_assist = true
+	check(system._apply_button_reel(0.8, 0.02) and game.vr_reel_active and is_equal_approx(game.vr_reel_rate, 0.8), "enabled trigger reels at proportional speed")
+	game.vr_reel_active = false
+	check(not system._apply_button_reel(0.1, 0.02), "released trigger does not reel")
+	game.user_reel_assist = false
+	game._on_vr_right_button("by_button")
+	check(game.state == "idle" and game.rod_mode, "B cancels active fishing without losing the rod")
+	game._on_vr_right_button("by_button")
+	check(not game.rod_mode, "B switches back to rowing")
+	system.reset()
+	game.rod_mode = true
+	system._update_motion(Vector3.ZERO, 0.02)
+	system._update_motion(Vector3(0,0,-10), 1.0)
+	check(game.state == "idle", "tracking gap does not cause a cast")
+	game.state = "bite"
+	system.reset()
+	system._update_motion(Vector3.ZERO, 0.02)
+	game._menu_system.open("pause")
+	game._menu_system.close()
+	system._update_motion(Vector3(0, 1, 0), 0.02)
+	check(game.state == "bite", "moving rod while paused cannot cause a hook on resume")
+	game.state = "idle"
+	system.reset()
+	system._update_motion(Vector3.ZERO, 0.02)
+	system._update_motion(Vector3(0, 0, 0.03), 0.02)
+	check(system.windup_ready, "windup prepared before opening box")
+	game._toggle_catch_box()
+	game._toggle_catch_box()
+	system._update_motion(Vector3(0, 0, -0.5), 0.02)
+	check(game.state == "idle" and not system.windup_ready, "moving rod while box is open cannot cast on close")
+	game._save_system.reset()
+	await create_timer(0.35).timeout
+	game._audio_system.bite_player.stop()
+	game.queue_free()
+	print("PASS: VR gesture logic" if failures == 0 else "FAIL: VR gesture logic")
+	quit(1 if failures else 0)

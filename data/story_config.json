@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {"dialogue": "normisy", "flag": "story_normisy"},
+    {"dialogue": "kalyanniki", "flag": "story_kalyanniki"},
+    {"dialogue": "glubokovodniki", "flag": "story_glubokovodniki"},
+    {"dialogue": "veduny", "flag": "story_veduny"},
+    {"dialogue": "dobriki", "flag": "story_dobriki"},
+    {"dialogue": "rybohkton", "flag": "story_rybohkton"}
+  ],
+  "return_encounter": "veduny",
+  "return_sources": ["veduny", "veduny_alt"],
+  "return_dialogue": "veduny_return"
+}

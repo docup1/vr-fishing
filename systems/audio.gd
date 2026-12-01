@@ -1,0 +1,37 @@
+extends RefCounted
+
+var game
+var bite_player: AudioStreamPlayer
+
+func _init(owner):
+	game = owner
+	bite_player = AudioStreamPlayer.new()
+	bite_player.name = "BiteSignal"
+	bite_player.bus = "Master"
+	bite_player.volume_db = -12.0
+	bite_player.stream = _make_bite_sound()
+	game.add_child(bite_player)
+
+func _make_bite_sound() -> AudioStreamWAV:
+	# A short, soft two-note cue; no external asset is required for the prototype.
+	const SAMPLE_RATE := 22050
+	const NOTE_LENGTH := 0.12
+	var samples := PackedByteArray()
+	var count := int(SAMPLE_RATE * 0.30)
+	samples.resize(count * 2)
+	for i in count:
+		var time = float(i) / SAMPLE_RATE
+		var local_time = time if time < 0.15 else time - 0.15
+		var frequency = 510.0 if time < 0.15 else 650.0
+		var envelope = sin(PI * local_time / NOTE_LENGTH) if local_time < NOTE_LENGTH else 0.0
+		var sample = sin(TAU * frequency * local_time) * maxf(0.0, envelope) * 0.6
+		samples.encode_s16(i * 2, int(sample * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = SAMPLE_RATE
+	stream.stereo = false
+	stream.data = samples
+	return stream
+
+func play_bite() -> void:
+	bite_player.play()

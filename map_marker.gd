@@ -2,19 +2,25 @@ extends Control
 
 var tracked_camera: Camera3D
 var map_camera: Camera3D
+var zone_centers: Array[Vector2] = []
 
 func marker_position() -> Vector2:
 	if tracked_camera == null or map_camera == null:
 		return size * 0.5
-	var world := tracked_camera.global_position - map_camera.global_position
-	return Vector2((world.x / map_camera.size + 0.5) * size.x, (world.z / map_camera.size + 0.5) * size.y)
+	return world_to_map(Vector2(tracked_camera.global_position.x, tracked_camera.global_position.z))
+
+func world_to_map(point: Vector2) -> Vector2:
+	if map_camera == null: return size * 0.5
+	var offset = point - Vector2(map_camera.global_position.x, map_camera.global_position.z)
+	return Vector2((offset.x / map_camera.size + 0.5) * size.x, (offset.y / map_camera.size + 0.5) * size.y)
 
 func _draw() -> void:
 	if tracked_camera == null or map_camera == null:
 		return
-	for spot in [Vector2(0, -10), Vector2(-33, -8), Vector2(33, -8)]:
-		var point := Vector2((spot.x / map_camera.size + 0.5) * size.x, (spot.y / map_camera.size + 0.5) * size.y)
+	for index in zone_centers.size():
+		var point := world_to_map(zone_centers[index])
 		draw_arc(point, 9.0, 0.0, TAU, 24, Color(0.98, 0.85, 0.53, 0.9), 2.0)
+		draw_string(ThemeDB.fallback_font, point + Vector2(-4, 5), str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.98, 0.9, 0.72))
 	var center := marker_position()
 	var forward := -tracked_camera.global_basis.z
 	var heading := Vector2(forward.x, forward.z).normalized()

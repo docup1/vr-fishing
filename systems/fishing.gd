@@ -19,10 +19,12 @@ func _advance_reeling(delta: float, reel_pressed: bool) -> void:
 	var desired_tension = clampf(game.fishing_aim.distance_to(game.fish_offset) / 2.5 + (0.3 if reel_pressed else 0.0), 0.0, 1.0)
 	game.line_tension = lerpf(game.line_tension, desired_tension, 1.0 - exp(-3.0 * delta))
 	if reel_pressed:
+		if not game.vr_active: game.reel_crank.rotate_object_local(Vector3.RIGHT, delta * 4.0)
+		var reel_rate = game.vr_reel_rate if game.vr_active and game.vr_reel_active else 1.0
 		if game.fishing_aim.distance_to(game.fish_offset) <= game.ZONE_RADIUS:
-			game.progress += delta * 0.19
+			game.progress += delta * 0.19 * reel_rate
 		else:
-			game.progress -= delta * 0.10
+			game.progress -= delta * 0.10 * reel_rate
 	game.progress = clampf(game.progress, 0.0, 1.0)
 
 func _water_position(offset: Vector2) -> Vector3:
@@ -59,7 +61,8 @@ func _update_fishing_visuals() -> void:
 		rod_target.x = sin(game.cast_elapsed / game.CAST_DURATION * PI) * 0.45
 	elif game.state == "bite":
 		rod_target.x = 0.035 * sin(game.bite_seconds * 18.0)
-	game.rod.rotation = game.rod.rotation.lerp(rod_target, 0.12)
+	if not game.vr_active:
+		game.rod.rotation = game.rod.rotation.lerp(rod_target, 0.12)
 	var line_start = game.rod_tip.global_position
 	var line_end = game.bobber.global_position
 	var previous = line_start
@@ -96,39 +99,46 @@ func _fishing_action() -> void:
 	if not game.riding:
 		game._show_message("Для рыбалки сначала сядь в лодку у причала.", 4)
 		return
-	game.current_zone = _nearest_fishing_zone()
-	if game.current_zone < 0:
-		game._show_message("Выбери место ловли на карте и подплыви ближе к берегу.", 4)
-		return
 	if game.energy < 8:
 		game._show_message("Мало энергии. Вернись домой и поспи.", 4)
 		return
+	game.fishing_forward = game.cast_direction_override if game.cast_direction_override.length_squared() > 0.0 else (-game.camera.global_basis.z if game.vr_active else -game.player.global_basis.z)
+	game.fishing_forward.y = 0
+	game.fishing_forward = game.fishing_forward.normalized()
+	game.fishing_right = Vector3(-game.fishing_forward.z, 0, game.fishing_forward.x)
+	var cast_distance = game.cast_distance_override if game.cast_distance_override > 0.0 else clampf(5.0 + game.camera.rotation.x * 2.0, 3.5, 7.0)
+	game.cast_direction_override = Vector3.ZERO
+	game.cast_distance_override = 0.0
+	game.fishing_center = game.boat.position + game.fishing_forward * cast_distance
+	# The prototype has rectangular lake bounds and approximate shore obstacles.
+	if not game._shore_system.is_fishable_water(game.fishing_center):
+		game._show_message("Здесь берег: направь заброс в сторону воды.", 4)
+		return
+	game.current_zone = _zone_at(game.fishing_center)
 	# Fishing starts at anchor, so the boat cannot drift through the markers.
 	game.boat_velocity = Vector3.ZERO
 	game.energy -= 8
 	game.attempts += 1
-	var zone: Dictionary = game.ZONES[game.current_zone]
-	if game.attempts % 2 == 1:
-		game.current_fish = zone.friend
-		game.current_type = "friend"
+	var zone: Dictionary = game.ZONES[game.current_zone] if game.current_zone >= 0 else {}
+	var kind = "friend" if game.attempts % 2 == 1 else "boss"
+	if kind == "friend" and zone.get("friend_pool", []) is Array and not zone.get("friend_pool", []).is_empty():
+		zone = _choose_friend_from_pool(zone)
+	if game.current_zone < 0 or not _fish_available(zone, kind):
+		game.current_fish = "Прудовая рыбка"
+		game.current_type = "other"
+		game.current_dialogue_id = "other"
 	else:
-		var unavailable = game.caught_bosses.has(str(game.current_zone))
-		for entry in game.pending_fish:
-			if entry.get("type", "") == "boss" and int(entry.get("zone", -1)) == game.current_zone:
-				unavailable = true
-		game.current_fish = "Прудовая рыбка" if unavailable else zone.boss
-		game.current_type = "other" if unavailable else "boss"
+		game.current_fish = str(zone.get(kind, "Прудовая рыбка"))
+		game.current_type = kind
+		game.current_dialogue_id = str(zone.get(kind + "_dialogue", kind))
+		if game.current_dialogue_id in game._narrative_system.story_config.get("return_sources", []) and _has_all_story_entries():
+			game.current_dialogue_id = str(game._narrative_system.story_config.get("return_dialogue", game.current_dialogue_id))
+	if _rescue_available(game.fishing_center):
+		game.current_type = "rescue"
+		game.current_fish = "Рогатый Кузовок"
+		game.current_dialogue_id = "rescue_final"
 	game.state = "casting"
 	game.wait_seconds = randf_range(3.0, 6.0)
-	game.fishing_forward = -game.camera.global_basis.z if game.vr_active else -game.player.global_basis.z
-	game.fishing_forward.y = 0
-	game.fishing_forward = game.fishing_forward.normalized()
-	game.fishing_right = Vector3(-game.fishing_forward.z, 0, game.fishing_forward.x)
-	var cast_distance = clampf(5.0 + game.camera.rotation.x * 2.0, 3.5, 7.0)
-	game.fishing_center = game.boat.position + game.fishing_forward * cast_distance
-	# Keep the entire minigame on water even close to a shoreline.
-	game.fishing_center.x = clampf(game.fishing_center.x, -47.0, 47.0)
-	game.fishing_center.z = clampf(game.fishing_center.z, -12.6, 7.0)
 	game.fishing_center.y = -0.06
 	if not game.vr_active:
 		game.camera.look_at(game.fishing_center, Vector3.UP)
@@ -140,12 +150,98 @@ func _fishing_action() -> void:
 	game._set_line_visible(true)
 	game._show_message("Заброс...", 1)
 
+func _rescue_available(point: Vector3) -> bool:
+	if not game.story_flags.get("rescue_ready", false) or game.story_flags.get("ending_complete", false): return false
+	if not _all_required_bosses_delivered(): return false
+	if Vector2(point.x, point.z).distance_to(game.world_definition.rescue_location) > game.world_definition.rescue_radius: return false
+	var hour = fposmod(game.clock_minutes / 60.0, 24.0)
+	var hours: Vector2 = game.world_definition.rescue_hours
+	return (hour >= hours.x or hour < hours.y) if hours.x > hours.y else (hour >= hours.x and hour < hours.y)
+
+func _all_required_bosses_delivered() -> bool:
+	for zone_id in game.world_definition.rescue_required_bosses:
+		if not game.caught_bosses.has(zone_id): return false
+	return true
+
+func _has_all_story_entries() -> bool:
+	var entries: Variant = game._narrative_system.story_config.get("entries", [])
+	if not entries is Array or entries.is_empty(): return false
+	for entry in entries:
+		if entry is Dictionary and not game.story_flags.get(str(entry.get("flag", "")), false): return false
+	return true
+
+func _choose_friend_from_pool(zone: Dictionary) -> Dictionary:
+	var pool: Array = zone.get("friend_pool", [])
+	var eligible: Array[Dictionary] = []
+	for entry in pool:
+		if not entry is Dictionary: continue
+		var candidate = zone.duplicate(true)
+		candidate["friend"] = str(entry.get("name", ""))
+		candidate["friend_dialogue"] = str(entry.get("dialogue", "friend"))
+		candidate["friend_variants"] = entry.get("dialogues", [])
+		candidate["friend_story_flag"] = str(entry.get("story_flag", ""))
+		candidate["friend_clue_flag"] = str(entry.get("clue_flag", ""))
+		for key in ["hours", "requires", "excludes"]:
+			if entry.has(key): candidate["friend_" + key] = entry[key]
+		if not candidate.friend.is_empty() and _fish_available(candidate, "friend"):
+			eligible.append(candidate)
+	if eligible.is_empty(): return {}
+	# Prefer a still-missing story. A global cast counter alone can repeatedly
+	# select the same fish when the player alternates locations in a fixed order.
+	var missing: Array[Dictionary] = []
+	for candidate in eligible:
+		var flag: String = candidate.friend_story_flag
+		if not flag.is_empty() and not game.story_flags.get(flag, false): missing.append(candidate)
+	if not missing.is_empty(): eligible = missing
+	# Once all entries are known, make the promised return visit reachable even
+	# if the player repeats the same pattern of casts between zones.
+	elif _has_all_story_entries() and not game.story_flags.get("rescue_planned", false):
+		for candidate in eligible:
+			if candidate.friend_dialogue == str(game._narrative_system.story_config.get("return_encounter", "")):
+				eligible = [candidate]
+				break
+	var encounter_index = maxi(0, int((game.attempts - 1) / 2))
+	var selected: Dictionary = eligible[posmod(encounter_index, eligible.size())]
+	var variants: Variant = selected.get("friend_variants", [])
+	var clue_flag: String = selected.friend_clue_flag
+	if variants is Array and not variants.is_empty() and (clue_flag.is_empty() or game.story_flags.get(clue_flag, false)):
+		selected["friend_dialogue"] = str(variants[posmod(int(encounter_index / eligible.size()), variants.size())])
+	return selected
+
+func _fish_available(zone: Dictionary, kind: String) -> bool:
+	if not zone.has(kind): return false
+	var hours: Variant = zone.get(kind + "_hours", [0.0, 24.0])
+	if hours is Array and hours.size() == 2:
+		var start = float(hours[0])
+		var end = float(hours[1])
+		var current = fposmod(game.clock_minutes / 60.0, 24.0)
+		if start <= end and not (current >= start and current < end): return false
+		if start > end and not (current >= start or current < end): return false
+	for flag in zone.get(kind + "_requires", []):
+		if not game.story_flags.get(str(flag), false): return false
+	for flag in zone.get(kind + "_excludes", []):
+		if game.story_flags.get(str(flag), false): return false
+	if kind == "boss":
+		var zone_id = game._zone_id(game.current_zone)
+		if game.caught_bosses.has(zone_id): return false
+		for entry in game.pending_fish:
+			if entry.get("type", "") == "boss" and str(entry.get("zone_id", game._zone_id(int(entry.get("zone", -1))))) == zone_id: return false
+	return true
+
 func _nearest_fishing_zone() -> int:
-	var location = Vector2(game.boat.position.x, game.boat.position.z)
+	return _zone_at(game.boat.position)
+
+func _zone_at(point: Vector3) -> int:
+	var location = Vector2(point.x, point.z)
+	var best := -1
+	var best_priority := -2147483648
 	for i in range(game.ZONES.size()):
-		if location.distance_to(game.ZONES[i].center) <= 9.0:
-			return i
-	return -1
+		var zone: Dictionary = game.ZONES[i]
+		var priority = int(zone.get("priority", 0))
+		if location.distance_to(zone.center) <= float(zone.get("radius", 9.0)) and priority > best_priority:
+			best = i
+			best_priority = priority
+	return best
 
 func _end_attempt(text: String) -> void:
 	game.state = "idle"
@@ -156,15 +252,18 @@ func _end_attempt(text: String) -> void:
 	game._show_message(text, 5)
 
 func _choose_fish(release: bool) -> void:
-	if game.current_type == "friend" and release:
-		game.story_zones[str(game.current_zone)] = true
-		game.known_story = game.story_zones.has("0")
+	if game.current_type == "rescue" and release:
+		game._world_system.play_rescue_blessing()
+		game._show_message("Кузовок свободен. Пруд снова обретает надежду.", 8)
+	elif game.current_type == "friend" and release:
+		game.story_zones[game._zone_id(game.current_zone)] = true
+		game.known_story = game.story_zones.has(game._zone_id(0))
 		game._show_message("Рыба рассказала часть истории Кузовка. Запись в книге.", 6)
 	elif not release:
-		game.pending_fish.append({"name": game.current_fish, "type": game.current_type, "zone": game.current_zone})
+		game.pending_fish.append({"name": game.current_fish, "type": game.current_type, "zone": game.current_zone, "zone_id": game._zone_id(game.current_zone)})
 		if game.current_type == "boss": game.boss_in_box = true
 		else: game.caught_other += 1
-		game._show_message("%s в ящике. Дома рыба попадёт в колбу." % game.current_fish, 6)
+		game._show_message("%s в ящике. Дома рыба попадёт в коллекцию." % game.current_fish, 6)
 	else:
 		game._show_message("Рыба уплыла. Её можно будет встретить снова.", 5)
 	game.state = "idle"

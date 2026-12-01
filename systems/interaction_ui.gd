@@ -1,0 +1,99 @@
+extends RefCounted
+
+var game
+func _init(owner): game = owner
+
+func position_vr_ui() -> void:
+	if not is_instance_valid(game.vr_ui_screen) or not is_instance_valid(game.camera): return
+	var forward = -game.camera.global_basis.z
+	forward.y = 0.0
+	if forward.length_squared() < 0.01: forward = -game.xr_origin.global_basis.z
+	forward = forward.normalized()
+	var target: Vector3 = game.camera.global_position + forward * game.ui_distance
+	target.y = game.camera.global_position.y - 0.1
+	game.vr_ui_screen.global_position = target
+	game.vr_ui_screen.look_at(Vector3(game.camera.global_position.x, target.y, game.camera.global_position.z), Vector3.UP)
+
+func setup_sleep_panel() -> void:
+	game.sleep_panel = Label.new()
+	game.sleep_panel.position = Vector2(325, 180)
+	game.sleep_panel.size = Vector2(630, 300)
+	game.sleep_panel.add_theme_font_size_override("font_size", 26)
+	game.sleep_panel.add_theme_color_override("font_color", Color(0.16, 0.18, 0.14))
+	game.sleep_panel.add_theme_stylebox_override("normal", game._ui_system._panel_style(Color(0.94, 0.89, 0.76, 0.98), Color(0.50, 0.40, 0.27), 12))
+	game.sleep_panel.visible = false
+	game.ui_root.add_child(game.sleep_panel)
+
+func show_sleep() -> void:
+	if game.riding or game.state != "idle": return
+	position_vr_ui()
+	game.wake_hour = (int(game.clock_minutes / 60) + 8) % 24
+	game.sleep_open = true
+	update_sleep_panel()
+
+func update_sleep_panel() -> void:
+	if not is_instance_valid(game.sleep_panel): return
+	game.sleep_panel.visible = game.sleep_open
+	if is_instance_valid(game.watch_label) and game.sleep_open:
+		game.watch_label.text = "↑%02d:00" % game.wake_hour
+	game.sleep_panel.text = "   БУДИЛЬНИК\n\n   Проснуться в %02d:00\n\n   ← / → — время     Enter — спать     Esc — отмена\n   VR: X / Y — время     A — спать     B — отмена" % game.wake_hour
+
+func sleep_confirm() -> void:
+	if not game.sleep_open: return
+	var target_minutes = float(game.wake_hour * 60)
+	var current = fposmod(game.clock_minutes, 1440.0)
+	var duration = fposmod(target_minutes - current, 1440.0)
+	if duration < 1.0: duration = 1440.0
+	game.clock_minutes += duration
+	game.energy = minf(100.0, game.energy + duration / 60.0 * 15.0)
+	game.sleep_open = false
+	update_sleep_panel()
+	game._show_message("Вы проснулись. Энергия восстановлена.", 5)
+	game._save_game()
+
+func setup_box_panel() -> void:
+	game.box_panel = Label.new()
+	game.box_panel.position = Vector2(325, 145)
+	game.box_panel.size = Vector2(630, 400)
+	game.box_panel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	game.box_panel.add_theme_font_size_override("font_size", 24)
+	game.box_panel.add_theme_color_override("font_color", Color(0.16, 0.18, 0.14))
+	game.box_panel.add_theme_stylebox_override("normal", game._ui_system._panel_style(Color(0.94, 0.89, 0.76, 0.98), Color(0.50, 0.40, 0.27), 12))
+	game.box_panel.visible = false
+	game.ui_root.add_child(game.box_panel)
+
+func toggle_catch_box() -> void:
+	if not game.riding or game.state != "idle" or game.book_open or game.map_open: return
+	game.box_open = not game.box_open
+	if game.box_open: position_vr_ui()
+	game.box_panel.visible = game.box_open
+	if game.box_open:
+		game._vr_fishing_system.reset()
+		game.box_page = 0
+		update_box_panel()
+		game.vr_oar_force = [0.0, 0.0]
+		game.vr_oar_filtered = [0.0, 0.0]
+		game.vr_row_tracking = [false, false]
+	if is_instance_valid(game.box_lid):
+		if is_instance_valid(game.box_tween): game.box_tween.kill()
+		game.box_tween = game.create_tween()
+		game.box_tween.tween_property(game.box_lid, "rotation:x", -1.35 if game.box_open else 0.0, 0.35)
+
+func update_box_panel() -> void:
+	var groups := {}
+	for fish in game.pending_fish:
+		var fish_name = str(fish.get("name", "Рыба"))
+		groups[fish_name] = int(groups.get(fish_name, 0)) + 1
+	var names: Array[String] = []
+	for fish_name in groups: names.append("%s × %d" % [fish_name, groups[fish_name]])
+	var page_count = maxi(1, ceili(float(names.size()) / 5.0))
+	game.box_page = posmod(game.box_page, page_count)
+	var page = names.slice(game.box_page * 5, game.box_page * 5 + 5)
+	var navigation = ("\n   X / Y — страницы" if game.vr_active else "\n   ← / → — страницы") if page_count > 1 else ""
+	var close = "Левый стик — закрыть" if game.vr_active else "C / Esc — закрыть"
+	game.box_panel.text = "   ЯЩИК С УЛОВОМ   %d / %d\n\n   Рыб: %d\n\n   %s%s\n   %s" % [game.box_page + 1, page_count, game.pending_fish.size(), "\n   ".join(page) if not page.is_empty() else "Пока пусто", navigation, close]
+
+func change_box_page(direction: int) -> void:
+	if not game.box_open: return
+	game.box_page += direction
+	update_box_panel()

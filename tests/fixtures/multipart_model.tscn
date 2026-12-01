@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="BoxMesh" id="BoxMesh_test"]
+
+[node name="Multipart" type="Node3D"]
+
+[node name="First" type="MeshInstance3D" parent="."]
+position = Vector3(3, 0, 0)
+mesh = SubResource("BoxMesh_test")
+
+[node name="Second" type="MeshInstance3D" parent="."]
+position = Vector3(5, 0, 0)
+mesh = SubResource("BoxMesh_test")

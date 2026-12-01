@@ -8,16 +8,19 @@ func check(value: bool, message: String) -> void:
 		failures += 1
 func run_test() -> void:
 	var game = load("res://main.tscn").instantiate()
+	game.save_path = "user://sim_test_%d.json" % Time.get_ticks_usec()
 	root.add_child(game)
 	await process_frame
 	check(game.vr_simulator and game.vr_active and not root.use_xr, "simulator starts without XR hardware")
-	check(game.save_path == "user://simulator_save.json", "simulator has separate save")
+	check(game.save_path.begins_with("user://sim_test_"), "simulator uses isolated test save")
 	game.player.position = Vector3(0, 0, 5)
 	game._on_vr_left_button("ax_button")
 	check(game.riding, "simulator boards boat")
 	game.boat.position = Vector3(0, 0, -5)
 	game._update_boat_pose(0.016)
 	game._update_simulated_hands(0.016)
+	game._update_vr_rowing(0.016)
+	check(game.vr_holding_oar[0] and game.vr_holding_oar[1], "boarding places both simulated hands on the oars")
 	game.sim_grips[0] = true
 	game._update_simulated_hands(0.016)
 	game._update_vr_rowing(0.016)
@@ -39,6 +42,60 @@ func run_test() -> void:
 	game.sim_grips[0] = false
 	game._update_vr_rowing(0.016)
 	check(not game.vr_holding_oar[0], "releasing simulated grip releases oar")
+	game.left_handed = false
+	game._settings_system.apply()
+	game.rod_mode = true
+	game.state = "reeling"
+	game.tuning.reel_direction = 1.0
+	game._vr_fishing_system.reset()
+	var l_press := InputEventKey.new()
+	l_press.keycode = KEY_L
+	l_press.pressed = true
+	Input.parse_input_event(l_press)
+	await process_frame
+	game._update_vr_input(0.05)
+	var i_press := InputEventKey.new()
+	i_press.keycode = KEY_I
+	i_press.pressed = true
+	Input.parse_input_event(i_press)
+	await process_frame
+	game._update_vr_input(0.05)
+	check(game.vr_reel_active, "simulated second hand rotates the reel")
+	var l_release := InputEventKey.new()
+	l_release.keycode = KEY_L
+	l_release.pressed = false
+	Input.parse_input_event(l_release)
+	var i_release := InputEventKey.new()
+	i_release.keycode = KEY_I
+	i_release.pressed = false
+	Input.parse_input_event(i_release)
+	game.state = "idle"
+	game.boat.position = Vector3(20, 0, -30)
+	game.sim_hand_offsets = [Vector3.ZERO, Vector3.ZERO]
+	game._vr_fishing_system.reset()
+	game._update_vr_input(0.05)
+	var back_press := InputEventKey.new()
+	back_press.keycode = KEY_DOWN
+	back_press.pressed = true
+	Input.parse_input_event(back_press)
+	await process_frame
+	game._update_vr_input(0.05)
+	var back_release := InputEventKey.new()
+	back_release.keycode = KEY_DOWN
+	back_release.pressed = false
+	Input.parse_input_event(back_release)
+	var forward_press := InputEventKey.new()
+	forward_press.keycode = KEY_UP
+	forward_press.pressed = true
+	Input.parse_input_event(forward_press)
+	await process_frame
+	game._update_vr_input(0.05)
+	check(game.state == "casting", "simulated rod hand casts with backward and forward motion")
+	var forward_release := InputEventKey.new()
+	forward_release.keycode = KEY_UP
+	forward_release.pressed = false
+	Input.parse_input_event(forward_release)
+	game._save_system.reset()
 	game.queue_free()
 	print("PASS: simulator, oar grip, stroke and boat movement" if failures == 0 else "Simulator failures: %d" % failures)
 	quit(1 if failures else 0)
