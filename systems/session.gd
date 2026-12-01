@@ -4,7 +4,10 @@ var game
 func _init(owner): game = owner
 
 func update(delta: float) -> void:
-	if game._menu_system.root.visible or game.box_open or game.sleep_open: return
+	if game._menu_system.root.visible:
+		game._menu_system.update_vr_input()
+		return
+	if game.box_open or game.sleep_open: return
 	if game.tuning_open:
 		if game.vr_active and game.riding:
 			game.water_time += delta

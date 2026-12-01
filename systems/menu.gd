@@ -10,6 +10,7 @@ var mode := ""
 var confirmation := ""
 var old_mouse_mode := Input.MOUSE_MODE_VISIBLE
 var settings_parent := "main"
+var vr_stick_ready := true
 
 func _init(owner):
 	game = owner
@@ -73,6 +74,15 @@ func close():
 	confirmation = ""
 	Input.mouse_mode = old_mouse_mode
 	game.vr_row_tracking = [false, false]
+
+func update_vr_input() -> void:
+	if not game.vr_active or game.vr_simulator or not root.visible: return
+	var stick: Vector2 = game.left_controller.get_vector2("primary")
+	if absf(stick.y) < 0.35:
+		vr_stick_ready = true
+	elif vr_stick_ready and absf(stick.y) > 0.7:
+		move_selection(1 if stick.y > 0.0 else -1)
+		vr_stick_ready = false
 
 func rebuild():
 	for button in buttons:

@@ -26,6 +26,7 @@ func _build_ui() -> void:
 		var material = StandardMaterial3D.new()
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		material.albedo_texture = game.vr_ui_viewport.get_texture()
 		material.no_depth_test = true
 		material.render_priority = 120

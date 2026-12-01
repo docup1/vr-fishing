@@ -12,7 +12,8 @@ func position_vr_ui() -> void:
 	var target: Vector3 = game.camera.global_position + forward * game.ui_distance
 	target.y = game.camera.global_position.y - 0.1
 	game.vr_ui_screen.global_position = target
-	game.vr_ui_screen.look_at(Vector3(game.camera.global_position.x, target.y, game.camera.global_position.z), Vector3.UP)
+	# QuadMesh displays its front on +Z; look_at defaults to -Z.
+	game.vr_ui_screen.look_at(Vector3(game.camera.global_position.x, target.y, game.camera.global_position.z), Vector3.UP, true)
 
 func setup_sleep_panel() -> void:
 	game.sleep_panel = Label.new()
