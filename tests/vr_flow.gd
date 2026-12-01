@@ -22,7 +22,7 @@ func run_test() -> void:
 	check(game.rod.get_parent() == game.right_controller, "rod follows controller")
 	check(game.fish_model.name == "Fish1" and game.fish_model.get_child_count() >= 2, "downloaded fish is used in catch dialogue")
 	var rod_model := game.rod.get_child(0) as Node3D
-	check(rod_model.basis.x.normalized().dot(Vector3.DOWN) > 0.99 and game.rod_tip.position.y < -1.5, "rod matches oar orientation and line starts at its tip")
+	check(rod_model.basis.x.normalized().dot(Vector3.FORWARD) > 0.99 and game.rod_tip.position.z < -1.5, "VR rod points forward and line starts at its tip")
 	for oar_name in ["LeftOar", "RightOar"]:
 		var paddle := game.boat_hull.get_node(oar_name).get_child(0) as Node3D
 		var imported_mesh := paddle.get_child(0) as Node3D
@@ -32,9 +32,10 @@ func run_test() -> void:
 	game._position_vr_ui()
 	var to_head: Vector3 = (game.camera.global_position - game.vr_ui_screen.global_position).normalized()
 	check(game.vr_ui_screen.global_basis.z.dot(to_head) > 0.99, "VR menu front faces the headset")
-	var hand_bounds: AABB = game._world_system._asset_bounds(game.hand_visuals[0])
-	var watch_bounds: AABB = game._world_system._asset_bounds(game.left_controller.get_child(2))
-	check(watch_bounds.get_center().y > hand_bounds.end.y, "watch sits above the left wrist")
+	var watch = game.hand_visuals[0].find_child("WristWatch", true, false) as Node3D
+	check(watch != null and watch.get_parent() == game.hand_visuals[0].get_child(0), "watch follows the animated wrist")
+	var glove_mesh = game._world_system._find_mesh(game.hand_visuals[0]) as MeshInstance3D
+	check(absf(watch.position.z - glove_mesh.get_aabb().end.z) < 0.03, "watch sits at the glove wrist instead of beyond it")
 	check(game.camera.get_node_or_null("VRPixelEffect") == null, "VR view is not covered by a screen-reading effect")
 	var test_mesh := MeshInstance3D.new()
 	test_mesh.mesh = BoxMesh.new()
@@ -130,6 +131,7 @@ func run_test() -> void:
 	bow_direction.y = 0
 	check(bow_direction.normalized().dot(game.boat_velocity.normalized()) > 0.8, "boat bow faces its direction of travel")
 	game.boat.position = Vector3(0, 0, -10)
+	game._vr_fishing_system.toggle_rod()
 	game._update_vr_trigger(0.8)
 	check(game.state == "casting", "right trigger casts")
 	game.state = "bite"
@@ -137,7 +139,11 @@ func run_test() -> void:
 	check(game.state == "bite", "held trigger does not hook repeatedly")
 	game._update_vr_trigger(0.2)
 	game._update_vr_trigger(0.8)
-	check(game.state == "reeling", "right trigger hooks")
+	check(game.state == "bite", "trigger does not replace the hand hook gesture")
+	game._vr_fishing_system.reset()
+	game._vr_fishing_system._update_motion(Vector3.ZERO, 0.02)
+	game._vr_fishing_system._update_motion(Vector3(0, 0.04, 0), 0.02)
+	check(game.state == "reeling", "upward hand movement hooks")
 	game.state = "dialogue"
 	game.current_type = "other"
 	game.current_dialogue_id = "other"

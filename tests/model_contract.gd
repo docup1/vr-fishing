@@ -55,9 +55,9 @@ func run():
 		var paddle_bounds: AABB = game._world_system._asset_bounds(pivot.get_node("PaddleVisual"))
 		check(absf(paddle_bounds.position.y - blade.position.y) < 0.03, name + " water contact marker matches visible blade tip")
 		check(handle.position.y >= paddle_bounds.position.y and handle.position.y <= paddle_bounds.end.y, name + " grab marker lies on visible handle")
-	check(game.rod_tip.position.y < -1.5 and (game.rod.get_child(0).basis * Vector3.RIGHT).normalized().dot(Vector3.DOWN) > 0.99, "rod tip matches rod model")
+	check(game.rod_tip.position.z < -1.5 and (game.rod.get_child(0).basis * Vector3.RIGHT).normalized().dot(Vector3.FORWARD) > 0.99, "rod tip matches forward rod model")
 	var rod_bounds: AABB = game._world_system._asset_bounds(game.rod.get_child(0))
-	check(absf(rod_bounds.position.y - game.rod_tip.position.y) < 0.03, "fishing line begins at visible rod tip")
+	check(absf(rod_bounds.position.z - game.rod_tip.position.z) < 0.03, "fishing line begins at visible rod tip")
 	check(rod_bounds.has_point(game.reel_crank.position), "reel interaction is next to visible reel")
 	game.tuning.grip_length = 1.0
 	game.tuning.blade_length = 1.7
@@ -67,8 +67,11 @@ func run():
 	check(absf(adjusted_bounds.position.y - adjusted_oar.get_node("BladeTip").position.y) < 0.03, "adjusted blade marker stays at model tip")
 	check(game.hand_visuals.size() == 2 and is_instance_valid(game.watch_label), "both hands and watch are present")
 	var right_hand = game.hand_visuals[1]
-	var right_mesh = game._world_system._find_mesh(right_hand)
-	check((right_hand.position + right_mesh.get_aabb().get_center()).length() < 0.001, "skinned right glove is centered at its controller")
+	check(right_hand.get_node_or_null("AnimationTree") != null and right_hand.get_parent() == game.right_controller, "right glove has finger animation and follows controller")
+	right_hand.force_grip_trigger(0.7, 0.3)
+	var finger_tree = right_hand.get_node("AnimationTree") as AnimationTree
+	check(is_equal_approx(finger_tree.get("parameters/Grip/blend_amount"), 0.7) and is_equal_approx(finger_tree.get("parameters/Trigger/blend_amount"), 0.3), "grip and trigger animate separate fingers")
+	right_hand.force_grip_trigger()
 	game.left_handed = true
 	game._settings_system.apply()
 	check(game.rod.get_parent() == game.left_controller, "left-handed option attaches rod to left controller")

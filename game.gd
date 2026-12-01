@@ -10,6 +10,7 @@ var user_volume := 1.0
 var user_reel_assist := false
 var vr_active := false
 var rod_mode := false
+var rod_dropped := false
 var vr_reel_active := false
 var vr_reel_rate := 0.0
 var cast_direction_override := Vector3.ZERO
@@ -26,7 +27,6 @@ var right_controller: XRController3D
 var vr_hand_anchors: Array[CharacterBody3D] = []
 var hand_visuals: Array[Node3D] = []
 var oar_auto_grab := [false, false]
-var oar_auto_engaged := [false, false]
 var vr_ui_viewport: SubViewport
 var vr_ui_screen: MeshInstance3D
 var vr_trigger_pressed := false

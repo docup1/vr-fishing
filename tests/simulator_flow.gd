@@ -90,7 +90,9 @@ func run_test() -> void:
 	Input.parse_input_event(forward_press)
 	await process_frame
 	game._update_vr_input(0.05)
-	check(game.state == "casting", "simulated rod hand casts with backward and forward motion")
+	check(game.state == "idle", "moving the simulated rod does not cast")
+	game._update_vr_trigger(0.8)
+	check(game.state == "casting", "simulated rod-hand trigger casts")
 	var forward_release := InputEventKey.new()
 	forward_release.keycode = KEY_UP
 	forward_release.pressed = false

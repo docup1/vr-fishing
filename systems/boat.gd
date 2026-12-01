@@ -201,7 +201,6 @@ func _interact() -> void:
 		game.riding = true
 		game.rod_mode = false
 		game.oar_auto_grab = [true, true]
-		game.oar_auto_engaged = [false, false]
 		game.boat_blocker.collision_layer = 0
 		game.boat_velocity = Vector3.ZERO
 		game.player_velocity = Vector3.ZERO

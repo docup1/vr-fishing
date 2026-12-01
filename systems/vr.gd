@@ -31,27 +31,24 @@ func _make_controller(tracker_path: String) -> XRController3D:
 	handle.mesh = mesh
 	controller.add_child(handle)
 	handle.visible = false
-	var hand_name = "hand_l" if tracker_path == "left_hand" else "hand_r"
-	var hand = (load("res://GLB/Models/%s.glb" % hand_name) as PackedScene).instantiate() as Node3D
-	var hand_bounds = game._world_system._asset_bounds(hand)
-	# The right glove is skinned and its bind vertices already contain the
-	# root offset; applying the node transform twice displaces it from the grip.
-	if hand_name == "hand_r": hand_bounds = game._world_system._find_mesh(hand).get_aabb()
-	hand.position = -hand_bounds.get_center()
-	hand.set_meta("base_position", hand.position)
+	var hand_side = "left" if tracker_path == "left_hand" else "right"
+	# These glove scenes are rigged for the controller grip and animate fingers
+	# from the separate trigger and squeeze axes.
+	var hand = (load("res://addons/godot-xr-tools/hands/scenes/lowpoly/%s_tac_glove_low.tscn" % hand_side) as PackedScene).instantiate() as Node3D
 	controller.add_child(hand)
 	game.hand_visuals.append(hand)
 	if tracker_path == "left_hand":
 		var watch = game._world_system._mesh_from_asset("res://GLB/Models/watch.glb")
+		watch.name = "WristWatch"
 		watch.position = game.world_definition.model_alignment.watch_position
-		controller.add_child(watch)
+		hand.get_child(0).add_child(watch)
 		game.watch_label = Label3D.new()
 		game.watch_label.position = game.world_definition.model_alignment.watch_label_position
 		game.watch_label.rotation_degrees = game.world_definition.model_alignment.watch_label_rotation_degrees
 		game.watch_label.font_size = 24
 		game.watch_label.pixel_size = 0.001
 		game.watch_label.text = "08:00"
-		controller.add_child(game.watch_label)
+		hand.get_child(0).add_child(game.watch_label)
 	var anchor = CharacterBody3D.new()
 	anchor.name = "PhysicalHandAnchor"
 	anchor.set_script(load("res://addons/vr_physics_adapter/hand_anchor.gd"))
@@ -168,6 +165,8 @@ func _update_vr_input(delta: float) -> void:
 	else:
 		_update_watch_input()
 		game._vr_fishing_system.update(delta)
+		var rod_controller: XRController3D = game.left_controller if game.left_handed else game.right_controller
+		_update_vr_trigger(rod_controller.get_float("trigger") if game.rod_mode and rod_controller.get_is_active() else 0.0)
 	var stick = Vector2(float(Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_LEFT)), float(Input.is_key_pressed(KEY_UP)) - float(Input.is_key_pressed(KEY_DOWN))) if game.vr_simulator and game.state == "reeling" else (Vector2.ZERO if game.vr_simulator else game.right_controller.get_vector2("primary"))
 	if game.vr_simulator and game.state == "reeling" and game.sim_joy_id >= 0:
 		stick += Vector2(Input.get_joy_axis(game.sim_joy_id, JOY_AXIS_RIGHT_X), -Input.get_joy_axis(game.sim_joy_id, JOY_AXIS_RIGHT_Y))
@@ -202,7 +201,12 @@ func _update_vr_trigger(value: float) -> void:
 			game.vr_trigger_pressed = false
 	elif value >= game.VR_TRIGGER_PRESS:
 		game.vr_trigger_pressed = true
-		if not game.book_open and not game.map_open and not game.vr_holding_oar[1]:
+		if game.rod_mode and game.riding and game.state == "idle" and not game.book_open and not game.map_open:
+			var rod_controller: XRController3D = game.left_controller if game.left_handed else game.right_controller
+			var cast_direction: Vector3 = game.rod_tip.global_position - rod_controller.global_position
+			cast_direction.y = 0.0
+			if cast_direction.length_squared() > 0.01:
+				game.cast_direction_override = cast_direction.normalized()
 			game._fishing_action()
 
 func _row_hand_strength(index: int, local_position: Vector3, gripping: bool, delta: float) -> float:
@@ -240,29 +244,13 @@ func _update_vr_rowing(delta: float) -> void:
 			continue
 		game.hand_visuals[index].visible = true
 		game.vr_haptic_cooldown[index] = maxf(0.0, game.vr_haptic_cooldown[index] - delta)
-		var pressed: bool = (game.sim_grips[index] or (game.sim_joy_id >= 0 and Input.get_joy_axis(game.sim_joy_id, JOY_AXIS_TRIGGER_LEFT if index == 0 else JOY_AXIS_TRIGGER_RIGHT) > 0.4)) if game.vr_simulator else controller.get_is_active() and controller.get_float("grip") > 0.55
-		var hand_position: Vector3 = controller.global_position if game.vr_simulator else game.vr_hand_anchors[index].global_position
+		var pressed: bool = (game.sim_grips[index] or (game.sim_joy_id >= 0 and Input.get_joy_axis(game.sim_joy_id, JOY_AXIS_TRIGGER_LEFT if index == 0 else JOY_AXIS_TRIGGER_RIGHT) > 0.4)) if game.vr_simulator else can_row
+		var hand_position: Vector3 = controller.global_position
 		if game.vr_simulator and game.oar_auto_grab[index] and can_row:
 			if pressed: game.oar_auto_grab[index] = false
 			pressed = true
-		# On boarding, hands visually start at the handles. Engage tracking only
-		# when the physical hand reaches the handle, avoiding a sudden stroke.
-		if game.oar_auto_grab[index] and not game.vr_simulator and can_row:
-			var attached_oar = game.boat_hull.get_node("RightOar" if index == 0 else "LeftOar") as Node3D
-			var handle_point = (attached_oar.get_node("GripPoint") as Marker3D).global_position
-			if not game.oar_auto_engaged[index]:
-				if hand_position.distance_to(handle_point) < game.tuning.grab_radius:
-					game.oar_auto_engaged[index] = true
-				else:
-					hand_position = handle_point
-				game.hand_visuals[index].global_position = handle_point + controller.global_basis * game.hand_visuals[index].get_meta("base_position")
-			else:
-				game.hand_visuals[index].position = game.hand_visuals[index].get_meta("base_position")
-				if pressed:
-					game.oar_auto_grab[index] = false
-			pressed = true
-		else:
-			game.hand_visuals[index].position = game.hand_visuals[index].get_meta("base_position")
+		if can_row and not game.vr_simulator:
+			game.vr_holding_oar[index] = true
 		var was_gripping: bool = game.vr_holding_oar[index]
 		var gripping = _update_oar_grab(index, hand_position, pressed, can_row)
 		if gripping and not was_gripping:
@@ -290,7 +278,7 @@ func _update_vr_rowing(delta: float) -> void:
 		fx.scale = Vector3.ONE * (0.9 + absf(hand_force) * 0.45)
 		game.vr_row_strength += game.vr_oar_force[index] * 0.6
 	game.vr_row_strength = clampf(game.vr_row_strength, 0.0, 1.0)
-	game.rod.visible = game.rod_mode
+	game.rod.visible = game.rod_mode or game.rod_dropped
 
 func haptic_strength(intensity: float) -> float:
 	return clampf(intensity * game.tuning.haptics * game.user_haptic_scale * XRToolsUserSettings.haptics_scale, 0.0, 1.0)

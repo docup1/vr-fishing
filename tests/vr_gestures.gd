@@ -18,9 +18,10 @@ func run():
 	check(game.rod_mode and game.rod.visible, "toggle draws rod")
 	system._update_motion(Vector3.ZERO, 0.02)
 	system._update_motion(Vector3(0,0,0.03), 0.02)
-	check(game.state == "idle" and system.windup_ready, "backward motion starts windup")
 	system._update_motion(Vector3(0,0,-0.1), 0.02)
-	check(game.state == "casting", "forward gesture after windup casts")
+	check(game.state == "idle", "moving the rod alone does not cast")
+	game._update_vr_trigger(0.8)
+	check(game.state == "casting", "rod-hand trigger casts")
 	game.state = "waiting"
 	game.wait_seconds = 0.0
 	game._session_system._update_fishing(0.02)
@@ -34,7 +35,7 @@ func run():
 	system._update_motion(Vector3.ZERO, 0.02)
 	system._update_motion(Vector3(0,0.04,0), 0.02)
 	check(game.state == "reeling", "upward gesture hooks")
-	var center = Vector3(-0.15, 0.12, 0)
+	var center: Vector3 = game.reel_crank.position
 	game.vr_reel_active = false
 	system._update_reel_position(center + Vector3(0,0,0.10), 0.02)
 	system._update_reel_position(center + Vector3(0,0.04,0.092), 0.02)
@@ -56,6 +57,12 @@ func run():
 	check(game.state == "idle" and game.rod_mode, "B cancels active fishing without losing the rod")
 	game._on_vr_right_button("by_button")
 	check(not game.rod_mode, "B switches back to rowing")
+	game._on_vr_right_button("by_button")
+	check(game.rod_mode, "B equips rod again")
+	system.drop_rod()
+	check(game.rod_dropped and not game.rod_mode and game.rod.get_parent() == game.boat_hull and game.rod.visible, "released rod stays in the boat")
+	game._on_vr_right_button("by_button")
+	check(game.rod_mode and not game.rod_dropped and game.rod.get_parent() == game.right_controller, "B picks the rod back up")
 	system.reset()
 	game.rod_mode = true
 	system._update_motion(Vector3.ZERO, 0.02)
@@ -71,12 +78,10 @@ func run():
 	game.state = "idle"
 	system.reset()
 	system._update_motion(Vector3.ZERO, 0.02)
-	system._update_motion(Vector3(0, 0, 0.03), 0.02)
-	check(system.windup_ready, "windup prepared before opening box")
 	game._toggle_catch_box()
 	game._toggle_catch_box()
 	system._update_motion(Vector3(0, 0, -0.5), 0.02)
-	check(game.state == "idle" and not system.windup_ready, "moving rod while box is open cannot cast on close")
+	check(game.state == "idle", "moving rod while box is open cannot cast on close")
 	game._save_system.reset()
 	await create_timer(0.35).timeout
 	game._audio_system.bite_player.stop()

@@ -3,29 +3,39 @@ extends RefCounted
 var game
 var previous_hand := Vector3.ZERO
 var have_hand := false
-var windup_ready := false
-var windup_time := 0.0
 var reel_previous_angle := 0.0
 var reel_tracking := false
 var reel_accumulated := 0.0
+var rod_grip_armed := false
+var drop_tween: Tween
 
 func _init(owner):
 	game = owner
 
 func reset():
 	have_hand = false
-	windup_ready = false
-	windup_time = 0.0
 	reel_tracking = false
 	reel_accumulated = 0.0
 	game.vr_reel_active = false
 	game.vr_reel_rate = 0.0
+	rod_grip_armed = false
 
 func toggle_rod():
 	if not game.riding or game.state != "idle" or game.book_open or game.map_open: return
-	game.rod_mode = not game.rod_mode
+	if game.rod_dropped:
+		var controller: XRController3D = game.left_controller if game.left_handed else game.right_controller
+		if not game.vr_simulator and controller.global_position.distance_to(game.rod.global_position) > 0.75:
+			game._show_message("Поднесите руку к удочке в лодке и нажмите B.", 4)
+			return
+		if is_instance_valid(drop_tween): drop_tween.kill()
+		game.rod.reparent(controller, false)
+		game.rod.position = game.world_definition.model_alignment.rod_vr_position
+		game.rod.rotation = Vector3.ZERO
+		game.rod_dropped = false
+		game.rod_mode = true
+	else:
+		game.rod_mode = not game.rod_mode
 	game.oar_auto_grab = [not game.rod_mode, not game.rod_mode]
-	game.oar_auto_engaged = [false, false]
 	game.sim_hand_offsets = [Vector3.ZERO, Vector3.ZERO]
 	game.vr_holding_oar = [false, false]
 	game.vr_oar_force = [0.0, 0.0]
@@ -33,7 +43,20 @@ func toggle_rod():
 	game.vr_row_tracking = [false, false]
 	game.rod.visible = game.rod_mode
 	reset()
-	game._show_message("Отведите удочку назад, затем сделайте взмах вперёд." if game.rod_mode else "Режим гребли. Возьмитесь за вёсла.", 4)
+	game._show_message("Направьте удочку на воду и нажмите курок для заброса." if game.rod_mode else "Режим гребли. Возьмитесь за вёсла.", 4)
+
+func drop_rod() -> void:
+	if not game.rod_mode or not game.riding: return
+	game.rod_mode = false
+	game.rod_dropped = true
+	game.rod.reparent(game.boat_hull, true)
+	if is_instance_valid(drop_tween): drop_tween.kill()
+	drop_tween = game.create_tween().set_parallel()
+	drop_tween.tween_property(game.rod, "position", Vector3(0, 0.16, 0), 0.45).set_trans(Tween.TRANS_CUBIC)
+	drop_tween.tween_property(game.rod, "rotation", Vector3.ZERO, 0.45).set_trans(Tween.TRANS_CUBIC)
+	game.oar_auto_grab = [true, true]
+	reset()
+	game._show_message("Удочка лежит в лодке. Поднесите руку и нажмите B, чтобы взять её.", 5)
 
 func update(delta: float):
 	game.vr_reel_active = false
@@ -45,6 +68,12 @@ func update(delta: float):
 	if not rod_controller.get_is_active():
 		reset()
 		return
+	if not game.vr_simulator:
+		var grip: float = rod_controller.get_float("grip")
+		if grip > 0.6: rod_grip_armed = true
+		elif rod_grip_armed and grip < 0.25:
+			drop_rod()
+			return
 	var hand: Vector3 = game.xr_origin.to_local(rod_controller.global_position)
 	_update_motion(hand, delta)
 
@@ -54,28 +83,7 @@ func _update_motion(hand: Vector3, delta: float):
 		hand_velocity = (hand - previous_hand) / delta
 	previous_hand = hand
 	have_hand = true
-	if game.state == "idle":
-		var direction: Vector3 = game.xr_origin.global_basis * hand_velocity
-		direction.y = 0.0
-		var forward: Vector3 = -game.camera.global_basis.z
-		forward.y = 0.0
-		if forward.length_squared() < 0.01: forward = -game.xr_origin.global_basis.z
-		forward = forward.normalized()
-		var speed = direction.dot(forward)
-		if windup_ready:
-			windup_time -= delta
-			if windup_time <= 0.0: windup_ready = false
-		if speed < -game.tuning.cast_velocity * 0.4:
-			windup_ready = true
-			windup_time = 2.0
-		elif windup_ready and speed > game.tuning.cast_velocity:
-			game.cast_direction_override = direction.normalized()
-			game.cast_distance_override = clampf(direction.length() * 2.0, 3.5, 9.0)
-			game._fishing_action()
-			game.cast_direction_override = Vector3.ZERO
-			game.cast_distance_override = 0.0
-			reset()
-	elif game.state == "bite" and hand_velocity.y > game.tuning.hook_velocity:
+	if game.state == "bite" and hand_velocity.y > game.tuning.hook_velocity:
 		game._fishing_action()
 		reset()
 	elif game.state == "reeling":
