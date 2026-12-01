@@ -182,6 +182,7 @@ var tuning_panel: Label
 var _menu_system
 var _session_system
 var _tuning_system
+var _remote_tuning: Node
 var _interaction_ui
 var _settings_system
 var _narrative_system
@@ -225,6 +226,9 @@ func _ready() -> void:
 	_build_ui()
 	_tuning_system.initialize()
 	_setup_tuning_panel()
+	if OS.is_debug_build() and vr_active:
+		_remote_tuning = preload("res://systems/remote_tuning.gd").new(self)
+		add_child(_remote_tuning)
 	_setup_box_panel()
 	_setup_sleep_panel()
 	_settings_system.load_settings()

@@ -133,6 +133,21 @@ func _slider_changed(value: float, key: String) -> void:
 		game._apply_tuning_geometry()
 	update_panel()
 
+func set_remote_value(key: String, value: Variant) -> bool:
+	if not SCHEMA.has(key) or not (value is int or value is float) or not is_finite(float(value)):
+		return false
+	var bounds: Array = SCHEMA[key]
+	game.tuning[key] = clampf(float(value), bounds[1], bounds[2])
+	if key == "reel_direction": game.tuning[key] = 1.0 if float(value) >= 0.0 else -1.0
+	if key in ["oar_width", "oar_height", "oar_rest_angle", "grip_length", "blade_length"]:
+		# Remote adjustments must be visible while rowing. The next tracked hand
+		# sample will orient the shaft around its unchanged boat-side pivot.
+		apply_geometry()
+		game.tuning_geometry_pending = false
+	game.tuning_feedback = "Изменено с компьютера · профиль ещё не сохранён"
+	update_panel()
+	return true
+
 func _create_debug_markers() -> void:
 	for oar_name in ["LeftOar", "RightOar"]:
 		var oar = game.boat_hull.get_node(oar_name) as Node3D

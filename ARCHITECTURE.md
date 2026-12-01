@@ -9,7 +9,7 @@
 - `systems/vr.gd` — OpenXR, трекинг, захват вёсел, симулятор и вибрация; `systems/vr_fishing.gd` — жесты удочкой и вращение катушки.
 - `systems/fishing.gd` — этапы ловли и исход попытки. `data/dialogues.json` и `systems/narrative.gd` — реплики, переходы и сюжетные последствия; `data/story_config.json` задаёт порядок обязательных историй и условия возврата к ведуну без зашитого в коде числа частей.
 - `systems/audio.gd` создаёт короткий сигнал поклёвки; общая громкость регулируется в настройках игрока.
-- `systems/ui.gd`, `systems/interaction_ui.gd`, `systems/menu.gd` — игровой интерфейс, часы, ящик и меню. `systems/tuning.gd` — внутриигровые слайдеры физики, диагностика и профили; `systems/settings.gd` — настройки игрока.
+- `systems/ui.gd`, `systems/interaction_ui.gd`, `systems/menu.gd` — игровой интерфейс, часы, ящик и меню. `systems/tuning.gd` — параметры физики, внутриигровые слайдеры, диагностика и профили; `systems/remote_tuning.gd` и `tools/vr_tuning.html` — отладочная панель на компьютере, которая меняет эти же параметры в работающей VR-игре через локальное соединение. `systems/settings.gd` — настройки игрока.
 - `systems/save.gd` — версионированное сохранение с резервной копией и миграцией старых ключей участков. `world_id` позволяет перенести прогресс в новую локацию и сбросить только несовместимые координаты. Прогресс хранится отдельно от настроек и профилей.
 
 Масса игрока и лодки влияет на ускорение, поворот и приблизительную осадку. Гребля и вода рассчитываются приближённо; указанные коэффициенты не являются полноценной симуляцией жидкости. Реализация трекинга и интерфейса требует проверки в настоящем шлеме.
@@ -37,6 +37,7 @@ godot --headless --path . --xr-mode off --script res://tests/world_flow.gd
 godot --headless --path . --xr-mode off --script res://tests/story_content.gd
 godot --headless --path . --xr-mode off --script res://tests/story_layout.gd
 godot --headless --path . --xr-mode off --script res://tests/boss_zones.gd
+godot --headless --path . --xr-mode off --script res://tests/remote_tuning_flow.gd -- --simulate-vr
 ```
 
 `tests/gui_menu.gd`, `tests/gui_dialogue.gd` и `tests/gui_tuning.gd` дополнительно проверяют нажатия мышью в настоящем окне Godot; запускаются без `--headless`. Для снимка панели добавьте `-- --capture` к запуску `gui_tuning.gd`.

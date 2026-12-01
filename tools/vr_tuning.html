@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR Fishing · настройка физики</title>
+<style>
+  :root{font:16px/1.45 system-ui,sans-serif;color:#e8f2ed;background:#0d2225}
+  *{box-sizing:border-box}body{margin:0 auto;max-width:1180px;padding:24px}
+  h1{font-size:30px;margin:0 0 4px}h2{font-size:19px;margin:0 0 16px}
+  p{margin:0;color:#a6beb9}.header{display:flex;justify-content:space-between;gap:16px;align-items:start;margin-bottom:20px}
+  .badge{border:1px solid #3d746b;border-radius:20px;padding:7px 14px;white-space:nowrap;color:#8ce5b7}
+  .offline{color:#ffa78f;border-color:#a45349}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+  section{background:#173439;border:1px solid #356063;border-radius:14px;padding:20px;box-shadow:0 12px 30px #05161950}
+  .row{display:grid;grid-template-columns:1fr 160px 66px;align-items:center;gap:12px;margin:12px 0}
+  .row label{font-size:14px}.row output{text-align:right;font-variant-numeric:tabular-nums;color:#cce8cd}
+  input[type=range]{width:100%;accent-color:#7ed4b0;cursor:pointer}
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .metric{background:#0d282b;padding:12px;border-radius:10px;font-variant-numeric:tabular-nums}
+  .metric small{display:block;color:#a6beb9}.metric strong{font-size:22px}
+  button{border:1px solid #78bb9d;background:#245c52;color:white;border-radius:9px;padding:10px 15px;font:inherit;cursor:pointer}
+  button:hover{background:#357563}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+  #feedback{min-height:26px;color:#d9c999}code{color:#b6dfcf}
+  @media(max-width:600px){body{padding:14px}.header{display:block}.badge{display:inline-block;margin-top:12px}.row{grid-template-columns:1fr 130px 55px}}
+</style>
+<div class="header"><div><h1>Настройка VR-физики</h1><p>Меняйте параметры здесь, пока игра работает в шлеме.</p></div><div id="connection" class="badge offline">Подключение…</div></div>
+<section style="margin-bottom:16px"><div class="metrics"><div class="metric"><small>Скорость лодки</small><strong id="speed">—</strong></div><div class="metric"><small>Усилие левое / правое</small><strong id="force">—</strong></div><div class="metric"><small>Глубина лопастей</small><strong id="depth">—</strong></div></div><p id="status">Ожидание данных…</p><div class="actions"><button id="profile">Профиль: …</button><button id="save">Сохранить профиль</button><button id="reset">Сбросить параметры</button></div><div id="feedback"></div></section>
+<div id="groups" class="grid"></div>
+<script>
+const groups = [
+  ['Весла и посадка', ['oar_width','oar_height','oar_rest_angle','grip_length','blade_length','seat_height','grab_radius']],
+  ['Движение лодки', ['acceleration','player_mass','boat_mass','drag','turn','turn_drag','max_speed','water_depth']],
+  ['Рыбалка и отклик', ['hook_velocity','reel_radius','reel_speed','reel_direction','haptics']]
+];
+const sliders = new Map(), pending = new Map(), dragging = new Set();
+let connected = false;
+async function api(path, body){
+  const response = await fetch(path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  const result = await response.json();
+  if(!response.ok) throw Error(result.error||'Ошибка запроса');
+  return result;
+}
+function renderSchema(schema){
+  if(sliders.size) return;
+  const container=document.getElementById('groups');
+  for(const [title,keys] of groups){
+    const section=document.createElement('section'), heading=document.createElement('h2');
+    heading.textContent=title; section.append(heading);
+    for(const key of keys){
+      const def=schema[key]; if(!def) continue;
+      const row=document.createElement('div'), label=document.createElement('label'), input=document.createElement('input'), output=document.createElement('output');
+      row.className='row'; label.textContent=def.label; label.htmlFor='slider-'+key;
+      input.id=label.htmlFor; input.type='range'; input.min=def.min; input.max=def.max; input.step=def.step;
+      input.addEventListener('pointerdown',()=>dragging.add(key));
+      input.addEventListener('pointerup',()=>dragging.delete(key));
+      input.addEventListener('pointercancel',()=>dragging.delete(key));
+      input.addEventListener('input',()=>{output.textContent=Number(input.value).toFixed(2);clearTimeout(pending.get(key));pending.set(key,setTimeout(()=>sendValue(key,Number(input.value)),80));});
+      row.append(label,input,output); section.append(row); sliders.set(key,{input,output});
+    }
+    container.append(section);
+  }
+}
+async function sendValue(key,value){
+  try{await api('/api/set',{key,value});pending.delete(key);await refresh();}
+  catch(error){document.getElementById('feedback').textContent=error.message;}
+}
+async function refresh(){
+  try{
+    const state=await api('/api/state'); renderSchema(state.schema);
+    for(const [key,element] of sliders){
+      if(pending.has(key)||dragging.has(key)) continue;
+      const value=Number(state.values[key]);element.input.value=value;element.output.textContent=value.toFixed(2);
+    }
+    document.getElementById('connection').textContent='Игра подключена';document.getElementById('connection').classList.remove('offline');
+    document.getElementById('speed').textContent=state.speed.toFixed(2)+' м/с';
+    document.getElementById('force').textContent=state.force.map(x=>Number(x).toFixed(2)).join(' / ');
+    document.getElementById('depth').textContent=state.depth.map(x=>Number(x).toFixed(2)).join(' / ')+' м';
+    document.getElementById('status').textContent=(state.riding?'В лодке':'Вне лодки')+' · Хват: '+state.holding.map(x=>x?'да':'нет').join(' / ')+(state.geometry_pending?' · Геометрия ожидает отпускания весел':'');
+    document.getElementById('profile').textContent='Профиль: '+state.profile_name;
+    document.getElementById('feedback').textContent=state.feedback||'Изменения действуют сразу. Кнопка сохранения нужна, чтобы они остались после перезапуска.';
+    connected=true;
+  }catch(error){
+    connected=false;document.getElementById('connection').textContent='Нет связи с игрой';document.getElementById('connection').classList.add('offline');
+    document.getElementById('feedback').textContent='Запустите VR-игру и проверьте USB-подключение: '+error.message;
+  }
+}
+async function action(name){try{await api('/api/action',{action:name});await refresh();}catch(error){document.getElementById('feedback').textContent=error.message;}}
+document.getElementById('profile').onclick=()=>action('next_profile');
+document.getElementById('save').onclick=()=>action('save');
+document.getElementById('reset').onclick=()=>action('reset');
+refresh();setInterval(()=>{if(connected||!pending.size)refresh();},450);
+</script>
+</html>
