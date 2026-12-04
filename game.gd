@@ -4,6 +4,8 @@ extends Node3D
 var camera: Camera3D
 var vr_active := false
 var vr_simulator := false
+var rokid_mode := false
+var _rokid_tracking: Node
 var sim_grips := [false, false]
 var sim_joy_id := -1
 var sim_hand_offsets := [Vector3.ZERO, Vector3.ZERO]
@@ -146,10 +148,11 @@ func _ready() -> void:
 	_ui_system = preload("res://systems/ui.gd").new(self)
 	_save_system = preload("res://systems/save.gd").new(self)
 	vr_simulator = "--simulate-vr" in OS.get_cmdline_user_args()
+	rokid_mode = "--rokid" in OS.get_cmdline_user_args()
 	if vr_simulator:
 		vr_active = true
 		save_path = "user://simulator_save.json"
-	else:
+	elif not rokid_mode:
 		_init_vr()
 	_build_world()
 	if vr_active:
@@ -157,6 +160,9 @@ func _ready() -> void:
 	else:
 		_setup_pixel_renderer()
 	_build_ui()
+	if rokid_mode:
+		_rokid_tracking = preload("res://systems/rokid_head_tracking.gd").new(self)
+		add_child(_rokid_tracking)
 	_load_game()
 	_refresh_collection()
 	if not vr_active or vr_simulator:
@@ -230,6 +236,9 @@ func _build_ui() -> void:
 	_ui_system._build_ui()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if rokid_mode and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_H:
+		_rokid_tracking.recenter()
+		return
 	_vr_system._unhandled_input(event)
 
 func _process(delta: float) -> void:

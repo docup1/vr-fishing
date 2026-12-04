@@ -298,7 +298,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			game.aim_destination.y = clampf(game.aim_destination.y - motion.relative.y * 0.008, -game.FISHING_RANGE, game.FISHING_RANGE)
 		else:
 			game.player.rotate_y(-motion.relative.x * 0.0025)
-			game.camera.rotation.x = clampf(game.camera.rotation.x - motion.relative.y * 0.0025, -1.25, 1.1)
+			if game.rokid_mode and is_instance_valid(game._rokid_tracking):
+				game._rokid_tracking.add_mouse_pitch(-motion.relative.y * 0.0025)
+			else:
+				game.camera.rotation.x = clampf(game.camera.rotation.x - motion.relative.y * 0.0025, -1.25, 1.1)
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key = (event as InputEventKey).keycode
 		if key == KEY_ESCAPE:
