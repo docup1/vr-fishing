@@ -11,7 +11,14 @@ func _init(owner):
 func _build_ui() -> void:
 	var layer = CanvasLayer.new()
 	layer.layer = 2
-	if game.vr_active and not game.vr_simulator:
+	if game.rokid_mode:
+		game.rokid_ui_viewport = SubViewport.new()
+		game.rokid_ui_viewport.size = Vector2i(1280, 720)
+		game.rokid_ui_viewport.transparent_bg = true
+		game.rokid_ui_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		game.add_child(game.rokid_ui_viewport)
+		game.rokid_ui_viewport.add_child(layer)
+	elif game.vr_active and not game.vr_simulator:
 		game.vr_ui_viewport = SubViewport.new()
 		game.vr_ui_viewport.size = Vector2i(1280, 720)
 		game.vr_ui_viewport.transparent_bg = true
@@ -150,7 +157,7 @@ func _label(parent: Node, pos: Vector2, font_size: int) -> Label:
 
 func fit_modal(control: Control) -> void:
 	if not is_instance_valid(control): return
-	var screen = Vector2(game.vr_ui_viewport.size) if is_instance_valid(game.vr_ui_viewport) else game.get_viewport().get_visible_rect().size
+	var screen = Vector2(game.vr_ui_viewport.size) if is_instance_valid(game.vr_ui_viewport) else (Vector2(game.rokid_ui_viewport.size) if is_instance_valid(game.rokid_ui_viewport) else game.get_viewport().get_visible_rect().size)
 	var factor = minf(1.0, minf((screen.x - 32.0) / control.size.x, (screen.y - 32.0) / control.size.y))
 	factor = maxf(0.1, factor)
 	control.scale = Vector2.ONE * factor
@@ -163,7 +170,7 @@ func layout_modals() -> void:
 	if game._menu_system and is_instance_valid(game._menu_system.root): fit_modal(game._menu_system.root)
 
 func _layout_ui() -> void:
-	var screen = Vector2(game.vr_ui_viewport.size) if is_instance_valid(game.vr_ui_viewport) else game.get_viewport().get_visible_rect().size
+	var screen = Vector2(game.vr_ui_viewport.size) if is_instance_valid(game.vr_ui_viewport) else (Vector2(game.rokid_ui_viewport.size) if is_instance_valid(game.rokid_ui_viewport) else game.get_viewport().get_visible_rect().size)
 	var margin = 24.0
 	var small_screen = screen.x < 980.0 or screen.y < 560.0
 	var vr_boat_hud: bool = game.vr_active and game.riding

@@ -17,6 +17,9 @@ var vr_reel_rate := 0.0
 var cast_direction_override := Vector3.ZERO
 var cast_distance_override := 0.0
 var vr_simulator := false
+var rokid_mode := false
+var rokid_ui_viewport: SubViewport
+var _rokid_system: Node
 var sim_grips := [false, false]
 var sim_joy_id := -1
 var sim_hand_offsets := [Vector3.ZERO, Vector3.ZERO]
@@ -214,17 +217,21 @@ func _ready() -> void:
 	_settings_system = preload("res://systems/settings.gd").new(self)
 	_shore_system = preload("res://systems/shore.gd").new(self)
 	vr_simulator = "--simulate-vr" in OS.get_cmdline_user_args()
+	rokid_mode = "--rokid" in OS.get_cmdline_user_args()
 	if vr_simulator:
 		vr_active = true
 		if save_path == SAVE_PATH: save_path = "user://simulator_save.json"
-	else:
+	elif not rokid_mode:
 		_init_vr()
 	_build_world()
 	if vr_active:
 		_apply_vr_texture_filter(self)
-	else:
+	elif not rokid_mode:
 		_setup_pixel_renderer()
 	_build_ui()
+	if rokid_mode:
+		_rokid_system = preload("res://systems/rokid_mode.gd").new(self)
+		add_child(_rokid_system)
 	_tuning_system.initialize()
 	_setup_tuning_panel()
 	if OS.is_debug_build() and vr_active:
@@ -379,6 +386,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_update_tuning_panel()
 			return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if rokid_mode and event.keycode == KEY_H and is_instance_valid(_rokid_system):
+			_rokid_system.recenter()
+			return
 		if sleep_open:
 			match event.keycode:
 				KEY_LEFT: wake_hour = posmod(wake_hour - 1, 24)

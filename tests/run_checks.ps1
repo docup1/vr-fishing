@@ -11,12 +11,13 @@ $tests = @(
     "flow.gd", "vr_flow.gd", "simulator_flow.gd", "vr_fishing_playthrough.gd", "vr_rod_hands.gd", "tuning_flow.gd",
     "persistence_flow.gd", "vr_gestures.gd", "narrative_flow.gd",
     "model_contract.gd", "desktop_model_contract.gd", "model_alignment.gd", "world_flow.gd",
-    "story_content.gd", "story_layout.gd", "boss_zones.gd", "gui_controller_guide.gd", "remote_tuning_flow.gd"
+    "story_content.gd", "story_layout.gd", "boss_zones.gd", "gui_controller_guide.gd", "remote_tuning_flow.gd", "rokid_flow.gd"
 )
 $failures = 0
 foreach ($test in $tests) {
     $arguments = @("--headless", "--path", $projectRoot, "--xr-mode", "off", "--script", "res://tests/$test")
     if ($test -in @("simulator_flow.gd", "gui_controller_guide.gd", "remote_tuning_flow.gd")) { $arguments += @("--", "--simulate-vr") }
+    if ($test -eq "rokid_flow.gd") { $arguments += @("--", "--rokid") }
     $output = & $Godot @arguments 2>&1 | ForEach-Object { "$_" }
     $exitCode = $LASTEXITCODE
     $errorsFound = @($output | Where-Object { $_ -match '^(SCRIPT ERROR|ERROR):' })
