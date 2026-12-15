@@ -248,10 +248,9 @@ func _toggle_hand_interaction(index: int, action: String) -> void:
 		game._toggle_catch_box()
 		return
 	if game.rod_mode:
-		if action != "primary_click": return
-		if game.state == "bite" and index != game.vr_rod_hand:
+		if action == "trigger_click" and game.state == "bite" and index != game.vr_rod_hand:
 			game._vr_fishing_system.begin_reel(index)
-		elif index == game.vr_rod_hand and game.state != "dialogue":
+		elif action == "primary_click" and index == game.vr_rod_hand and game.state != "dialogue":
 			if game.state != "idle": game._end_attempt("")
 			game._vr_fishing_system.toggle_rod(index)
 		return
@@ -572,8 +571,10 @@ func _unhandled_input(event: InputEvent) -> void:
 					if event.pressed: _on_vr_right_button("by_button")
 				KEY_5:
 					if event.pressed: _on_vr_left_button("trigger_click")
+					else: game._on_vr_hand_released("trigger_click", 0)
 				KEY_6:
 					if event.pressed: _on_vr_right_button("trigger_click")
+					else: game._on_vr_hand_released("trigger_click", 1)
 				KEY_3:
 					if event.pressed: _on_vr_left_button("primary_click")
 					else: game._on_vr_hand_released("primary_click", 0)

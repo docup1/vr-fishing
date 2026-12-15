@@ -65,7 +65,7 @@ func run():
 		tick()
 		if game.state == "bite": break
 	tick()
-	key(KEY_3,true)
+	key(KEY_5,true)
 	if game.state != "reeling": return fail("hook")
 	var ring := [[KEY_L],[KEY_L,KEY_I],[KEY_I],[KEY_I,KEY_J],[KEY_J],[KEY_J,KEY_K],[KEY_K],[KEY_K,KEY_L]]
 	for i in 360:
@@ -75,7 +75,7 @@ func run():
 		for code in [KEY_L,KEY_I,KEY_J,KEY_K]: key(code,ring[i%8].has(code))
 		tick()
 		if game.state != "reeling": break
-	for code in [KEY_LEFT,KEY_RIGHT,KEY_L,KEY_I,KEY_J,KEY_K,KEY_3]: key(code,false)
+	for code in [KEY_LEFT,KEY_RIGHT,KEY_L,KEY_I,KEY_J,KEY_K,KEY_5]: key(code,false)
 	if game.state != "dialogue": return fail("reel")
 	tap(KEY_2)
 	if game.pending_fish.size() != 1: return fail("store")

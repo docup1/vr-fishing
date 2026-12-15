@@ -56,7 +56,7 @@ func run():
 	check(game.vr_reel_active, "a wider hand circle still turns the reel")
 	game._on_vr_right_button("by_button")
 	check(game.state == "reeling" and game.rod_mode, "B does not override the assigned L3/R3 reel hold")
-	game._on_vr_hand_released("primary_click", 0)
+	game._on_vr_hand_released("trigger_click", 0)
 	check(game.state == "idle" and game.rod_mode, "releasing reel-hand L3 loses fish but keeps rod")
 	game.right_controller.global_position = game.rod.global_position
 	game._on_vr_right_button("primary_click")

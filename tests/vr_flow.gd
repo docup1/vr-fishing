@@ -225,6 +225,9 @@ func run_test() -> void:
 	game._update_vr_trigger(0.2)
 	game.left_controller.global_position = game.reel_crank.get_node("Handle").global_position
 	game._on_vr_left_button("primary_click")
+	check(game.state == "bite", "stick cannot hook fish")
+	game._on_vr_left_button("trigger_click")
+	game._on_vr_hand_released("trigger_click", 1)
 	check(game.state == "reeling" and game.vr_reel_grip, "reel grip enables water target")
 	game.progress = 0.5
 	game._fishing_system._update_fishing_visuals()
@@ -234,7 +237,7 @@ func run_test() -> void:
 	for segment in game.vr_progress_segments:
 		if segment.visible: filled += 1
 	check(filled == 16, "half of the radial water progress marks are filled")
-	game._on_vr_hand_released("primary_click", 0)
+	game._on_vr_hand_released("trigger_click", 0)
 	check(game.state == "idle" and not game.vr_reel_grip, "releasing reel loses fish")
 	game.state = "dialogue"
 	game.current_type = "other"

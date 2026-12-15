@@ -14,7 +14,7 @@ func _draw() -> void:
 	_draw_side(Vector2(8, 8), true, font)
 	_draw_side(Vector2(482, 8), false, font)
 	draw_string(font, Vector2(24, 408), "ГРЕБЛЯ: Курок №5 у весла — взять или отпустить, затем двигайте рукой.", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, INK)
-	draw_string(font, Vector2(24, 435), "РЫБАЛКА: курок + взмах; при поклёвке держите L3/R3 у катушки и крутите её.", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, INK)
+	draw_string(font, Vector2(24, 435), "РЫБАЛКА: курок + взмах; при поклёвке держите курок №5 у катушки и крутите её.", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, INK)
 
 func _draw_side(top: Vector2, left: bool, font: Font) -> void:
 	var panel := Rect2(top, Vector2(454, 378))
@@ -55,7 +55,7 @@ func _draw_side(top: Vector2, left: bool, font: Font) -> void:
 	if left:
 		draw_string(font, top + Vector2(20, 357), "L2: леска, если удочка слева.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED)
 	else:
-		draw_string(font, top + Vector2(20, 357), "Вторая рука держит R3/L3 у катушки.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED)
+		draw_string(font, top + Vector2(20, 357), "Вторая рука держит курок №5 у катушки.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED)
 
 func _button(font: Font, center: Vector2, caption: String) -> void:
 	draw_circle(center, 15, BUTTON)
