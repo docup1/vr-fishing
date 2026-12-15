@@ -98,6 +98,13 @@ func run_test() -> void:
 	seat = game.boat.global_position + Basis(Vector3.UP, game.boat_hull.rotation.y) * Vector3(0, 0, -0.75)
 	check(Vector2(game.camera.global_position.x - seat.x, game.camera.global_position.z - seat.z).length() < 0.001, "boat rotation keeps the head over the seat")
 	var oar := game.boat_hull.get_node("RightOar") as Node3D
+	game.right_controller.global_position = oar.get_node("GripPoint").global_position
+	game.right_controller.button_pressed.emit("primary_click")
+	check(game.vr_holding_oar[1] and game._vr_system.sides[1] == 0, "R3 takes left oar")
+	game.left_controller.global_position = game.right_controller.global_position
+	game.left_controller.button_pressed.emit("primary_click")
+	check(not game.vr_holding_oar[0], "occupied handle cannot be stolen")
+	game.right_controller.button_pressed.emit("primary_click")
 	var pivot_before: Vector3 = oar.position
 	var grip_point := oar.get_node("GripPoint") as Node3D
 	game.left_controller.global_position = grip_point.global_position

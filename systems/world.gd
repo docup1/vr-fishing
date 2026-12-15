@@ -144,7 +144,7 @@ func _build_world() -> void:
 	for side in [-1.0, 1.0]:
 		var pivot = Node3D.new()
 		pivot.name = "LeftOar" if side < 0 else "RightOar"
-		pivot.position = Vector3(side * 0.98, 0.65, 0.2)
+		pivot.position = Vector3(side * 0.98, 0.65, -0.42)
 		pivot.rotation.z = side * 0.85
 		game.boat_hull.add_child(pivot)
 		var paddle = Node3D.new()
@@ -164,6 +164,12 @@ func _build_world() -> void:
 		grip_point.name = "GripPoint"
 		grip_point.position.y = 0.70
 		pivot.add_child(grip_point)
+		var highlight := OmniLight3D.new()
+		highlight.name = "Highlight"
+		highlight.light_color = Color(1, 0.8, 0.35)
+		highlight.omni_range = 0.22
+		highlight.visible = false
+		grip_point.add_child(highlight)
 		var water_fx = Node3D.new()
 		water_fx.name = "OarWaterEffect"
 		game.add_child(water_fx)

@@ -36,7 +36,8 @@ func _move_player(delta: float) -> void:
 
 func _move_boat(delta: float) -> void:
 	if game.vr_active:
-		_advance_rowing_boat(delta, game.vr_oar_force[0], game.vr_oar_force[1])
+		var left: int = game._vr_system.sides.find(0)
+		_advance_rowing_boat(delta, game.vr_oar_force[left], game.vr_oar_force[1-left])
 	else:
 		_advance_boat(delta, game._movement_input())
 

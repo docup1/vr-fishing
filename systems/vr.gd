@@ -1,6 +1,40 @@
 extends RefCounted
 
 var game
+var sides := [0, 1]
+var nearby := [-1, -1]
+var free_velocity := [0.0, 0.0]
+
+func settle_oar(side: int, delta: float) -> void:
+	var oar := oar_at(side)
+	var tip := oar.get_node("BladeTip") as Node3D
+	var depth: float = game._water_height(tip.global_position.x, tip.global_position.z) - tip.global_position.y
+	var angle := acos(clampf(oar.basis.y.y, -1.0, 1.0))
+	var dt := minf(delta, 0.05)
+	var wet := clampf(depth / 0.25, 0.0, 1.0)
+	var torque := -5.0 * sin(angle) + 18.0 * maxf(depth, 0.0)
+	free_velocity[side] = (free_velocity[side] + torque * dt) * exp(-(1.5 + wet * 5.0) * dt)
+	var pitch := clampf(angle + free_velocity[side] * dt, 0.25, 1.95)
+	var horizontal := oar.basis.y.slide(Vector3.UP).normalized()
+	if horizontal.length_squared() > 0.5:
+		oar.quaternion = Quaternion(Vector3.UP, horizontal * sin(pitch) + Vector3.UP * cos(pitch))
+
+
+func oar_at(side: int) -> Node3D:
+	return game.boat_hull.get_node("RightOar" if side == 0 else "LeftOar")
+
+func nearest_handle(index: int, point: Vector3) -> int:
+	var best := -1
+	var distance: float = game.tuning.grab_radius
+	for side in range(2):
+		if game.vr_holding_oar[1-index] and sides[1-index] == side: continue
+		var grip := oar_at(side).get_node("GripPoint") as Node3D
+		var d := point.distance_to(grip.global_position)
+		if d <= distance:
+			best = side
+			distance = d
+	return best
+
 
 func _init(owner):
 	game = owner
@@ -221,20 +255,17 @@ func _toggle_hand_interaction(index: int) -> void:
 		game._vr_fishing_system.release_hand_visual(index)
 		return
 	var controller: XRController3D = game.left_controller if index == 0 else game.right_controller
-	var oar := game.boat_hull.get_node("RightOar" if index == 0 else "LeftOar") as Node3D
-	var grip := oar.get_node("GripPoint") as Marker3D
-	var oar_nearest: Vector3 = Geometry3D.get_closest_point_to_segment(controller.global_position, oar.global_position, grip.global_position)
-	var oar_distance: float = controller.global_position.distance_to(oar_nearest)
-	var rod_distance: float = controller.global_position.distance_to(game.rod.global_position)
-	if game._vr_fishing_system.can_pick_up(index, 0.35) and rod_distance < oar_distance:
-		game._vr_fishing_system.pick_up(index)
+	var side := nearest_handle(index, controller.global_position)
+	if side < 0:
+		if game._vr_fishing_system.can_pick_up(index, 0.35):
+			game._vr_fishing_system.pick_up(index)
 		return
-	if oar_distance <= game.tuning.grab_radius:
-		game.vr_holding_oar[index] = true
-		game._vr_fishing_system.attach_hand_visual(index, grip)
-		hand_haptic(index, 0.35, 0.07)
-	elif game._vr_fishing_system.can_pick_up(index, 0.35):
-		game._vr_fishing_system.pick_up(index)
+	var grip := oar_at(side).get_node("GripPoint") as Marker3D
+	sides[index] = side
+	sides[1-index] = 1-side
+	game.vr_holding_oar[index] = true
+	game._vr_fishing_system.attach_hand_visual(index, grip)
+	hand_haptic(index, 0.35, 0.07)
 
 func _row_hand_strength(index: int, local_position: Vector3, gripping: bool, delta: float) -> float:
 	if not gripping:
@@ -256,6 +287,12 @@ func _row_hand_strength(index: int, local_position: Vector3, gripping: bool, del
 func _update_vr_rowing(delta: float) -> void:
 	var can_row = game.riding and game.state == "idle" and not game.rod_mode and not game.book_open and not game.map_open
 	var controllers = [game.left_controller, game.right_controller]
+	for side in range(2):
+		oar_at(side).get_node("GripPoint/Highlight").visible = false
+		if game.vr_holding_oar[sides.find(side)]:
+			free_velocity[side] = 0.0
+		elif game.riding and not game.tuning_open:
+			settle_oar(side, delta)
 	game.vr_row_strength = 0.0
 	for index in range(2):
 		var controller: XRController3D = controllers[index]
@@ -268,12 +305,17 @@ func _update_vr_rowing(delta: float) -> void:
 			game.vr_oar_force[index] = 0.0
 			game.vr_oar_filtered[index] = 0.0
 			game.hand_visuals[index].visible = false
-			game.oar_water_fx[index].visible = false
+			game.oar_water_fx[sides[index]].visible = false
 			continue
 		game.hand_visuals[index].visible = true
 		game.vr_haptic_cooldown[index] = maxf(0.0, game.vr_haptic_cooldown[index] - delta)
 		var pressed: bool = game.vr_holding_oar[index]
 		var hand_position: Vector3 = controller.global_position
+		var candidate := nearest_handle(index, hand_position) if can_row and not pressed else -1
+		if candidate >= 0:
+			oar_at(candidate).get_node("GripPoint/Highlight").visible = true
+			if nearby[index] != candidate: hand_haptic(index, 0.17, 0.04)
+		nearby[index] = candidate
 		var was_gripping: bool = game.vr_holding_oar[index]
 		var gripping = _update_oar_grab(index, hand_position, pressed, can_row)
 		if gripping and not was_gripping:
@@ -282,7 +324,7 @@ func _update_vr_rowing(delta: float) -> void:
 			game._vr_fishing_system.release_hand_visual(index)
 		var local_hand = game.xr_origin.to_local(hand_position)
 		var hand_force = _row_hand_strength(index, local_hand, gripping, delta)
-		var oar = game.boat_hull.get_node("RightOar" if index == 0 else "LeftOar") as Node3D
+		var oar = oar_at(sides[index])
 		var blade = (oar.get_node("BladeTip") as Marker3D).global_position
 		var depth = game._water_height(blade.x, blade.z) - blade.y
 		game.vr_oar_depth[index] = depth
@@ -296,7 +338,7 @@ func _update_vr_rowing(delta: float) -> void:
 		if gripping and absf(game.vr_oar_force[index]) > 0.15 and game.vr_haptic_cooldown[index] <= 0.0:
 			hand_haptic(index, 0.1 + absf(game.vr_oar_force[index]) * 0.22, 0.08)
 			game.vr_haptic_cooldown[index] = 0.12
-		var fx = game.oar_water_fx[index]
+		var fx = game.oar_water_fx[sides[index]]
 		# Show a waterline ring even when the oar is still or not held.
 		fx.visible = submerged
 		fx.global_position = Vector3(blade.x, game._water_height(blade.x, blade.z) + 0.04, blade.z)
@@ -323,15 +365,12 @@ func _oar_water_force(hand_force: float, depth: float, gripping: bool) -> float:
 
 func _update_oar_grab(index: int, hand_position: Vector3, pressed: bool, can_row: bool) -> bool:
 	# The boat's +Z bow faces the player, so its model sides are reversed in view.
-	var oar = game.boat_hull.get_node("RightOar" if index == 0 else "LeftOar") as Node3D
+	var oar = oar_at(sides[index])
 	var grip_point = oar.get_node("GripPoint") as Marker3D
 	if not can_row or not pressed:
 		game.vr_holding_oar[index] = false
 	elif not game.vr_holding_oar[index]:
-		var grip_start = oar.global_position
-		var grip_end = grip_point.global_position
-		var closest = Geometry3D.get_closest_point_to_segment(hand_position, grip_start, grip_end)
-		if hand_position.distance_to(closest) <= game.tuning.grab_radius:
+		if hand_position.distance_to(grip_point.global_position) <= game.tuning.grab_radius:
 			game.vr_holding_oar[index] = true
 	if game.vr_holding_oar[index]:
 		# One fixed oarlock is a two-axis joint. The shaft may pitch and sweep,
@@ -367,7 +406,7 @@ func _update_simulated_hands(delta: float) -> void:
 	var indices = ([0, 1] if game.vr_rod_hand == 0 else [1, 0]) if game.rod_mode else [0, 1]
 	for index in indices:
 		var controller: XRController3D = controllers[index]
-		var oar = game.boat_hull.get_node("RightOar" if index == 0 else "LeftOar") as Node3D
+		var oar = oar_at(sides[index])
 		var handle = oar.get_node("GripPoint") as Node3D
 		if game.riding and game.rod_mode:
 			var horizontal := 0.0
