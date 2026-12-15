@@ -24,9 +24,6 @@ func sample(game, oar: Node3D, side: int, pull: float, depth: float, held: bool,
 	var entering: bool = wet[side] == 0 and immersion > 0
 	var leaving: bool = wet[side] > 0 and immersion == 0
 	wet[side] = immersion if depth > 0 else 0.0
-	var visual := oar.get_node("PaddleVisual") as Node3D
-	var feather := held and depth <= 0.02 and velocity < -0.02
-	visual.rotation.y = lerp_angle(visual.rotation.y, PI/2 if feather else 0.0, 1-exp(-14*dt))
 	var effort := clampf(velocity * (0.52 + acceleration * 0.035), -1, 1)
 	if held and (entering or leaving or absf(effort)*immersion > 0.12):
 		splash(oar, side, maxf(0.18, absf(effort)), entering or leaving)

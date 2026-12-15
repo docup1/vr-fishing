@@ -11,10 +11,10 @@ const SCHEMA := {
 	"max_speed": ["Макс. скорость (м/с)", 0.5, 10.0, 0.1, 4.2],
 	"grab_radius": ["Радиус хвата (м)", 0.1, 1.2, 0.05, 0.15],
 	"water_depth": ["Полное погружение (м)", 0.03, 1.0, 0.01, 0.15],
-	"oar_width": ["Ширина уключин (м)", 0.6, 1.6, 0.05, 0.98],
-	"oar_height": ["Высота уключин (м)", 0.3, 1.2, 0.05, 0.50],
+	"oar_width": ["Ширина уключин (м)", 0.6, 1.6, 0.001, 0.682],
+	"oar_height": ["Высота уключин (м)", 0.3, 1.2, 0.001, 0.386],
 	"oar_rest_angle": ["Начальный угол вёсел (°)", 10.0, 80.0, 1.0, 58.0],
-	"grip_length": ["Длина рукояти (м)", 0.4, 1.2, 0.05, 0.70],
+	"grip_length": ["Длина рукояти (м)", 0.3, 1.2, 0.01, 0.42],
 	"blade_length": ["Длина до лопасти (м)", 0.8, 2.0, 0.05, 1.306],
 	"seat_height": ["Высота сиденья (м)", 0.1, 1.2, 0.05, 0.5],
 	"haptics": ["Сила вибрации", 0.0, 2.0, 0.1, 1.0],
@@ -227,6 +227,7 @@ func apply_geometry() -> void:
 		oar.position.x = (-1.0 if oar_name == "LeftOar" else 1.0) * game.tuning.oar_width
 		oar.position.y = game.tuning.oar_height
 		oar.rotation.z = (-1.0 if oar_name == "LeftOar" else 1.0) * deg_to_rad(game.tuning.oar_rest_angle)
+		if game.vr_active: oar.quaternion = game._vr_system.oar_frame(oar.basis.y)
 		(oar.get_node("GripPoint") as Node3D).position.y = game.tuning.grip_length
 		(oar.get_node("BladeTip") as Node3D).position.y = -game.tuning.blade_length
 		var mesh = oar.get_node("PaddleVisual").get_child(0) as Node3D
@@ -276,6 +277,10 @@ func load_profile() -> void:
 			var bounds: Array = SCHEMA[key]
 			game.tuning[key] = clampf(float(data[key]), bounds[1], bounds[2])
 			if key in ["reel_direction", "stroke_direction"]: game.tuning[key] = 1.0 if float(data[key]) >= 0.0 else -1.0
+	var legacy := {"oar_width":0.98, "oar_height":0.50, "grip_length":0.70}
+	for key in legacy:
+		var old_default: float = legacy[key]
+		if is_equal_approx(float(data.get(key, -1.0)), old_default): game.tuning[key] = SCHEMA[key][4]
 	if old_oars:
 		game.tuning.oar_height = SCHEMA.oar_height[4]
 		game.tuning.oar_rest_angle = SCHEMA.oar_rest_angle[4]

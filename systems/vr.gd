@@ -6,6 +6,12 @@ var nearby := [-1, -1]
 var rowing := preload("res://systems/rowing.gd").new()
 var free_velocity := [0.0, 0.0]
 
+# Keep the blade normal horizontal throughout the sweep, independent of wrist roll.
+func oar_frame(axis: Vector3) -> Quaternion:
+	var y := axis.normalized()
+	var x := y.cross(Vector3.UP).normalized()
+	return Basis(x, y, x.cross(y)).get_rotation_quaternion()
+
 func settle_oar(side: int, delta: float) -> void:
 	var oar := oar_at(side)
 	var tip := oar.get_node("BladeTip") as Node3D
@@ -18,7 +24,7 @@ func settle_oar(side: int, delta: float) -> void:
 	var pitch := clampf(angle + free_velocity[side] * dt, 0.25, 1.95)
 	var horizontal := oar.basis.y.slide(Vector3.UP).normalized()
 	if horizontal.length_squared() > 0.5:
-		oar.quaternion = Quaternion(Vector3.UP, horizontal * sin(pitch) + Vector3.UP * cos(pitch))
+		oar.quaternion = oar_frame(horizontal * sin(pitch) + Vector3.UP * cos(pitch))
 
 
 func oar_at(side: int) -> Node3D:
@@ -389,12 +395,12 @@ func _update_oar_grab(index: int, hand_position: Vector3, pressed: bool, can_row
 			direction.x = inward * clampf(direction.x * inward, 0.20, 1.0)
 			direction.y = clampf(direction.y, -0.50, 0.40)
 			direction.z = clampf(direction.z, -0.55, 0.55)
-			var before: Quaternion = oar.quaternion
-			var goal := Quaternion(Vector3.UP, direction.normalized())
+			var before := oar_frame(oar.basis.y)
+			var goal := oar_frame(direction)
 			var steps := clampi(ceili(before.angle_to(goal) / 0.08), 1, 32)
 			for i in steps:
 				var previous: Quaternion = oar.quaternion
-				oar.quaternion = before.slerp(goal, float(i + 1) / steps)
+				oar.quaternion = oar_frame(before.slerp(goal, float(i + 1) / steps) * Vector3.UP)
 				if shaft_blocked(oar):
 					oar.quaternion = previous
 					break

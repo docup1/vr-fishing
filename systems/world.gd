@@ -144,7 +144,7 @@ func _build_world() -> void:
 	for side in [-1.0, 1.0]:
 		var pivot = Node3D.new()
 		pivot.name = "LeftOar" if side < 0 else "RightOar"
-		pivot.position = Vector3(side * 0.98, 0.65, -0.42)
+		pivot.position = Vector3(side * 0.682, 0.566 + alignment.boat_visual_height, -0.36)
 		pivot.rotation.z = side * 0.85
 		game.boat_hull.add_child(pivot)
 		var paddle = Node3D.new()
