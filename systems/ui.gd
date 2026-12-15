@@ -344,7 +344,7 @@ func _update_ui() -> void:
 	if game.vr_active:
 		game.prompt.text = "Левый стик — движение   |   X — действие   |   Y — карта   |   A — книга"
 		if game.riding and game.state == "idle":
-			game.prompt.text = "L3/R3 у весла — взять или отпустить; у удочки — взять" if not game.rod_mode else "Удерживай курок и взмахни удочкой для заброса; L3/R3 — положить"
+			game.prompt.text = "Курок №5 у весла — взять или отпустить; у удочки — взять" if not game.rod_mode else "Удерживай курок и взмахни удочкой для заброса; L3/R3 — положить"
 		elif game.state == "bite":
 			game.prompt.text = "ПОКЛЁВКА! Другой рукой удерживай L3/R3 у катушки"
 		elif game.state == "reeling":

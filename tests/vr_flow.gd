@@ -106,11 +106,13 @@ func run_test() -> void:
 	var oar := game.boat_hull.get_node("RightOar") as Node3D
 	game.right_controller.global_position = oar.get_node("GripPoint").global_position
 	game.right_controller.button_pressed.emit("primary_click")
-	check(game.vr_holding_oar[1] and game._vr_system.sides[1] == 0, "R3 takes left oar")
+	check(not game.vr_holding_oar[1], "stick does not grab an oar")
+	game.right_controller.button_pressed.emit("trigger_click")
+	check(game.vr_holding_oar[1] and game._vr_system.sides[1] == 0, "Right trigger takes left oar")
 	game.left_controller.global_position = game.right_controller.global_position
-	game.left_controller.button_pressed.emit("primary_click")
+	game.left_controller.button_pressed.emit("trigger_click")
 	check(not game.vr_holding_oar[0], "occupied handle cannot be stolen")
-	game.right_controller.button_pressed.emit("primary_click")
+	game.right_controller.button_pressed.emit("trigger_click")
 	var blocker := StaticBody3D.new()
 	var solid := CollisionShape3D.new()
 	var shape := SphereShape3D.new()
@@ -127,10 +129,10 @@ func run_test() -> void:
 	var pivot_before: Vector3 = oar.position
 	var grip_point := oar.get_node("GripPoint") as Node3D
 	game.left_controller.global_position = grip_point.global_position
-	game._vr_system._toggle_hand_interaction(0)
-	check(game.vr_holding_oar[0] and game.hand_visuals[0].get_parent() == grip_point, "L3 locks the hand to the boat oar")
-	game._vr_system._toggle_hand_interaction(0)
-	check(not game.vr_holding_oar[0] and game.hand_visuals[0].get_parent() == game.left_controller, "second L3 releases the oar")
+	game._on_vr_left_button("trigger_click")
+	check(game.vr_holding_oar[0] and game.hand_visuals[0].get_parent() == grip_point, "left trigger locks the hand to the boat oar")
+	game._on_vr_left_button("trigger_click")
+	check(not game.vr_holding_oar[0] and game.hand_visuals[0].get_parent() == game.left_controller, "second left trigger releases the oar")
 	check(not game._update_oar_grab(0, grip_point.global_position + Vector3(3, 0, 0), true, true), "cannot grab an oar from far away")
 	check(game._update_oar_grab(0, grip_point.global_position, true, true), "hand can grab an oar near its handle")
 	check(game._update_oar_grab(0, grip_point.global_position + Vector3(0, 0, 0.4), true, true), "moving hand keeps hold of the oar")

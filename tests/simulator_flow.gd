@@ -22,10 +22,10 @@ func run_test() -> void:
 	game._update_simulated_hands(0.016)
 	game._update_vr_rowing(0.016)
 	check(not game.vr_holding_oar[0] and not game.vr_holding_oar[1], "boarding leaves simulated oars released")
-	game._on_vr_left_button("primary_click")
+	game._on_vr_left_button("trigger_click")
 	game._update_simulated_hands(0.016)
 	game._update_vr_rowing(0.016)
-	check(game.vr_holding_oar[0], "simulated L3 grips mounted oar")
+	check(game.vr_holding_oar[0], "simulated trigger grips mounted oar")
 	var event := InputEventKey.new()
 	event.keycode = KEY_K
 	event.pressed = true
@@ -40,9 +40,9 @@ func run_test() -> void:
 	release.keycode = KEY_K
 	release.pressed = false
 	Input.parse_input_event(release)
-	game._on_vr_left_button("primary_click")
+	game._on_vr_left_button("trigger_click")
 	game._update_vr_rowing(0.016)
-	check(not game.vr_holding_oar[0], "second simulated L3 releases oar")
+	check(not game.vr_holding_oar[0], "second simulated trigger releases oar")
 	game.left_handed = false
 	game._settings_system.apply()
 	game.right_controller.global_position = game.rod.global_position

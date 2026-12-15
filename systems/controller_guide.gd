@@ -13,7 +13,7 @@ func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
 	_draw_side(Vector2(8, 8), true, font)
 	_draw_side(Vector2(482, 8), false, font)
-	draw_string(font, Vector2(24, 408), "ГРЕБЛЯ: L3/R3 у весла — взять или отпустить, затем двигайте рукой.", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, INK)
+	draw_string(font, Vector2(24, 408), "ГРЕБЛЯ: Курок №5 у весла — взять или отпустить, затем двигайте рукой.", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, INK)
 	draw_string(font, Vector2(24, 435), "РЫБАЛКА: курок + взмах; при поклёвке держите L3/R3 у катушки и крутите её.", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, INK)
 
 func _draw_side(top: Vector2, left: bool, font: Font) -> void:
@@ -43,7 +43,7 @@ func _draw_side(top: Vector2, left: bool, font: Font) -> void:
 	_button(font, base + Vector2(133, 171), "≡" if left else "●")
 	var rows: Array[String] = [
 		"Стик — ходьба" if left else "Стик — поворот",
-		"L3 — весло / удочка" if left else "R3 — весло / удочка",
+		"Курок №5 — весло" if left else "Курок №5 — весло",
 		"X — действие" if left else "A — книга / выбор",
 		"Y — карта" if left else "B — ящик",
 		"Меню — пауза" if left else "R2 — леска + взмах",
