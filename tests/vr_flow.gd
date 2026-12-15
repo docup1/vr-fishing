@@ -156,10 +156,10 @@ func run_test() -> void:
 	check(game.boat_velocity.z < 0, "opposite strokes move the boat backward")
 	game.boat_yaw_velocity = 0.0
 	game._advance_rowing_boat(0.1, 1.0, 0.0)
-	check(game.boat_yaw_velocity > 0, "left stroke turns boat")
+	check(game.boat_yaw_velocity < 0, "left stroke turns bow toward player right")
 	game.boat_yaw_velocity = 0.0
 	game._advance_rowing_boat(0.1, 0.0, 1.0)
-	check(game.boat_yaw_velocity < 0, "right stroke turns boat in opposite direction")
+	check(game.boat_yaw_velocity > 0, "right stroke turns bow toward player left")
 	game.boat_velocity = Vector3.ZERO
 	game.boat_yaw_velocity = 0.0
 	game.vr_oar_force = [stroke, stroke]

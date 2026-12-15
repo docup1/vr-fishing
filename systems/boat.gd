@@ -55,7 +55,7 @@ func _advance_rowing_boat(delta: float, left_force: float, right_force: float) -
 	game.boat_velocity += forward * ((left + right) * game.tuning.acceleration * mass_factor * delta)
 	game.boat_velocity *= exp(-game.tuning.drag * delta)
 	game.boat_velocity = game.boat_velocity.limit_length(game.tuning.max_speed)
-	game.boat_yaw_velocity += (left - right) * game.tuning.turn * mass_factor * delta
+	game.boat_yaw_velocity += (right - left) * game.tuning.turn * mass_factor * delta
 	game.boat_yaw_velocity *= exp(-game.tuning.turn_drag * delta)
 	game.boat_hull.rotate_y(game.boat_yaw_velocity * delta)
 	_move_boat_position(delta)
