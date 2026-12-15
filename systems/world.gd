@@ -251,8 +251,14 @@ func _build_world() -> void:
 	game.reel_crank.add_child(handle)
 	game.reel_crank.position = alignment.rod_vr_reel if game.vr_active else alignment.rod_desktop_reel
 	game.rod.add_child(game.reel_crank)
-	Art.cylinder(game.reel_crank, 0.012, 0.012, 0.09, Vector3(0, 0.045, 0), Color(0.18, 0.20, 0.19))
-	Art.ellipsoid(game.reel_crank, Vector3(0.025, 0.025, 0.025), Vector3(0, 0.09, 0), Color(0.35, 0.23, 0.12))
+	# The spool axle runs across the rod. Offset the crank beyond the flange.
+	var metal := Color(0.18, 0.20, 0.19)
+	var spindle := Art.cylinder(game.reel_crank, 0.007, 0.007, 0.024, Vector3(-0.012,0,0), metal)
+	spindle.rotation.z = PI/2
+	Art.cylinder(game.reel_crank, 0.006, 0.006, 0.065, Vector3(-0.024,0.0325,0), metal)
+	handle.position = Vector3(-0.048,0.065,0)
+	var knob := Art.cylinder(game.reel_crank, 0.012, 0.012, 0.048, handle.position, Color(0.35,0.23,0.12))
+	knob.rotation.z = PI/2
 	game.fish_display = Node3D.new()
 	game.fish_display.position = Vector3(0, 0.45, -2.0)
 	game.camera.add_child(game.fish_display)

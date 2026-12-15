@@ -72,7 +72,7 @@ func place_on_boat(animated: bool) -> void:
 		game.rod.reparent(game.boat_hull, true)
 	var alignment = game.world_definition.model_alignment
 	var target: Vector3 = alignment.rod_vr_stow_position
-	target.x = -absf(target.x)
+	target.x = absf(target.x) if game.left_handed else -absf(target.x)
 	var rotation: Vector3 = alignment.rod_vr_stow_rotation_degrees * (PI / 180.0)
 	if animated:
 		drop_tween = game.create_tween().set_parallel()
@@ -98,6 +98,9 @@ func pick_up(hand_index: int) -> bool:
 	game.rod.position = game.world_definition.model_alignment.rod_vr_position
 	game.rod.rotation = Vector3.ZERO
 	game.vr_rod_hand = hand_index
+	var side := 1.0 if hand_index == 1 else -1.0
+	game.reel_crank.position.x = -0.027 * side
+	game.reel_crank.basis = Basis.from_scale(Vector3(side,1,1))
 	game.rod_mode = true
 	game.rod_dropped = false
 	game.rod.visible = true
