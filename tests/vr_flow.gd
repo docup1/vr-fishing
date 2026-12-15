@@ -111,6 +111,19 @@ func run_test() -> void:
 	game.left_controller.button_pressed.emit("primary_click")
 	check(not game.vr_holding_oar[0], "occupied handle cannot be stolen")
 	game.right_controller.button_pressed.emit("primary_click")
+	var blocker := StaticBody3D.new()
+	var solid := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 0.12
+	solid.shape = shape
+	blocker.add_child(solid)
+	game.add_child(blocker)
+	blocker.global_position = oar.global_position.lerp(oar.get_node("BladeTip").global_position, 0.6)
+	game.set_process(false)
+	await physics_frame
+	await physics_frame
+	check(game._vr_system.shaft_blocked(oar), "shaft stops at solid scenery")
+	blocker.free()
 	var pivot_before: Vector3 = oar.position
 	var grip_point := oar.get_node("GripPoint") as Node3D
 	game.left_controller.global_position = grip_point.global_position

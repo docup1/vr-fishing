@@ -4,6 +4,7 @@ const SEATED_EYE_OFFSET := 0.55
 const VR_SEAT_OFFSET := Vector3(0, 0, -0.75)
 
 var game
+var impact_delay := 0.0
 
 func _init(owner):
 	game = owner
@@ -74,7 +75,11 @@ func _advance_rowing_boat(delta: float, left_force: float, right_force: float) -
 	game.boat_velocity = game.boat_velocity.limit_length(game.tuning.max_speed)
 	game.boat_yaw_velocity += (right - left) * game.tuning.turn * mass_factor * delta
 	game.boat_yaw_velocity *= exp(-game.tuning.turn_drag * delta)
-	game.boat_hull.rotate_y(game.boat_yaw_velocity * delta)
+	var old_rotation: Vector3 = game.boat_hull.rotation
+	game.boat_hull.rotation.y += game.boat_yaw_velocity * delta
+	if _boat_blocked(Vector2(game.boat.position.x, game.boat.position.z)):
+		game.boat_hull.rotation = old_rotation
+		game.boat_yaw_velocity = 0.0
 	_move_boat_position(delta)
 
 func _advance_boat(delta: float, v: Vector2) -> void:
@@ -90,6 +95,8 @@ func _advance_boat(delta: float, v: Vector2) -> void:
 		game.boat_hull.rotation.y = lerp_angle(game.boat_hull.rotation.y, heading, 1.0 - exp(-2.0 * delta))
 
 func _move_boat_position(delta: float) -> void:
+	impact_delay = maxf(0, impact_delay - delta)
+	var initial_speed: float = game.boat_velocity.length()
 	var bounds: Rect2 = game.world_definition.water_bounds
 	# Check the path in short steps so a delayed frame cannot move the boat
 	# directly across a narrow dock while both endpoints are in open water.
@@ -111,11 +118,27 @@ func _move_boat_position(delta: float) -> void:
 		if game.boat.position.z <= bounds.position.y or game.boat.position.z >= bounds.end.y: game.boat_velocity.z = 0.0
 		if is_zero_approx(game.boat_velocity.x) and is_zero_approx(game.boat_velocity.z): break
 
+	var loss: float = initial_speed - game.boat_velocity.length()
+	if loss > 0.15 and impact_delay <= 0:
+		impact_delay = 0.35
+		var strength := clampf(loss / 3.0, 0.1, 1)
+		game._audio_system.impact(strength)
+		if game.vr_active:
+			for hand in 2: game._vr_system.hand_haptic(hand, strength, 0.11)
+
 func _boat_blocked(pos: Vector2) -> bool:
 	if not game._shore_system.is_inside_water(pos): return true
+	var yaw: float = game.boat_hull.global_rotation.y
+	for x in [-0.73, 0.73]:
+		for z in [-1.9, 0.0, 1.9]:
+			var corner := pos + Vector2(x, z).rotated(-yaw)
+			if not game._shore_system.is_inside_water(corner): return true
+			if game.world_definition.use_prototype_environment:
+				for land in game.world_definition.walkable_areas:
+					if land.has_point(corner): return true
 	if game.world_definition.use_collision_boat:
 		var shape := BoxShape3D.new()
-		shape.size = Vector3(1.45, 0.55, 3.5)
+		shape.size = Vector3(1.5, 0.55, 3.8)
 		var query := PhysicsShapeQueryParameters3D.new()
 		query.shape = shape
 		query.transform = Transform3D(Basis(Vector3.UP, game.boat_hull.global_rotation.y), Vector3(pos.x, game._water_height(pos.x, pos.y) + 0.23, pos.y))
@@ -162,6 +185,7 @@ func _update_boat_pose(delta: float) -> void:
 	game.boat_wake.position.y = game._water_height(game.boat.position.x, game.boat.position.z) + 0.08
 	game.boat_wake.scale = Vector3(1.0, 1.0, 1.0 + game.boat_velocity.length() * 0.3)
 	if not game.riding:
+		game.boat_blocker.rotation.y = game.boat_hull.rotation.y
 		return
 	if game.vr_active:
 		var yaw_delta = angle_difference(game.vr_boat_last_yaw, game.boat_hull.rotation.y)

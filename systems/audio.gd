@@ -35,3 +35,22 @@ func _make_bite_sound() -> AudioStreamWAV:
 
 func play_bite() -> void:
 	bite_player.play()
+
+var knock: AudioStreamPlayer
+
+func impact(strength: float) -> void:
+	if not is_instance_valid(knock):
+		knock = AudioStreamPlayer.new()
+		game.add_child(knock)
+		var clip := AudioStreamWAV.new()
+		clip.mix_rate = 22050
+		clip.format = AudioStreamWAV.FORMAT_16_BITS
+		var samples := PackedByteArray()
+		samples.resize(11024)
+		for i in 5512:
+			var t := i / 22050.0
+			samples.encode_s16(i*2, int((sin(540*t)+0.4*sin(1090*t)+randf_range(-0.2,0.2))*17500*exp(-23*t)))
+		clip.data = samples
+		knock.stream = clip
+	knock.volume_db = linear_to_db(strength)
+	knock.play()

@@ -383,7 +383,15 @@ func _update_oar_grab(index: int, hand_position: Vector3, pressed: bool, can_row
 			direction.x = inward * clampf(direction.x * inward, 0.20, 1.0)
 			direction.y = clampf(direction.y, -0.50, 0.40)
 			direction.z = clampf(direction.z, -0.55, 0.55)
-			oar.quaternion = Quaternion(Vector3.UP, direction.normalized())
+			var before: Quaternion = oar.quaternion
+			var goal := Quaternion(Vector3.UP, direction.normalized())
+			var steps := clampi(ceili(before.angle_to(goal) / 0.08), 1, 32)
+			for i in steps:
+				var previous: Quaternion = oar.quaternion
+				oar.quaternion = before.slerp(goal, float(i + 1) / steps)
+				if shaft_blocked(oar):
+					oar.quaternion = previous
+					break
 	return game.vr_holding_oar[index]
 
 func _update_sim_gamepad(delta: float) -> void:
@@ -594,3 +602,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			game._choose_fish(false)
 		elif key == KEY_3 and game.state == "dialogue":
 			game._choose_dialogue(2)
+
+func shaft_blocked(oar: Node3D) -> bool:
+	var tip := oar.get_node("BladeTip") as Node3D
+	var ray := PhysicsRayQueryParameters3D.create(oar.global_position, tip.global_position, 1)
+	ray.exclude = [game.player.get_rid(), game.boat_blocker.get_rid()]
+	if not game.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(): return true
+	if game.world_definition.use_prototype_environment:
+		for i in range(1, 9):
+			var point := oar.global_position.lerp(tip.global_position, i / 8.0)
+			if point.y > 0.30: continue
+			for land in game.world_definition.walkable_areas:
+				if land.has_point(Vector2(point.x,point.z)): return true
+	return false
