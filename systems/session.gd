@@ -97,10 +97,7 @@ func _update_fishing(delta: float) -> void:
 			if game.bite_seconds <= 0.0: game._end_attempt("Рыба сорвалась. Попробуй ещё раз.")
 		"reeling":
 			var pressed = Input.is_key_pressed(KEY_SPACE)
-			if game.vr_active:
-				pressed = game.vr_reel_active
-				if game.vr_simulator:
-					pressed = pressed or Input.is_key_pressed(KEY_SPACE) or (game.sim_joy_id >= 0 and Input.is_joy_button_pressed(game.sim_joy_id, JOY_BUTTON_RIGHT_SHOULDER))
+			if game.vr_active: pressed = game.vr_reel_grip and game.vr_reel_active
 			game._advance_reeling(delta, pressed)
 			if game.progress >= 1.0:
 				game.energy = maxf(0, game.energy - 8)

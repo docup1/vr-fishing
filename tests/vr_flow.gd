@@ -11,6 +11,21 @@ func check(ok: bool, what: String) -> void:
 		failures += 1
 
 func run_test() -> void:
+	var action_map := load("res://openxr_action_map.tres") as OpenXRActionMap
+	var touch: OpenXRInteractionProfile
+	for profile in action_map.interaction_profiles:
+		if profile.interaction_profile_path == "/interaction_profiles/oculus/touch_controller":
+			touch = profile
+			break
+	check(touch != null, "Quest Touch fallback interaction profile is present")
+	if touch != null:
+		var bindings := {}
+		for binding in touch.bindings:
+			var action_name: String = binding.action.resource_name
+			if not bindings.has(action_name): bindings[action_name] = []
+			bindings[action_name].append(binding.binding_path)
+		check(bindings.get("primary_click", []).has("/user/hand/left/input/thumbstick/click") and bindings.get("primary_click", []).has("/user/hand/right/input/thumbstick/click"), "L3/R3 are mapped to both thumbstick clicks")
+		check(bindings.get("trigger", []).has("/user/hand/left/input/trigger/value") and bindings.get("trigger", []).has("/user/hand/right/input/trigger/value"), "L2/R2 are mapped to both rod-hand triggers")
 	var game = load("res://main.tscn").instantiate()
 	game.vr_active = true
 	game.save_path = "user://test_vr_%s.json" % Time.get_ticks_usec()
@@ -151,8 +166,11 @@ func run_test() -> void:
 	bow_direction.y = 0
 	check(bow_direction.normalized().dot(game.boat_velocity.normalized()) > 0.8, "boat bow faces its direction of travel")
 	game.boat.position = Vector3(0, 0, -10)
+	game._on_vr_left_button("ax_button")
+	check(not game.rod_mode, "X never picks up the rod")
 	game.right_controller.global_position = game.rod.global_position
-	game._vr_fishing_system.toggle_rod()
+	game._on_vr_right_button("primary_click")
+	check(game.rod_mode and game.vr_rod_hand == 1, "R3 picks up the rod with the right hand")
 	game._update_vr_trigger(0.8)
 	check(game.state == "idle", "trigger alone does not cast without a rod swing")
 	game._fishing_action()
@@ -170,7 +188,7 @@ func run_test() -> void:
 	game._update_vr_trigger(0.8)
 	check(game.state == "bite", "trigger does not hook a biting fish")
 	game._update_vr_trigger(0.2)
-	check(game._vr_fishing_system.begin_reel(0), "other hand starts reeling during bite")
+	game._on_vr_left_button("primary_click")
 	check(game.state == "reeling" and game.vr_reel_grip, "reel grip enables water target")
 	game.progress = 0.5
 	game._fishing_system._update_fishing_visuals()

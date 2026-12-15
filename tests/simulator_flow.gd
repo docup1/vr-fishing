@@ -22,10 +22,10 @@ func run_test() -> void:
 	game._update_simulated_hands(0.016)
 	game._update_vr_rowing(0.016)
 	check(not game.vr_holding_oar[0] and not game.vr_holding_oar[1], "boarding leaves simulated oars released")
-	game.sim_grips[0] = true
+	game._on_vr_left_button("primary_click")
 	game._update_simulated_hands(0.016)
 	game._update_vr_rowing(0.016)
-	check(game.vr_holding_oar[0], "simulated hand grips mounted oar")
+	check(game.vr_holding_oar[0], "simulated L3 grips mounted oar")
 	var event := InputEventKey.new()
 	event.keycode = KEY_K
 	event.pressed = true
@@ -40,13 +40,15 @@ func run_test() -> void:
 	release.keycode = KEY_K
 	release.pressed = false
 	Input.parse_input_event(release)
-	game.sim_grips[0] = false
+	game._on_vr_left_button("primary_click")
 	game._update_vr_rowing(0.016)
-	check(not game.vr_holding_oar[0], "releasing simulated grip releases oar")
+	check(not game.vr_holding_oar[0], "second simulated L3 releases oar")
 	game.left_handed = false
 	game._settings_system.apply()
-	game._vr_fishing_system.pick_up(1)
+	game.right_controller.global_position = game.rod.global_position
+	check(game._vr_fishing_system.pick_up(1), "right hand takes the rod when it is nearby")
 	game.state = "reeling"
+	game.vr_reel_grip = true
 	game.tuning.reel_direction = 1.0
 	game._vr_fishing_system.reset()
 	var l_press := InputEventKey.new()
@@ -93,7 +95,10 @@ func run_test() -> void:
 	game._update_vr_input(0.05)
 	check(game.state == "idle", "moving the simulated rod does not cast")
 	game._update_vr_trigger(0.8)
-	check(game.state == "casting", "simulated rod-hand trigger casts")
+	check(game.state == "idle", "simulated rod-hand trigger without upward swing does not cast")
+	var forward: Vector3 = game.rod_tip.global_position - game.right_controller.global_position
+	forward.y = 0.0
+	check(game._vr_fishing_system.try_cast_with_motion(forward.normalized() * 8.0 + Vector3.UP * 5.0, 0.8), "simulated trigger and forward/up swing cast")
 	var forward_release := InputEventKey.new()
 	forward_release.keycode = KEY_UP
 	forward_release.pressed = false
@@ -101,8 +106,10 @@ func run_test() -> void:
 	game._end_attempt("")
 	game._update_vr_trigger(0.0)
 	game._vr_fishing_system.toggle_rod(1)
-	game._vr_fishing_system.pick_up(0)
+	game.left_controller.global_position = game.rod.global_position
+	check(game._vr_fishing_system.pick_up(0), "left hand takes the rod when it is nearby")
 	game.state = "reeling"
+	game.vr_reel_grip = true
 	game._vr_fishing_system.reset()
 	Input.parse_input_event(l_press)
 	await process_frame

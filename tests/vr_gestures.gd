@@ -61,7 +61,9 @@ func run():
 	check(not system._apply_button_reel(0.1, 0.02), "released trigger does not reel")
 	game.user_reel_assist = false
 	game._on_vr_right_button("by_button")
-	check(game.state == "idle" and game.rod_mode, "B cancels active fishing without losing the rod")
+	check(game.state == "reeling" and game.rod_mode, "B does not override the assigned L3/R3 reel hold")
+	game._on_vr_hand_released("primary_click", 0)
+	check(game.state == "idle" and game.rod_mode, "releasing reel-hand L3 loses fish but keeps rod")
 	game.right_controller.global_position = game.rod.global_position
 	game._on_vr_right_button("primary_click")
 	check(not game.rod_mode, "R3 stows the rod")

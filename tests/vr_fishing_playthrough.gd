@@ -26,6 +26,7 @@ func run() -> void:
 	var forward: Vector3 = game.rod_tip.global_position - fishing.rod_controller().global_position
 	forward.y = 0.0
 	forward = forward.normalized()
+	check(not fishing.try_cast_with_motion(-forward * 3.0 + Vector3.UP * 2.0, 0.9), "backward/upward swing does not cast")
 	check(fishing.try_cast_with_motion(forward * 8.0 + Vector3.UP * 5.0, 0.9), "trigger plus forward swing casts")
 	check(game.state == "casting" and game.bobber.visible and game.vr_ballistic_cast, "swing starts ballistic bobber flight")
 	var reached_water := false

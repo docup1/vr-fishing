@@ -45,7 +45,7 @@ func _draw_side(top: Vector2, left: bool, font: Font) -> void:
 		"Стик — ходьба" if left else "Стик — поворот",
 		"L3 — весло / удочка" if left else "R3 — весло / удочка",
 		"X — действие" if left else "A — книга / выбор",
-		"Y — карта" if left else "B — ящик / отмена",
+		"Y — карта" if left else "B — ящик",
 		"Меню — пауза" if left else "R2 — леска + взмах",
 	]
 	for i in rows.size():

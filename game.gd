@@ -276,10 +276,9 @@ func _on_vr_right_button(action: String) -> void:
 	_vr_system._on_vr_right_button(action)
 
 func _on_vr_hand_released(action: String, index: int) -> void:
-	if _menu_system.root.visible: return
 	if action == "primary_click" and vr_reel_grip and vr_rod_hand != index:
 		vr_reel_grip = false
-		if state == "reeling": _end_attempt("Катушка отпущена. Рыба сорвалась.")
+		if state == "reeling" and not _menu_system.root.visible: _end_attempt("Катушка отпущена. Рыба сорвалась.")
 
 func _update_vr_input(delta: float) -> void:
 	_vr_system._update_vr_input(delta)

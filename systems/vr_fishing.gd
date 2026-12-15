@@ -72,9 +72,8 @@ func place_on_boat(animated: bool) -> void:
 
 func can_pick_up(hand_index: int, reach: float = 0.75) -> bool:
 	if hand_index not in [0, 1] or not game.riding or game.rod_mode or game.state != "idle": return false
-	if game.vr_simulator: return true
 	var controller: XRController3D = game.left_controller if hand_index == 0 else game.right_controller
-	return (controller.get_is_active() or DisplayServer.get_name() == "headless") and controller.global_position.distance_to(game.rod.global_position) <= reach
+	return (game.vr_simulator or controller.get_is_active() or DisplayServer.get_name() == "headless") and controller.global_position.distance_to(game.rod.global_position) <= reach
 
 func pick_up(hand_index: int) -> bool:
 	if not can_pick_up(hand_index): return false
@@ -121,7 +120,7 @@ func drop_rod() -> void:
 	place_on_boat(true)
 	game.oar_auto_grab = [false, false]
 	reset()
-	game._show_message("Удочка на борту. Поднесите любую руку и нажмите хват.", 5)
+	game._show_message("Удочка на борту. Поднесите любую руку и нажмите L3/R3.", 5)
 
 func update(delta: float):
 	game.vr_reel_active = false
@@ -136,15 +135,15 @@ func update(delta: float):
 	var hand: Vector3 = game.xr_origin.to_local(active_controller.global_position)
 	_update_motion(hand, delta)
 
-func _update_motion(hand: Vector3, delta: float):
+func _update_motion(hand: Vector3, delta: float, simulated_trigger: float = -1.0):
 	var hand_velocity := Vector3.ZERO
 	var had_hand := have_hand
 	if had_hand and delta > 0.0 and delta < 0.1:
 		hand_velocity = (hand - previous_hand) / delta
 	previous_hand = hand
 	have_hand = true
-	if game.state == "idle" and not game.vr_simulator:
-		var trigger := rod_controller().get_float("trigger")
+	if game.state == "idle":
+		var trigger := simulated_trigger if simulated_trigger >= 0.0 else rod_controller().get_float("trigger")
 		if had_hand: try_cast_with_motion(game.xr_origin.global_basis * hand_velocity, trigger)
 	elif game.state == "reeling":
 		# The hook position is the neutral centre of the water target. This lets
@@ -160,6 +159,8 @@ func try_cast_with_motion(world_hand_velocity: Vector3, trigger: float) -> bool:
 	if world_hand_velocity.length() < 1.2 or world_hand_velocity.y < 0.25: return false
 	var tip_direction: Vector3 = game.rod_tip.global_position - rod_controller().global_position
 	if tip_direction.length_squared() < 0.01: return false
+	var forward := Vector3(tip_direction.x, 0.0, tip_direction.z).normalized()
+	if forward.length_squared() < 0.5 or world_hand_velocity.dot(forward) < 0.5: return false
 	var launch: Vector3 = world_hand_velocity * 0.65 + tip_direction.normalized() * 5.0
 	var flat := Vector3(launch.x, 0, launch.z)
 	if flat.length() <= 2.4 or launch.y <= 0.4: return false

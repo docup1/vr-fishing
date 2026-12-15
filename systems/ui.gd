@@ -344,7 +344,7 @@ func _update_ui() -> void:
 		if game.book_open:
 			game.overlay.text = game.overlay.text.replace("Tab — закрыть книгу", "A — закрыть книгу")
 		if game.vr_simulator and game.state != "dialogue":
-			game.prompt.text = "SIM: Q/E — хват весла  •  3/4 — L3/R3  •  пробел — заброс" if game.riding else "SIM: WASD / мышь  •  X — действие  •  Y — карта"
+			game.prompt.text = "SIM: 3/4 или Q/E — L3/R3  •  пробел + взмах — заброс" if game.riding else "SIM: WASD / мышь  •  X — действие  •  Y — карта"
 
 func _show_message(text: String, duration: float) -> void:
 	if game.vr_active:
