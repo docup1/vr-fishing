@@ -3,6 +3,7 @@ extends RefCounted
 var game
 var sides := [0, 1]
 var nearby := [-1, -1]
+var rowing := preload("res://systems/rowing.gd").new()
 var free_velocity := [0.0, 0.0]
 
 func settle_oar(side: int, delta: float) -> void:
@@ -317,6 +318,7 @@ func _update_vr_rowing(delta: float) -> void:
 			if nearby[index] != candidate: hand_haptic(index, 0.17, 0.04)
 		nearby[index] = candidate
 		var was_gripping: bool = game.vr_holding_oar[index]
+		var sampled: bool = game.vr_row_tracking[index]
 		var gripping = _update_oar_grab(index, hand_position, pressed, can_row)
 		if gripping and not was_gripping:
 			hand_haptic(index, 0.35, 0.07)
@@ -329,12 +331,12 @@ func _update_vr_rowing(delta: float) -> void:
 		var depth = game._water_height(blade.x, blade.z) - blade.y
 		game.vr_oar_depth[index] = depth
 		var submerged = depth > 0.0
-		var target_force = _oar_water_force(hand_force, depth, gripping)
+		var target_force: float = rowing.sample(game, oar, sides[index], hand_force, depth, gripping, sampled, delta)
 		if not gripping or not submerged:
 			game.vr_oar_filtered[index] = 0.0
 		else:
 			game.vr_oar_filtered[index] = lerpf(game.vr_oar_filtered[index], target_force, 1.0 - exp(-12.0 * delta))
-		game.vr_oar_force[index] = game.vr_oar_filtered[index]
+		game.vr_oar_force[index] = game.vr_oar_filtered[index] + rowing.braking(game, sides[index])
 		if gripping and absf(game.vr_oar_force[index]) > 0.15 and game.vr_haptic_cooldown[index] <= 0.0:
 			hand_haptic(index, 0.1 + absf(game.vr_oar_force[index]) * 0.22, 0.08)
 			game.vr_haptic_cooldown[index] = 0.12

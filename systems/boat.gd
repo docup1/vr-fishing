@@ -49,6 +49,11 @@ func _move_player(delta: float) -> void:
 func _move_boat(delta: float) -> void:
 	if game.vr_active:
 		var left: int = game._vr_system.sides.find(0)
+		if not game.rod_mode and game.boat_velocity.length() > 0.02:
+			var p: Vector3 = game.boat.position
+			var dx: float = game._water_height(p.x-0.5,p.z) - game._water_height(p.x+0.5,p.z)
+			var dz: float = game._water_height(p.x,p.z-0.5) - game._water_height(p.x,p.z+0.5)
+			game.boat_velocity += Vector3(dx,0,dz) * delta
 		_advance_rowing_boat(delta, game.vr_oar_force[left], game.vr_oar_force[1-left])
 	else:
 		_advance_boat(delta, game._movement_input())

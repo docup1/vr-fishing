@@ -151,6 +151,13 @@ func run_test() -> void:
 	game.tuning.stroke_direction = 1.0
 	check(game._oar_water_force(1.0, -0.1, true) == 0.0, "raised blade creates no thrust")
 	check(game._oar_water_force(-1.0, 0.3, true) < 0.0, "submerged reverse stroke creates reverse thrust")
+	var rowing = game._vr_system.rowing
+	game.boat_velocity = game.boat_hull.global_basis.z * 2.0
+	game.boat_yaw_velocity = 0.0
+	rowing.wet = [1.0, 0.0]
+	check(rowing.braking(game, 0) < 0 and rowing.braking(game, 1) == 0, "only immersed blade brakes forward travel")
+	rowing.wet = [0.0, 0.0]
+	check(rowing.sample(game, oar, 0, 1.0, -0.5, true, true, 0.016) == 0, "dry blade produces no drive")
 	game.boat.position = Vector3(0, 0, -5)
 	game.boat_hull.rotation = Vector3.ZERO
 	game.boat_velocity = Vector3.ZERO
