@@ -221,6 +221,7 @@ func run_test() -> void:
 	game._update_vr_trigger(0.8)
 	check(game.state == "bite", "trigger does not hook a biting fish")
 	game._update_vr_trigger(0.2)
+	game.left_controller.global_position = game.reel_crank.get_node("Handle").global_position
 	game._on_vr_left_button("primary_click")
 	check(game.state == "reeling" and game.vr_reel_grip, "reel grip enables water target")
 	game.progress = 0.5

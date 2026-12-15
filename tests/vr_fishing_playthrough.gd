@@ -42,6 +42,7 @@ func run() -> void:
 	game.wait_seconds = 0.0
 	game._session_system._update_fishing(0.05)
 	check(game.state == "bite", "fish bites")
+	game.left_controller.global_position = game.reel_crank.get_node("Handle").global_position
 	check(fishing.begin_reel(0), "second hand grips the reel during the bite")
 	check(game.state == "reeling", "reel grip starts the fight")
 	# Feed the same physical hand trajectory through aiming and the reel gesture.

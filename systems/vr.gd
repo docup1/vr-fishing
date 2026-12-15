@@ -305,7 +305,7 @@ func _update_vr_rowing(delta: float) -> void:
 		var controller: XRController3D = controllers[index]
 		game.vr_oar_tracked[index] = game.vr_simulator or controller.get_is_active()
 		if not game.vr_oar_tracked[index]:
-			game._vr_fishing_system.release_hand_visual(index)
+			if game.vr_holding_oar[index]: game._vr_fishing_system.release_hand_visual(index)
 			game.vr_oar_depth[index] = 0.0
 			game.vr_row_tracking[index] = false
 			game.vr_holding_oar[index] = false
@@ -431,6 +431,9 @@ func _update_simulated_hands(delta: float) -> void:
 				horizontal = Input.get_joy_axis(game.sim_joy_id, JOY_AXIS_LEFT_X if index == 0 else JOY_AXIS_RIGHT_X)
 				vertical = -Input.get_joy_axis(game.sim_joy_id, JOY_AXIS_LEFT_Y if index == 0 else JOY_AXIS_RIGHT_Y)
 			var reel_index = 1 - game.vr_rod_hand
+			if game.state == "bite" and index == reel_index:
+				controller.global_position = game.reel_crank.get_node("Handle").global_position
+				continue
 			if game.state == "reeling" and index == reel_index:
 				# The simulated stick moves this hand around the reel in its local plane.
 				horizontal += float(Input.is_key_pressed(KEY_L)) - float(Input.is_key_pressed(KEY_J))
@@ -457,6 +460,9 @@ func _update_simulated_hands(delta: float) -> void:
 			continue
 		if game.riding:
 			var holding: bool = game.vr_holding_oar[index]
+			if not holding and Input.is_key_pressed(KEY_R):
+				controller.global_position = game.rod.global_position
+				continue
 			if not holding:
 				if game.sim_hand_grabbed[index]:
 					game.sim_hand_offsets[index] = Vector3.ZERO

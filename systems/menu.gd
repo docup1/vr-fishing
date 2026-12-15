@@ -111,7 +111,7 @@ func rebuild():
 	elif mode == "settings":
 		title.text = "НАСТРОЙКИ"
 		status.text = "Нажмите на параметр, чтобы изменить"
-		entries = [["Громкость: %d%%" % int(game.user_volume * 100), "volume"], ["Вибрация: %d%%" % int(game.user_haptic_scale * 100), "haptics"], ["Расстояние интерфейса: %.1f м" % game.ui_distance, "ui_distance"], ["Сторона удочки: %s" % ("левая" if game.left_handed else "правая"), "handedness"], ["Катушка курком: %s" % ("вкл." if game.user_reel_assist else "выкл."), "reel_assist"], ["Назад", "settings_back"]]
+		entries = [["Громкость: %d%%" % int(game.user_volume * 100), "volume"], ["Вибрация: %d%%" % int(game.user_haptic_scale * 100), "haptics"], ["Расстояние интерфейса: %.1f м" % game.ui_distance, "ui_distance"], ["Назад", "settings_back"]]
 	elif mode == "controls":
 		title.text = "УПРАВЛЕНИЕ · META QUEST 3"
 		status.text = "Схема контроллеров и действия в игре"

@@ -245,6 +245,10 @@ func _build_world() -> void:
 	game.rod.add_child(game.rod_tip)
 	game.reel_crank = Node3D.new()
 	game.reel_crank.name = "ReelCrank"
+	var handle := Marker3D.new()
+	handle.name = "Handle"
+	handle.position = Vector3(0,0.09,0)
+	game.reel_crank.add_child(handle)
 	game.reel_crank.position = alignment.rod_vr_reel if game.vr_active else alignment.rod_desktop_reel
 	game.rod.add_child(game.reel_crank)
 	Art.cylinder(game.reel_crank, 0.012, 0.012, 0.09, Vector3(0, 0.045, 0), Color(0.18, 0.20, 0.19))

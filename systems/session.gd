@@ -97,7 +97,7 @@ func _update_fishing(delta: float) -> void:
 			game.wait_seconds -= delta
 			if game.wait_seconds <= 0.0:
 				game.state = "bite"
-				game.bite_seconds = 6.0 if game.vr_active else 3.5
+				game.bite_seconds = 5.0 if game.vr_active else 3.5
 				game._audio_system.play_bite()
 				if game.vr_active:
 					game._vr_system.hand_haptic(game.vr_rod_hand if game.vr_rod_hand in [0, 1] else 1, 0.65, 0.18)
@@ -109,7 +109,9 @@ func _update_fishing(delta: float) -> void:
 			var pressed = Input.is_key_pressed(KEY_SPACE)
 			if game.vr_active: pressed = game.vr_reel_grip and game.vr_reel_active
 			game._advance_reeling(delta, pressed)
-			if game.progress >= 1.0:
+			if game.state == "reeling" and game.progress >= 1.0:
+				if game.vr_active:
+					game._vr_fishing_system.release_reel()
 				game.energy = maxf(0, game.energy - 8)
 				game.state = "dialogue"
 				game._narrative_system.start(game.current_dialogue_id if not game.current_dialogue_id.is_empty() else game.current_type)

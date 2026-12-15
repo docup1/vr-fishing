@@ -32,6 +32,7 @@ func run():
 	check(is_zero_approx(game._vr_system.haptic_strength(0.65)), "haptics setting silences all controller feedback")
 	game.user_haptic_scale = 1.0
 	game.state = "bite"
+	game.left_controller.global_position = game.reel_crank.get_node("Handle").global_position
 	check(system.begin_reel(0), "second hand grips the reel")
 	check(game.state == "reeling", "reel grip starts hooking")
 	var aim_origin: Vector3 = game.xr_origin.to_local(system.aim_hand_origin)
@@ -53,13 +54,6 @@ func run():
 	system._update_reel_position(center + Vector3(0,0,0.35), 0.02)
 	system._update_reel_position(center + Vector3(0,0.05,0.346), 0.02)
 	check(game.vr_reel_active, "a wider hand circle still turns the reel")
-	game.user_reel_assist = false
-	check(not system._apply_button_reel(1.0, 0.02), "trigger does not reel while accessibility option is disabled")
-	game.user_reel_assist = true
-	check(system._apply_button_reel(0.8, 0.02) and game.vr_reel_active and is_equal_approx(game.vr_reel_rate, 0.8), "enabled trigger reels at proportional speed")
-	game.vr_reel_active = false
-	check(not system._apply_button_reel(0.1, 0.02), "released trigger does not reel")
-	game.user_reel_assist = false
 	game._on_vr_right_button("by_button")
 	check(game.state == "reeling" and game.rod_mode, "B does not override the assigned L3/R3 reel hold")
 	game._on_vr_hand_released("primary_click", 0)

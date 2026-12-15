@@ -11,21 +11,22 @@ var reel_previous_angle := 0.0
 var reel_tracking := false
 var reel_accumulated := 0.0
 var reel_winding_sign := 0.0
+var aim_tip_origin := Vector3.ZERO
 var aim_hand_origin := Vector3.ZERO
 var drop_tween: Tween
 
 func attach_hand_visual(index: int, grip: Node3D) -> void:
-	if game.vr_simulator: return
 	var hand: Node3D = game.hand_visuals[index]
+	if hand.has_method("force_grip_trigger"): hand.force_grip_trigger(1,1)
 	hand.reparent(grip, false)
 	hand.position = Vector3.ZERO
 	hand.rotation = Vector3.ZERO
 
 func release_hand_visual(index: int) -> void:
-	if game.vr_simulator: return
 	var controller: XRController3D = game.left_controller if index == 0 else game.right_controller
 	var hand: Node3D = game.hand_visuals[index]
 	if hand.get_parent() != controller:
+		if hand.has_method("force_grip_trigger"): hand.force_grip_trigger()
 		hand.reparent(controller, false)
 		hand.position = Vector3.ZERO
 		hand.rotation = Vector3.ZERO
@@ -56,7 +57,13 @@ func rod_controller() -> XRController3D:
 func reel_controller() -> XRController3D:
 	return game.right_controller if game.vr_rod_hand == 0 else game.left_controller
 
+func release_reel() -> void:
+	if game.vr_rod_hand in [0,1]: release_hand_visual(1-game.vr_rod_hand)
+	game.vr_reel_grip = false
+	reel_tracking = false
+
 func place_on_boat(animated: bool) -> void:
+	release_reel()
 	game.bobber.visible = false
 	game._set_line_visible(false)
 	game.vr_trigger_pressed = false
@@ -167,6 +174,9 @@ func _update_motion(hand: Vector3, delta: float, simulated_trigger: float = -1.0
 		# The hook position is the neutral centre of the water target. This lets
 		# the player guide the fish by moving the rod hand in both directions.
 		var hand_delta: Vector3 = game.xr_origin.to_global(hand) - aim_hand_origin
+		var axis: Vector3 = game.rod_tip.global_position - rod_controller().global_position
+		var tilt: Vector3 = axis - aim_tip_origin
+		hand_delta += tilt * 0.4 + game.fishing_forward * tilt.y * 0.35
 		game.aim_destination = Vector2(
 			clampf(hand_delta.dot(game.fishing_right) * 4.0, -game.FISHING_RANGE, game.FISHING_RANGE),
 			clampf(hand_delta.dot(game.fishing_forward) * 4.0, -game.FISHING_RANGE, game.FISHING_RANGE))
@@ -216,9 +226,12 @@ func constrain_line() -> void:
 func begin_reel(index: int) -> bool:
 	if game.state != "bite" or not game.rod_mode or index == game.vr_rod_hand: return false
 	var controller: XRController3D = game.left_controller if index == 0 else game.right_controller
-	if not game.vr_simulator and DisplayServer.get_name() != "headless" and controller.global_position.distance_to(game.reel_crank.global_position) > game.tuning.reel_radius:
+	var handle := game.reel_crank.get_node("Handle") as Node3D
+	if controller.global_position.distance_to(handle.global_position) > 0.15:
 		return false
+	attach_hand_visual(index, handle)
 	game.vr_reel_grip = true
+	aim_tip_origin = game.rod_tip.global_position - rod_controller().global_position
 	game._fishing_action()
 	aim_hand_origin = rod_controller().global_position
 	reel_tracking = false
@@ -230,21 +243,11 @@ func _update_reel(delta: float):
 		reel_tracking = false
 		reel_winding_sign = 0.0
 		return
-	if _apply_button_reel(other_controller.get_float("trigger"), delta):
-		reel_tracking = false
-		reel_winding_sign = 0.0
-		return
 	var hand: Vector3 = game.rod.to_local(other_controller.global_position)
 	_update_reel_position(hand, delta)
 
-func _apply_button_reel(trigger: float, delta: float) -> bool:
-	if not game.user_reel_assist or game.state != "reeling" or trigger < 0.55: return false
-	game.vr_reel_active = true
-	game.vr_reel_rate = clampf(trigger, 0.55, 1.0)
-	game.reel_crank.rotate_object_local(Vector3.RIGHT, delta * 4.0 * game.vr_reel_rate * game.tuning.reel_direction)
-	return true
-
 func _update_reel_position(hand: Vector3, delta: float):
+	if not game.vr_reel_grip or delta <= 0 or delta > 0.1: return
 	var offset: Vector3 = hand - game.reel_crank.position
 	var radius := Vector2(offset.y, offset.z).length()
 	if absf(offset.x) > 0.45 or radius < 0.035 or radius > game.tuning.reel_radius:
@@ -255,13 +258,11 @@ func _update_reel_position(hand: Vector3, delta: float):
 	if reel_tracking:
 		var rotation := angle_difference(reel_previous_angle, angle)
 		# Limit angular speed to ignore tracking discontinuities.
-		if absf(rotation) < 1.5 and absf(rotation) / delta > game.tuning.reel_speed:
-			if is_zero_approx(reel_winding_sign): reel_winding_sign = signf(rotation)
-		if signf(rotation) == reel_winding_sign and absf(rotation) < 1.5 and absf(rotation) / delta > game.tuning.reel_speed:
+		if rotation * game.tuning.reel_direction > delta * game.tuning.reel_speed and absf(rotation) < 1.5:
 			reel_accumulated += absf(rotation)
 			game.vr_reel_active = true
 			game.vr_reel_rate = clampf(absf(rotation) / (TAU * delta), 0.0, 2.0)
-			game.reel_crank.rotate_object_local(Vector3.RIGHT, rotation)
+			game.reel_crank.rotate_object_local(Vector3.RIGHT, -rotation)
 			reel_accumulated = fmod(reel_accumulated, TAU)
 	reel_previous_angle = angle
 	reel_tracking = true

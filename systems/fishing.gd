@@ -1,6 +1,8 @@
 extends RefCounted
 
 var game
+var starting_center := Vector3.ZERO
+var fight_factor := 1.0
 
 func _init(owner):
 	game = owner
@@ -9,13 +11,27 @@ func _advance_reeling(delta: float, reel_pressed: bool) -> void:
 	game.fish_time += delta
 	# A damped pull gives both the rod and the fish momentum instead of teleporting.
 	game.fishing_aim = game.fishing_aim.lerp(game.aim_destination, 1.0 - exp(-9.0 * delta))
-	var struggle_speed = 1.25 if game.current_type == "boss" else 1.0
+	var struggle_speed = fight_factor
 	var swim_time = game.fish_time * struggle_speed
 	var fish_destination = Vector2(1.5 * sin(swim_time * 0.85) + 0.35 * sin(swim_time * 2.1), 0.85 * sin(swim_time * 1.2)) * (1.0 - game.progress * 0.35)
 	var step = minf(delta, 0.05)
 	game.fish_velocity += (fish_destination - game.fish_offset) * 8.0 * step
 	game.fish_velocity *= exp(-4.0 * step)
 	game.fish_offset += game.fish_velocity * step
+	if game.vr_active:
+		var miss: float = game.fishing_aim.distance_to(game.fish_offset)
+		if reel_pressed and miss > game.ZONE_RADIUS:
+			game.line_tension += delta * (0.32 + miss * 0.12) * fight_factor
+		else:
+			game.line_tension = maxf(0, game.line_tension - delta * 0.45)
+		if game.line_tension >= 1:
+			game._end_attempt("Леска не выдержала натяжения")
+			return
+		if reel_pressed and miss <= game.ZONE_RADIUS:
+			game.progress = minf(1, game.progress + delta * 0.24 * game.vr_reel_rate / fight_factor)
+		var endpoint: Vector3 = game.boat.global_position + game.fishing_forward * 2.2
+		game.fishing_center = starting_center.lerp(endpoint, game.progress)
+		return
 	var desired_tension = clampf(game.fishing_aim.distance_to(game.fish_offset) / 2.5 + (0.3 if reel_pressed else 0.0), 0.0, 1.0)
 	game.line_tension = lerpf(game.line_tension, desired_tension, 1.0 - exp(-3.0 * delta))
 	if reel_pressed:
@@ -42,12 +58,13 @@ func _update_fishing_visuals() -> void:
 			game.rod.rotation = game.rod.rotation.lerp(Vector3.ZERO, 0.08)
 		return
 	if game.state == "reeling":
-		game.holding_zone.position = _water_position(game.fishing_aim)
+		game.holding_zone.position = _water_position(game.fish_offset if game.vr_active else game.fishing_aim)
 		if game.vr_active:
 			game.holding_zone.visible = game.vr_reel_grip or game.vr_simulator
 			for index in range(game.vr_progress_segments.size()):
 				game.vr_progress_segments[index].visible = float(index) / float(game.vr_progress_segments.size()) < game.progress
 		game.fish_wake.position = _water_position(game.fish_offset)
+		if game.vr_active: game.bobber.position = _water_position(game.fishing_aim)
 		game.fish_wake.scale = Vector3.ONE * (1.0 + 0.12 * sin(game.fish_time * 4.0))
 		var swim_direction = game.fishing_right * game.fish_velocity.x + game.fishing_forward * game.fish_velocity.y
 		if swim_direction.length_squared() > 0.01:
@@ -56,7 +73,9 @@ func _update_fishing_visuals() -> void:
 		var in_zone = game.fishing_aim.distance_to(game.fish_offset) <= game.ZONE_RADIUS
 		game.zone_material.albedo_color = Color(0.25, 0.95, 0.55, 0.38) if in_zone else Color(0.25, 0.7, 1.0, 0.24)
 		game.zone_ring_material.albedo_color = Color(0.55, 1.0, 0.68) if in_zone else Color(0.54, 0.83, 1.0)
-		game.bobber.position = game.fish_wake.position + Vector3(0, 0.14, 0)
+		if not game.vr_active: game.bobber.position = game.fish_wake.position
+		game.bobber.position.y += 0.14
+		if game.vr_active and not in_zone: game.zone_ring_material.albedo_color = Color(1,0.22,0.12)
 	elif game.state == "bite":
 		game.bobber.position.y = game._water_height(game.bobber.position.x, game.bobber.position.z) + 0.13 + 0.08 * sin(game.bite_seconds * 18.0)
 		game.bobber.rotation.z = 0.3 * sin(game.bite_seconds * 13.0)
@@ -93,6 +112,11 @@ func draw_line() -> void:
 
 func _fishing_action() -> void:
 	if game.state == "bite":
+		starting_center = game.fishing_center
+		fight_factor = 1.35 if game.current_type == "boss" else 1.0
+		if game.current_zone >= 0:
+			var zone: Dictionary = game.ZONES[game.current_zone]
+			fight_factor *= clampf(sqrt(float(zone.get("weight_kg",1.0)) * float(zone.get("length_cm",30.0))/30.0),0.7,1.8)
 		game.state = "reeling"
 		if not game.vr_active:
 			game.camera.look_at(_water_position(Vector2.ZERO), Vector3.UP)
@@ -261,7 +285,7 @@ func _zone_at(point: Vector3) -> int:
 func _end_attempt(text: String) -> void:
 	game.state = "idle"
 	game.vr_ballistic_cast = false
-	game.vr_reel_grip = false
+	if game.vr_active: game._vr_fishing_system.release_reel()
 	game.bobber.visible = false
 	game.holding_zone.visible = false
 	game.fish_wake.visible = false
