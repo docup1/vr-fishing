@@ -203,6 +203,8 @@ func _build_world() -> void:
 		game.right_controller = game._make_controller("right_hand")
 		game.left_controller.button_pressed.connect(game._on_vr_left_button)
 		game.right_controller.button_pressed.connect(game._on_vr_right_button)
+		game.left_controller.button_released.connect(game._on_vr_hand_released.bind(0))
+		game.right_controller.button_released.connect(game._on_vr_hand_released.bind(1))
 	else:
 		game.camera = Camera3D.new()
 		game.camera.position.y = 1.65
@@ -538,6 +540,17 @@ func _create_fishing_visuals() -> void:
 	disc.material_override = game.zone_material
 	game.holding_zone.add_child(disc)
 	game.zone_ring_material = _add_ring(game.holding_zone, game.ZONE_RADIUS, 0.055, Color(0.55, 1.0, 0.68))
+	for index in range(32):
+		var segment := MeshInstance3D.new()
+		var mark := BoxMesh.new()
+		mark.size = Vector3(0.12, 0.018, 0.055)
+		segment.mesh = mark
+		var angle := TAU * float(index) / 32.0
+		segment.position = Vector3(cos(angle) * (game.ZONE_RADIUS + 0.14), 0.04, sin(angle) * (game.ZONE_RADIUS + 0.14))
+		segment.rotation.y = -angle
+		segment.visible = false
+		game.holding_zone.add_child(segment)
+		game.vr_progress_segments.append(segment)
 	game.holding_zone.visible = false
 	game.fish_wake = Node3D.new()
 	game.add_child(game.fish_wake)

@@ -252,7 +252,7 @@ func _update_ui() -> void:
 	game.info.visible = not game.message.is_empty() and game.state != "dialogue" and not game.book_open and not game.map_open
 	game.info_background.visible = game.info.visible
 	game.prompt.text = "WASD — движение   |   Мышь — обзор   |   E — действие   |   Tab — книга   |   M — карта"
-	game.bar.visible = game.state == "reeling"
+	game.bar.visible = game.state == "reeling" and not game.vr_active
 	game.progress_title.visible = game.bar.visible
 	game.fish_display.visible = game.state == "dialogue"
 	game.fish_model.visible = game.current_type not in ["boss", "rescue"]
@@ -336,19 +336,19 @@ func _update_ui() -> void:
 	if game.vr_active:
 		game.prompt.text = "Левый стик — движение   |   X — действие   |   Y — карта   |   A — книга"
 		if game.riding and game.state == "idle":
-			game.prompt.text = "Удочка на борту: хват любой рукой   |   B / X — взять рядом" if not game.rod_mode else "Курок руки с удочкой — заброс   |   Другая рука — катушка"
+			game.prompt.text = "L3/R3 у весла — взять или отпустить; у удочки — взять" if not game.rod_mode else "Удерживай курок и взмахни удочкой для заброса; L3/R3 — положить"
 		elif game.state == "bite":
-			game.prompt.text = "ПОКЛЁВКА! Резко подними руку с удочкой"
+			game.prompt.text = "ПОКЛЁВКА! Другой рукой удерживай L3/R3 у катушки"
 		elif game.state == "reeling":
-			game.prompt.text = "Веди удочку за рыбой   |   Другой рукой %s" % ("удерживай курок" if game.user_reel_assist else "вращай катушку")
+			game.prompt.text = "Держи L3/R3, веди удочку за рыбой и крути катушку"
 		if game.book_open:
 			game.overlay.text = game.overlay.text.replace("Tab — закрыть книгу", "A — закрыть книгу")
 		if game.vr_simulator and game.state != "dialogue":
-			game.prompt.text = "SIM: Q/E — хват  •  2/B — удочка  •  X — выйти" if game.riding else "SIM: WASD / мышь  •  X — действие  •  Y — карта"
+			game.prompt.text = "SIM: Q/E — хват весла  •  3/4 — L3/R3  •  пробел — заброс" if game.riding else "SIM: WASD / мышь  •  X — действие  •  Y — карта"
 
 func _show_message(text: String, duration: float) -> void:
 	if game.vr_active:
-		text = text.replace("Нажми F, чтобы подсечь!", "Подними удочку, чтобы подсечь!")
+		text = text.replace("Нажми F, чтобы подсечь!", "Поднеси другую руку к катушке и удерживай L3/R3!")
 		text = text.replace("клавишей M", "кнопкой Y")
 		text = text.replace("E: книга", "X: книга")
 	game.message = text

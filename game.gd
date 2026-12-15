@@ -16,6 +16,8 @@ var vr_reel_active := false
 var vr_reel_rate := 0.0
 var cast_direction_override := Vector3.ZERO
 var cast_distance_override := 0.0
+var vr_ballistic_cast := false
+var vr_cast_velocity := Vector3.ZERO
 var vr_simulator := false
 var rokid_mode := false
 var rokid_ui_viewport: SubViewport
@@ -44,6 +46,8 @@ var vr_oar_depth := [0.0, 0.0]
 var vr_oar_tracked := [false, false]
 var boat_yaw_velocity := 0.0
 var vr_holding_oar := [false, false]
+var vr_reel_grip := false
+var vr_menu_pose := Transform3D.IDENTITY
 var vr_haptic_cooldown := [0.0, 0.0]
 const VR_OAR_GRAB_RADIUS := 0.65
 const VR_TURN_SPEED := 2.6 # radians per second at full stick deflection
@@ -104,6 +108,7 @@ var cast_elapsed := 0.0
 var cast_start := Vector3.ZERO
 const CAST_DURATION := 0.9
 var holding_zone: Node3D
+var vr_progress_segments: Array[MeshInstance3D] = []
 var fish_wake: Node3D
 var swimming_fish: Node3D
 var fishing_line: MeshInstance3D
@@ -269,6 +274,12 @@ func _on_vr_left_button(action: String) -> void:
 
 func _on_vr_right_button(action: String) -> void:
 	_vr_system._on_vr_right_button(action)
+
+func _on_vr_hand_released(action: String, index: int) -> void:
+	if _menu_system.root.visible: return
+	if action == "primary_click" and vr_reel_grip and vr_rod_hand != index:
+		vr_reel_grip = false
+		if state == "reeling": _end_attempt("Катушка отпущена. Рыба сорвалась.")
 
 func _update_vr_input(delta: float) -> void:
 	_vr_system._update_vr_input(delta)

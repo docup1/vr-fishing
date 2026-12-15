@@ -39,6 +39,10 @@ func _update_fishing_visuals() -> void:
 		return
 	if game.state == "reeling":
 		game.holding_zone.position = _water_position(game.fishing_aim)
+		if game.vr_active:
+			game.holding_zone.visible = game.vr_reel_grip or game.vr_simulator
+			for index in range(game.vr_progress_segments.size()):
+				game.vr_progress_segments[index].visible = float(index) / float(game.vr_progress_segments.size()) < game.progress
 		game.fish_wake.position = _water_position(game.fish_offset)
 		game.fish_wake.scale = Vector3.ONE * (1.0 + 0.12 * sin(game.fish_time * 4.0))
 		var swim_direction = game.fishing_right * game.fish_velocity.x + game.fishing_forward * game.fish_velocity.y
@@ -246,6 +250,8 @@ func _zone_at(point: Vector3) -> int:
 
 func _end_attempt(text: String) -> void:
 	game.state = "idle"
+	game.vr_ballistic_cast = false
+	game.vr_reel_grip = false
 	game.bobber.visible = false
 	game.holding_zone.visible = false
 	game.fish_wake.visible = false

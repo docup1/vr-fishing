@@ -21,6 +21,7 @@ func run() -> void:
 	var hull_model := game.boat_hull.get_node("DesignerBoat") as Node3D
 	var ok: bool = is_equal_approx(hull_model.position.y, -0.31) and game.rod.position == alignment.rod_vr_stow_position
 	game.riding = true
+	game.right_controller.global_position = game.rod.global_position
 	game._vr_fishing_system.pick_up(1)
 	ok = ok and game.rod.position == alignment.rod_vr_position
 	alignment.boat_visual_height = previous_height

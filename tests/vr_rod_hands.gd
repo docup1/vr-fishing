@@ -23,28 +23,29 @@ func run() -> void:
 	for i in range(90): game._fishing_system._update_fishing_visuals()
 	var tip: Vector3 = game.rod_tip.global_position
 	check((tip - grip).dot(game.boat_hull.global_basis.z) > 1.5, "stowed rod keeps pointing along the boat while idle")
-	game._on_vr_left_button("ax_button")
+	game.left_controller.global_position = game.rod.global_position
+	game._on_vr_left_button("primary_click")
 	check(game.rod_mode and game.vr_rod_hand == 0 and game.rod.get_parent() == game.left_controller, "left hand takes rod from boat")
 	check(game._vr_fishing_system.reel_controller() == game.right_controller, "right hand becomes reel hand")
 	game._settings_system.apply()
 	check(game.rod.get_parent() == game.left_controller, "changing preferences does not move held rod to other hand")
-	game._update_vr_trigger(0.9)
-	check(game.state == "casting" and game.bobber.visible, "left-hand trigger casts")
+	game._fishing_action()
+	check(game.state == "casting" and game.bobber.visible, "left-hand swing casts")
 	game._end_attempt("")
 	game._update_vr_trigger(0.1)
 	game._vr_fishing_system.drop_rod()
 	check(not game.rod_mode and game.rod_dropped and game.vr_rod_hand == -1 and game.rod.get_parent() == game.boat_hull and game.rod.visible, "released rod returns to boat")
-	game._on_vr_right_button("by_button")
+	game.right_controller.global_position = game.rod.global_position
+	game._on_vr_right_button("primary_click")
 	check(game.rod_mode and not game.rod_dropped and game.vr_rod_hand == 1 and game.rod.get_parent() == game.right_controller, "right hand takes released rod from boat")
 	check(game._vr_fishing_system.reel_controller() == game.left_controller, "left hand becomes reel hand")
-	game._update_vr_trigger(0.9)
-	check(game.state == "casting" and game.bobber.visible, "right-hand trigger casts")
+	game._fishing_action()
+	check(game.state == "casting" and game.bobber.visible, "right-hand swing casts")
 	game._end_attempt("")
 	game.boat.position = game.world_definition.boat_spawn
 	game.boat_hull.rotation.y = deg_to_rad(game.world_definition.boat_spawn_yaw_degrees)
 	game.player.rotation.y = game.boat_hull.rotation.y + PI
-	game._update_vr_trigger(0.1)
-	game._update_vr_trigger(0.9)
+	game._fishing_action()
 	check(game.state == "casting", "casting from the starting boat reaches open water")
 	game._end_attempt("")
 	game.boat_hull.rotation.y = 0.0

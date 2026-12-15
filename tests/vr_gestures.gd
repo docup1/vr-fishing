@@ -14,14 +14,15 @@ func run():
 	game.riding = true
 	game.boat.position = Vector3(20,0,-30)
 	var system = game._vr_fishing_system
+	game.right_controller.global_position = game.rod.global_position
 	system.toggle_rod()
 	check(game.rod_mode and game.rod.visible, "toggle draws rod")
 	system._update_motion(Vector3.ZERO, 0.02)
 	system._update_motion(Vector3(0,0,0.03), 0.02)
 	system._update_motion(Vector3(0,0,-0.1), 0.02)
 	check(game.state == "idle", "moving the rod alone does not cast")
-	game._update_vr_trigger(0.8)
-	check(game.state == "casting", "rod-hand trigger casts")
+	game._fishing_action()
+	check(game.state == "casting", "rod-hand swing casts")
 	game.state = "waiting"
 	game.wait_seconds = 0.0
 	game._session_system._update_fishing(0.02)
@@ -31,13 +32,12 @@ func run():
 	check(is_zero_approx(game._vr_system.haptic_strength(0.65)), "haptics setting silences all controller feedback")
 	game.user_haptic_scale = 1.0
 	game.state = "bite"
-	system.reset()
-	system._update_motion(Vector3.ZERO, 0.02)
-	system._update_motion(Vector3(0,0.04,0), 0.02)
-	check(game.state == "reeling", "upward gesture hooks")
-	system._update_motion(Vector3(0,0.04,0), 0.02)
+	check(system.begin_reel(0), "second hand grips the reel")
+	check(game.state == "reeling", "reel grip starts hooking")
+	var aim_origin: Vector3 = game.xr_origin.to_local(system.aim_hand_origin)
+	system._update_motion(aim_origin, 0.02)
 	check(game.aim_destination.length() < 0.01, "rod aim begins at the centre of the water target")
-	system._update_motion(Vector3(0.3,0.04,0), 0.02)
+	system._update_motion(aim_origin + Vector3(0.3,0,0), 0.02)
 	check(game.aim_destination.length() > 0.5, "moving the rod hand steers the fishing target")
 	var center: Vector3 = game.reel_crank.position
 	game.vr_reel_active = false
@@ -62,14 +62,16 @@ func run():
 	game.user_reel_assist = false
 	game._on_vr_right_button("by_button")
 	check(game.state == "idle" and game.rod_mode, "B cancels active fishing without losing the rod")
-	game._on_vr_right_button("by_button")
-	check(not game.rod_mode, "B switches back to rowing")
-	game._on_vr_right_button("by_button")
-	check(game.rod_mode, "B equips rod again")
+	game.right_controller.global_position = game.rod.global_position
+	game._on_vr_right_button("primary_click")
+	check(not game.rod_mode, "R3 stows the rod")
+	game.right_controller.global_position = game.rod.global_position
+	game._on_vr_right_button("primary_click")
+	check(game.rod_mode, "R3 equips the rod again")
 	system.drop_rod()
 	check(game.rod_dropped and not game.rod_mode and game.rod.get_parent() == game.boat_hull and game.rod.visible, "released rod stays in the boat")
-	game._on_vr_right_button("by_button")
-	check(game.rod_mode and not game.rod_dropped and game.rod.get_parent() == game.right_controller, "B picks the rod back up")
+	game._on_vr_right_button("primary_click")
+	check(game.rod_mode and not game.rod_dropped and game.rod.get_parent() == game.right_controller, "R3 picks the rod back up")
 	system.reset()
 	game.rod_mode = true
 	system._update_motion(Vector3.ZERO, 0.02)

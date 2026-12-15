@@ -18,19 +18,28 @@ func run() -> void:
 	await process_frame
 	game.riding = true
 	game.boat.position = Vector3(20, 0, -30)
+	game.player.position = game.boat.position + Vector3(0, 0.5, 0)
+	game.right_controller.global_position = game.rod.global_position
 	game._vr_fishing_system.toggle_rod()
-	game._update_vr_trigger(0.9)
-	check(game.state == "casting" and game.bobber.visible, "trigger starts visible cast")
-	game._session_system._update_fishing(game.CAST_DURATION)
-	check(game.state == "waiting", "bobber lands on the water")
+	var fishing = game._vr_fishing_system
+	check(not fishing.try_cast_with_motion(Vector3.ZERO, 0.9), "holding trigger still does not cast")
+	var forward: Vector3 = game.rod_tip.global_position - fishing.rod_controller().global_position
+	forward.y = 0.0
+	forward = forward.normalized()
+	check(fishing.try_cast_with_motion(forward * 8.0 + Vector3.UP * 5.0, 0.9), "trigger plus forward swing casts")
+	check(game.state == "casting" and game.bobber.visible and game.vr_ballistic_cast, "swing starts ballistic bobber flight")
+	var reached_water := false
+	for i in range(60):
+		game._session_system._update_fishing(0.05)
+		if game.state == "waiting":
+			reached_water = true
+			break
+	check(reached_water, "ballistic bobber lands on water")
 	game.wait_seconds = 0.0
 	game._session_system._update_fishing(0.05)
 	check(game.state == "bite", "fish bites")
-	var fishing = game._vr_fishing_system
-	fishing.reset()
-	fishing._update_motion(Vector3.ZERO, 0.05)
-	fishing._update_motion(Vector3(0, 0.08, 0), 0.05)
-	check(game.state == "reeling", "rod-hand movement hooks the fish")
+	check(fishing.begin_reel(0), "second hand grips the reel during the bite")
+	check(game.state == "reeling", "reel grip starts the fight")
 	# Feed the same physical hand trajectory through aiming and the reel gesture.
 	# Simulator mode only suppresses the absent headset's controller query here.
 	game.vr_simulator = true

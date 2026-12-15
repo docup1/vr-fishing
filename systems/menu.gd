@@ -50,6 +50,8 @@ func show_main():
 func open(next_mode: String):
 	if not root.visible:
 		old_mouse_mode = Input.mouse_mode
+		if game.vr_active and not game.vr_simulator:
+			game.vr_menu_pose = game.camera.global_transform
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	game._position_vr_ui()
 	mode = next_mode

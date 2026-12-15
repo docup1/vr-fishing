@@ -71,6 +71,10 @@ func run_test() -> void:
 	check(Vector2(game.camera.global_position.x - seat.x, game.camera.global_position.z - seat.z).length() < 0.001, "boarding places the tracked head at the rowing seat")
 	check(absf(angle_difference(game.player.rotation.y, game.boat_hull.rotation.y + PI)) < 0.001, "boarding faces the bow")
 	check(absf(game.camera.global_position.y - game._boat_system._seated_eye_height()) < 0.001, "VR eye height is calibrated to a seated position")
+	game.camera.position += Vector3(0.35, 0.12, -0.22)
+	game._update_boat_pose(0.016)
+	check(Vector2(game.camera.global_position.x - seat.x, game.camera.global_position.z - seat.z).length() < 0.001, "room-scale walking cannot leave the boat seat")
+	check(absf(game.camera.global_position.y - game._boat_system._seated_eye_height()) < 0.001, "room-scale crouching cannot change seated eye height")
 	var player_yaw_before: float = game.player.rotation.y
 	game.boat_hull.rotation.y += 0.4
 	game._update_boat_pose(0.016)
@@ -80,6 +84,11 @@ func run_test() -> void:
 	var oar := game.boat_hull.get_node("RightOar") as Node3D
 	var pivot_before: Vector3 = oar.position
 	var grip_point := oar.get_node("GripPoint") as Node3D
+	game.left_controller.global_position = grip_point.global_position
+	game._vr_system._toggle_hand_interaction(0)
+	check(game.vr_holding_oar[0] and game.hand_visuals[0].get_parent() == grip_point, "L3 locks the hand to the boat oar")
+	game._vr_system._toggle_hand_interaction(0)
+	check(not game.vr_holding_oar[0] and game.hand_visuals[0].get_parent() == game.left_controller, "second L3 releases the oar")
 	check(not game._update_oar_grab(0, grip_point.global_position + Vector3(3, 0, 0), true, true), "cannot grab an oar from far away")
 	check(game._update_oar_grab(0, grip_point.global_position, true, true), "hand can grab an oar near its handle")
 	check(game._update_oar_grab(0, grip_point.global_position + Vector3(0, 0, 0.4), true, true), "moving hand keeps hold of the oar")
@@ -142,19 +151,37 @@ func run_test() -> void:
 	bow_direction.y = 0
 	check(bow_direction.normalized().dot(game.boat_velocity.normalized()) > 0.8, "boat bow faces its direction of travel")
 	game.boat.position = Vector3(0, 0, -10)
+	game.right_controller.global_position = game.rod.global_position
 	game._vr_fishing_system.toggle_rod()
 	game._update_vr_trigger(0.8)
-	check(game.state == "casting", "right trigger casts")
-	game.state = "bite"
+	check(game.state == "idle", "trigger alone does not cast without a rod swing")
+	game._fishing_action()
+	check(game.state == "casting", "swing starts the cast")
+	game.vr_trigger_pressed = true
 	game._update_vr_trigger(0.8)
-	check(game.state == "bite", "held trigger does not hook repeatedly")
+	check(game.state == "casting", "holding the casting trigger does not recall the bobber")
+	game._update_vr_trigger(0.1)
+	game._update_vr_trigger(0.8)
+	check(game.state == "idle" and game.rod_mode and not game.bobber.visible, "pressing trigger again recalls the bobber")
+	game._update_vr_trigger(0.1)
+	game._fishing_action()
+	game.state = "bite"
 	game._update_vr_trigger(0.2)
 	game._update_vr_trigger(0.8)
-	check(game.state == "bite", "trigger does not replace the hand hook gesture")
-	game._vr_fishing_system.reset()
-	game._vr_fishing_system._update_motion(Vector3.ZERO, 0.02)
-	game._vr_fishing_system._update_motion(Vector3(0, 0.04, 0), 0.02)
-	check(game.state == "reeling", "upward hand movement hooks")
+	check(game.state == "bite", "trigger does not hook a biting fish")
+	game._update_vr_trigger(0.2)
+	check(game._vr_fishing_system.begin_reel(0), "other hand starts reeling during bite")
+	check(game.state == "reeling" and game.vr_reel_grip, "reel grip enables water target")
+	game.progress = 0.5
+	game._fishing_system._update_fishing_visuals()
+	game._update_ui()
+	check(game.holding_zone.visible and not game.bar.visible, "VR progress is shown on the water circle")
+	var filled := 0
+	for segment in game.vr_progress_segments:
+		if segment.visible: filled += 1
+	check(filled == 16, "half of the radial water progress marks are filled")
+	game._on_vr_hand_released("primary_click", 0)
+	check(game.state == "idle" and not game.vr_reel_grip, "releasing reel loses fish")
 	game.state = "dialogue"
 	game.current_type = "other"
 	game.current_dialogue_id = "other"
@@ -163,15 +190,21 @@ func run_test() -> void:
 	game._on_vr_right_button("by_button")
 	check(game.state == "idle" and game.pending_fish.size() == 1, "B keeps fish")
 	for i in range(6): game.pending_fish.append({"name": "Вид %d" % i, "type": "other"})
-	game._on_vr_left_button("primary_click")
+	game._on_vr_right_button("by_button")
 	game._on_vr_left_button("menu_button")
 	check(game._menu_system.root.visible and not game.box_open, "pause opens and closes catch box in VR")
+	var pause_pose: Transform3D = game.camera.global_transform
+	game.camera.position += Vector3(0.15, 0.05, 0.2)
+	game.camera.rotation.y += 0.2
+	game._session_system.update(0.016)
+	check(game.camera.global_position.distance_to(pause_pose.origin) < 0.001, "tracked movement cannot move the scene while menu is open")
+	check(game.camera.global_basis.z.distance_to(pause_pose.basis.z) < 0.001, "tracked turning cannot rotate the scene while menu is open")
 	game._on_vr_left_button("menu_button")
-	game._on_vr_left_button("primary_click")
+	game._on_vr_right_button("by_button")
 	game._on_vr_left_button("by_button")
 	check(game.box_open and game.box_page == 1 and game.box_panel.text.contains("Вид 5"), "Y opens next catch box page")
-	game._on_vr_left_button("primary_click")
-	check(not game.box_open, "left stick closes catch box")
+	game._on_vr_right_button("by_button")
+	check(not game.box_open, "B closes catch box")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	game.queue_free()
 	print("PASS: VR rig, menus, boat, casting, hooking and fish choice" if failures == 0 else "VR failures: %d" % failures)

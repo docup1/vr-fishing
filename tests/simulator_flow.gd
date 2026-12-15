@@ -21,7 +21,7 @@ func run_test() -> void:
 	game._update_boat_pose(0.016)
 	game._update_simulated_hands(0.016)
 	game._update_vr_rowing(0.016)
-	check(game.vr_holding_oar[0] and game.vr_holding_oar[1], "boarding places both simulated hands on the oars")
+	check(not game.vr_holding_oar[0] and not game.vr_holding_oar[1], "boarding leaves simulated oars released")
 	game.sim_grips[0] = true
 	game._update_simulated_hands(0.016)
 	game._update_vr_rowing(0.016)

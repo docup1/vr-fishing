@@ -5,6 +5,8 @@ func _init(owner): game = owner
 
 func update(delta: float) -> void:
 	if game._menu_system.root.visible:
+		if game.vr_active and not game.vr_simulator:
+			game.xr_origin.global_transform = game.vr_menu_pose * game.camera.transform.affine_inverse()
 		game._menu_system.update_vr_input()
 		return
 	if game.box_open or game.sleep_open: return
@@ -55,18 +57,37 @@ func update(delta: float) -> void:
 func _update_fishing(delta: float) -> void:
 	match game.state:
 		"casting":
-			game.cast_elapsed = minf(game.cast_elapsed + delta, game.CAST_DURATION)
-			var t: float = game.cast_elapsed / game.CAST_DURATION
-			var destination: Vector3 = game._water_position(Vector2.ZERO) + Vector3(0, 0.12, 0)
-			game.bobber.global_position = game.cast_start.lerp(destination, t) + Vector3(0, 2.0 * 4.0 * t * (1.0 - t), 0)
-			if t >= 1.0:
-				game.state = "waiting"
-				game._show_message("Поплавок на воде. Жди поклёвки...", 5)
+			if game.vr_active and game.vr_ballistic_cast:
+				game.cast_elapsed += delta
+				var step := minf(delta, 0.05)
+				game.vr_cast_velocity += Vector3.DOWN * 9.81 * step
+				game.vr_cast_velocity *= exp(-0.15 * step)
+				game.bobber.global_position += game.vr_cast_velocity * step
+				var water_y: float = game._water_height(game.bobber.global_position.x, game.bobber.global_position.z)
+				if game.bobber.global_position.y <= water_y + 0.16 and game.cast_elapsed > 0.08:
+					if not game._shore_system.is_fishable_water(game.bobber.global_position):
+						game._end_attempt("Поплавок попал на берег. Забрось в воду.")
+					else:
+						game.fishing_center = game.bobber.global_position
+						game.bobber.global_position.y = water_y + 0.16
+						game.vr_ballistic_cast = false
+						game.state = "waiting"
+						game._show_message("Поплавок на воде. Жди поклёвки...", 5)
+				elif game.cast_elapsed > 3.0:
+					game._end_attempt("Поплавок не достиг воды.")
+			else:
+				game.cast_elapsed = minf(game.cast_elapsed + delta, game.CAST_DURATION)
+				var t: float = game.cast_elapsed / game.CAST_DURATION
+				var destination: Vector3 = game._water_position(Vector2.ZERO) + Vector3(0, 0.12, 0)
+				game.bobber.global_position = game.cast_start.lerp(destination, t) + Vector3(0, 2.0 * 4.0 * t * (1.0 - t), 0)
+				if t >= 1.0:
+					game.state = "waiting"
+					game._show_message("Поплавок на воде. Жди поклёвки...", 5)
 		"waiting":
 			game.wait_seconds -= delta
 			if game.wait_seconds <= 0.0:
 				game.state = "bite"
-				game.bite_seconds = 3.5
+				game.bite_seconds = 6.0 if game.vr_active else 3.5
 				game._audio_system.play_bite()
 				if game.vr_active:
 					game._vr_system.hand_haptic(game.vr_rod_hand if game.vr_rod_hand in [0, 1] else 1, 0.65, 0.18)

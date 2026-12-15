@@ -8,8 +8,30 @@ var reel_tracking := false
 var reel_accumulated := 0.0
 var reel_winding_sign := 0.0
 var aim_hand_origin := Vector3.ZERO
-var rod_grip_armed := false
 var drop_tween: Tween
+
+func attach_hand_visual(index: int, grip: Node3D) -> void:
+	if game.vr_simulator: return
+	var hand: Node3D = game.hand_visuals[index]
+	hand.reparent(grip, false)
+	hand.position = Vector3.ZERO
+	hand.rotation = Vector3.ZERO
+
+func release_hand_visual(index: int) -> void:
+	if game.vr_simulator: return
+	var controller: XRController3D = game.left_controller if index == 0 else game.right_controller
+	var hand: Node3D = game.hand_visuals[index]
+	if hand.get_parent() != controller:
+		hand.reparent(controller, false)
+		hand.position = Vector3.ZERO
+		hand.rotation = Vector3.ZERO
+
+func release_oars() -> void:
+	for index in range(2):
+		game.vr_holding_oar[index] = false
+		game.vr_row_tracking[index] = false
+		game.vr_oar_force[index] = 0.0
+		release_hand_visual(index)
 
 func _init(owner):
 	game = owner
@@ -21,7 +43,6 @@ func reset():
 	reel_winding_sign = 0.0
 	game.vr_reel_active = false
 	game.vr_reel_rate = 0.0
-	rod_grip_armed = false
 
 func rod_controller() -> XRController3D:
 	return game.left_controller if game.vr_rod_hand == 0 else game.right_controller
@@ -30,6 +51,7 @@ func reel_controller() -> XRController3D:
 	return game.right_controller if game.vr_rod_hand == 0 else game.left_controller
 
 func place_on_boat(animated: bool) -> void:
+	game.vr_reel_grip = false
 	if is_instance_valid(drop_tween): drop_tween.kill()
 	if game.rod.get_parent() != game.boat_hull:
 		game.rod.reparent(game.boat_hull, true)
@@ -50,12 +72,13 @@ func place_on_boat(animated: bool) -> void:
 
 func can_pick_up(hand_index: int, reach: float = 0.75) -> bool:
 	if hand_index not in [0, 1] or not game.riding or game.rod_mode or game.state != "idle": return false
-	if game.vr_simulator or DisplayServer.get_name() == "headless": return true
+	if game.vr_simulator: return true
 	var controller: XRController3D = game.left_controller if hand_index == 0 else game.right_controller
-	return controller.get_is_active() and controller.global_position.distance_to(game.rod.global_position) <= reach
+	return (controller.get_is_active() or DisplayServer.get_name() == "headless") and controller.global_position.distance_to(game.rod.global_position) <= reach
 
 func pick_up(hand_index: int) -> bool:
 	if not can_pick_up(hand_index): return false
+	game.vr_reel_grip = false
 	if is_instance_valid(drop_tween): drop_tween.kill()
 	var controller: XRController3D = game.left_controller if hand_index == 0 else game.right_controller
 	game.rod.reparent(controller, false)
@@ -66,14 +89,12 @@ func pick_up(hand_index: int) -> bool:
 	game.rod_dropped = false
 	game.rod.visible = true
 	game.oar_auto_grab = [false, false]
+	release_oars()
 	game.sim_hand_offsets = [Vector3.ZERO, Vector3.ZERO]
-	game.vr_holding_oar = [false, false]
 	game.vr_oar_force = [0.0, 0.0]
 	game.vr_oar_filtered = [0.0, 0.0]
 	game.vr_row_tracking = [false, false]
 	reset()
-	if not game.vr_simulator and controller.get_is_active() and controller.get_float("grip") > 0.6:
-		rod_grip_armed = true
 	game._show_message("Удочка в %s руке. Курок — заброс, другая рука — катушка." % ("левой" if hand_index == 0 else "правой"), 4)
 	game._vr_system.hand_haptic(hand_index, 0.3, 0.07)
 	return true
@@ -83,7 +104,7 @@ func toggle_rod(hand_index: int = -1) -> void:
 	if game.rod_mode:
 		game.rod_mode = false
 		place_on_boat(true)
-		game.oar_auto_grab = [true, true]
+		game.oar_auto_grab = [false, false]
 		reset()
 		game._show_message("Удочка лежит на борту. Гребите руками.", 4)
 		return
@@ -98,24 +119,13 @@ func drop_rod() -> void:
 	game.rod_mode = false
 	game.rod_dropped = true
 	place_on_boat(true)
-	game.oar_auto_grab = [true, true]
+	game.oar_auto_grab = [false, false]
 	reset()
 	game._show_message("Удочка на борту. Поднесите любую руку и нажмите хват.", 5)
 
 func update(delta: float):
 	game.vr_reel_active = false
 	game.vr_reel_rate = 0.0
-	if game.riding and not game.rod_mode and game.state == "idle" and not game.book_open and not game.map_open:
-		var nearest_hand := -1
-		var nearest_distance := INF
-		for hand_index in range(2):
-			var controller: XRController3D = game.left_controller if hand_index == 0 else game.right_controller
-			var pressed: bool = controller.get_is_active() and controller.get_float("grip") > 0.6
-			var distance: float = controller.global_position.distance_to(game.rod.global_position)
-			if pressed and distance < nearest_distance and can_pick_up(hand_index, 0.24):
-				nearest_hand = hand_index
-				nearest_distance = distance
-		if nearest_hand >= 0: pick_up(nearest_hand)
 	if not game.rod_mode or not game.riding or game.book_open or game.map_open:
 		reset()
 		return
@@ -123,25 +133,19 @@ func update(delta: float):
 	if not active_controller.get_is_active():
 		reset()
 		return
-	if not game.vr_simulator:
-		var grip: float = active_controller.get_float("grip")
-		if grip > 0.6: rod_grip_armed = true
-		elif rod_grip_armed and grip < 0.25:
-			drop_rod()
-			return
 	var hand: Vector3 = game.xr_origin.to_local(active_controller.global_position)
 	_update_motion(hand, delta)
 
 func _update_motion(hand: Vector3, delta: float):
 	var hand_velocity := Vector3.ZERO
-	if have_hand and delta > 0.0 and delta < 0.1:
+	var had_hand := have_hand
+	if had_hand and delta > 0.0 and delta < 0.1:
 		hand_velocity = (hand - previous_hand) / delta
 	previous_hand = hand
 	have_hand = true
-	if game.state == "bite" and hand_velocity.y > game.tuning.hook_velocity:
-		game._fishing_action()
-		reset()
-		aim_hand_origin = game.xr_origin.to_global(hand)
+	if game.state == "idle" and not game.vr_simulator:
+		var trigger := rod_controller().get_float("trigger")
+		if had_hand: try_cast_with_motion(game.xr_origin.global_basis * hand_velocity, trigger)
 	elif game.state == "reeling":
 		# The hook position is the neutral centre of the water target. This lets
 		# the player guide the fish by moving the rod hand in both directions.
@@ -149,7 +153,38 @@ func _update_motion(hand: Vector3, delta: float):
 		game.aim_destination = Vector2(
 			clampf(hand_delta.dot(game.fishing_right) * 4.0, -game.FISHING_RANGE, game.FISHING_RANGE),
 			clampf(hand_delta.dot(game.fishing_forward) * 4.0, -game.FISHING_RANGE, game.FISHING_RANGE))
-		if not game.vr_simulator: _update_reel(delta)
+		if not game.vr_simulator and game.vr_reel_grip: _update_reel(delta)
+
+func try_cast_with_motion(world_hand_velocity: Vector3, trigger: float) -> bool:
+	if game.state != "idle" or not game.rod_mode or trigger < game.VR_TRIGGER_PRESS: return false
+	if world_hand_velocity.length() < 1.2 or world_hand_velocity.y < 0.25: return false
+	var tip_direction: Vector3 = game.rod_tip.global_position - rod_controller().global_position
+	if tip_direction.length_squared() < 0.01: return false
+	var launch: Vector3 = world_hand_velocity * 0.65 + tip_direction.normalized() * 5.0
+	var flat := Vector3(launch.x, 0, launch.z)
+	if flat.length() <= 2.4 or launch.y <= 0.4: return false
+	game.cast_direction_override = flat.normalized()
+	game.cast_distance_override = clampf(flat.length() * 0.75, 3.5, 10.0)
+	game.vr_cast_velocity = launch.limit_length(15.0)
+	game.vr_ballistic_cast = true
+	game.vr_trigger_pressed = true
+	game._fishing_action()
+	if game.state != "casting":
+		game.vr_ballistic_cast = false
+		game.vr_trigger_pressed = false
+		return false
+	return true
+
+func begin_reel(index: int) -> bool:
+	if game.state != "bite" or not game.rod_mode or index == game.vr_rod_hand: return false
+	var controller: XRController3D = game.left_controller if index == 0 else game.right_controller
+	if not game.vr_simulator and DisplayServer.get_name() != "headless" and controller.global_position.distance_to(game.reel_crank.global_position) > game.tuning.reel_radius:
+		return false
+	game.vr_reel_grip = true
+	game._fishing_action()
+	aim_hand_origin = rod_controller().global_position
+	reel_tracking = false
+	return true
 
 func _update_reel(delta: float):
 	var other_controller := reel_controller()

@@ -150,13 +150,13 @@ func _update_boat_pose(delta: float) -> void:
 		var yaw_delta = angle_difference(game.vr_boat_last_yaw, game.boat_hull.rotation.y)
 		game.player.rotate_y(yaw_delta)
 		game.vr_boat_last_yaw = game.boat_hull.rotation.y
-		var head_offset = game.player.global_basis * game.vr_boat_head_offset
 		var seat = game.boat.position + Basis(Vector3.UP, game.boat_hull.rotation.y) * VR_SEAT_OFFSET
-		game.player.position = seat - Vector3(head_offset.x, 0, head_offset.z)
+		var tracked_head_offset = game.camera.global_position - game.player.global_position
+		game.player.position = seat - Vector3(tracked_head_offset.x, 0, tracked_head_offset.z)
 	else:
 		game.player.position = game.boat.position
 	# Keep the camera level for comfort; only a small vertical bob follows the hull.
-	game.player.position.y = _seated_eye_height() - game.vr_boat_head_height if game.vr_active else game.boat.position.y + game.tuning.seat_height + game.boat_hull.position.y
+	game.player.position.y = _seated_eye_height() - (game.camera.global_position.y - game.player.global_position.y) if game.vr_active else game.boat.position.y + game.tuning.seat_height + game.boat_hull.position.y
 
 func _interact() -> void:
 	if game.riding:
@@ -169,6 +169,7 @@ func _interact() -> void:
 				game._vr_fishing_system.place_on_boat(false)
 				game._vr_fishing_system.reset()
 			game.riding = false
+			if game.vr_active: game._vr_fishing_system.release_oars()
 			game.oar_auto_grab = [false, false]
 			game.boat_blocker.collision_layer = 1
 			game.boat_velocity = Vector3.ZERO
@@ -203,6 +204,7 @@ func _interact() -> void:
 				game._vr_fishing_system.place_on_boat(false)
 				game._vr_fishing_system.reset()
 			game.riding = false
+			if game.vr_active: game._vr_fishing_system.release_oars()
 			game.oar_auto_grab = [false, false]
 			game.boat_blocker.collision_layer = 1
 			game.boat_velocity = Vector3.ZERO
@@ -217,7 +219,8 @@ func _interact() -> void:
 	elif Vector2(game.player.position.x - game.boat.position.x, game.player.position.z - game.boat.position.z).length() < 3.5 and game._shore_system.can_reach_boat():
 		game.riding = true
 		game.rod_mode = false
-		game.oar_auto_grab = [true, true]
+		game.oar_auto_grab = [false, false]
+		game.vr_holding_oar = [false, false]
 		game.boat_blocker.collision_layer = 0
 		game.boat_velocity = Vector3.ZERO
 		game.player_velocity = Vector3.ZERO

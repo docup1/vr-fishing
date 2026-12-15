@@ -13,8 +13,8 @@ func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
 	_draw_side(Vector2(8, 8), true, font)
 	_draw_side(Vector2(482, 8), false, font)
-	draw_string(font, Vector2(24, 408), "ГРЕБЛЯ: двигайте обеими руками. ПОДСЕЧКА: резко поднимите руку с удочкой.", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, INK)
-	draw_string(font, Vector2(24, 435), "КАТУШКА: делайте круговое движение другой рукой возле катушки.", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, INK)
+	draw_string(font, Vector2(24, 408), "ГРЕБЛЯ: L3/R3 у весла — взять или отпустить, затем двигайте рукой.", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, INK)
+	draw_string(font, Vector2(24, 435), "РЫБАЛКА: курок + взмах; при поклёвке держите L3/R3 у катушки и крутите её.", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, INK)
 
 func _draw_side(top: Vector2, left: bool, font: Font) -> void:
 	var panel := Rect2(top, Vector2(454, 378))
@@ -43,19 +43,19 @@ func _draw_side(top: Vector2, left: bool, font: Font) -> void:
 	_button(font, base + Vector2(133, 171), "≡" if left else "●")
 	var rows: Array[String] = [
 		"Стик — ходьба" if left else "Стик — поворот",
-		"Нажать стик — ящик" if left else "A — книга / выбор",
-		"X — взять / действие" if left else "B — взять / убрать",
-		"Y — карта" if left else "Курок — заброс",
-		"Меню — пауза" if left else "Хват — держать удочку",
+		"L3 — весло / удочка" if left else "R3 — весло / удочка",
+		"X — действие" if left else "A — книга / выбор",
+		"Y — карта" if left else "B — ящик / отмена",
+		"Меню — пауза" if left else "R2 — леска + взмах",
 	]
 	for i in rows.size():
 		var y := 91.0 + float(i) * 51.0
 		draw_circle(top + Vector2(211, y - 6), 4, ACCENT)
 		draw_string(font, top + Vector2(222, y), rows[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, INK)
 	if left:
-		draw_string(font, top + Vector2(20, 357), "Хват рядом с удочкой — взять.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED)
+		draw_string(font, top + Vector2(20, 357), "L2: леска, если удочка слева.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED)
 	else:
-		draw_string(font, top + Vector2(20, 357), "Курок руки с удочкой забрасывает.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED)
+		draw_string(font, top + Vector2(20, 357), "Вторая рука держит R3/L3 у катушки.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED)
 
 func _button(font: Font, center: Vector2, caption: String) -> void:
 	draw_circle(center, 15, BUTTON)
