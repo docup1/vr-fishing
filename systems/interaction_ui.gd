@@ -53,10 +53,21 @@ func setup_sleep_panel() -> void:
 	game.sleep_panel.visible = false
 	game.ui_root.add_child(game.sleep_panel)
 
+var alarm_ready := false
+
+func alarm_input() -> void:
+	if not game.vr_active: return
+	var axis: float = game.left_controller.get_vector2("primary").x
+	if absf(axis) < 0.3: alarm_ready = true
+	if alarm_ready and absf(axis) > 0.7:
+		game.wake_hour = posmod(game.wake_hour + int(signf(axis)),24)
+		alarm_ready = false
+		update_sleep_panel()
+
 func show_sleep() -> void:
 	if game.riding or game.state != "idle": return
 	position_vr_ui()
-	game.wake_hour = (int(game.clock_minutes / 60) + 8) % 24
+	game.wake_hour = (ceili(game.clock_minutes / 60) + 8) % 24
 	game.sleep_open = true
 	update_sleep_panel()
 
@@ -65,7 +76,7 @@ func update_sleep_panel() -> void:
 	game.sleep_panel.visible = game.sleep_open
 	if is_instance_valid(game.watch_label) and game.sleep_open:
 		game.watch_label.text = "↑%02d:00" % game.wake_hour
-	game.sleep_panel.text = "   БУДИЛЬНИК\n\n   Проснуться в %02d:00\n\n   ← / → — время     Enter — спать     Esc — отмена\n   VR: X / Y — время     A — спать     B — отмена" % game.wake_hour
+	game.sleep_panel.text = "   БУДИЛЬНИК\n\n   Проснуться в %02d:00\n\n   ← / → — время     Enter — спать     Esc — отмена\n   VR: левый стик — время     A — спать     B — отмена" % game.wake_hour
 
 func sleep_confirm() -> void:
 	if not game.sleep_open: return
@@ -74,7 +85,7 @@ func sleep_confirm() -> void:
 	var duration = fposmod(target_minutes - current, 1440.0)
 	if duration < 1.0: duration = 1440.0
 	game.clock_minutes += duration
-	game.energy = minf(100.0, game.energy + duration / 60.0 * 15.0)
+	game.energy = minf(100.0, game.energy + duration / 60.0 * 12.5)
 	game.sleep_open = false
 	update_sleep_panel()
 	game._show_message("Вы проснулись. Энергия восстановлена.", 5)

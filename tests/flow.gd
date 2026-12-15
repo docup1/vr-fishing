@@ -153,6 +153,11 @@ func run_flow() -> void:
 	game.player.position = Vector3(1.3, 0, 21)
 	game._interact()
 	check(game.sleep_open, "bed opens alarm")
+	game.clock_minutes = 22*60
+	game.wake_hour = 2
+	game._sleep_confirm()
+	check(game.energy == 50.0, "four hours across midnight restore half energy")
+	game._show_sleep()
 	game._sleep_confirm()
 	check(game.energy == 100.0, "sleep restores energy")
 	check(game.pixel_renderer != null and game.pixel_camera != null, "pixel renderer and its camera are active")

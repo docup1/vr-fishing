@@ -103,11 +103,7 @@ func _make_controller(tracker_path: String) -> XRController3D:
 	return controller
 
 func _on_vr_left_button(action: String) -> void:
-	if game.sleep_open:
-		if action == "ax_button": game.wake_hour = posmod(game.wake_hour - 1, 24)
-		if action == "by_button": game.wake_hour = posmod(game.wake_hour + 1, 24)
-		game._update_sleep_panel()
-		return
+	if game.sleep_open: return
 	if game.book_open and action in ["ax_button", "by_button"]:
 		game.book_page = maxi(0, game.book_page + (-1 if action == "ax_button" else 1))
 		return

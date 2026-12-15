@@ -11,13 +11,18 @@ func update(delta: float) -> void:
 		return
 	game._boat_system.align_land_view()
 	if game.vr_active: game._interaction_ui.highlight_lid()
-	if game.box_open:
+	if not game.sleep_open and not game.tuning_open and not game.book_open:
 		game.clock_minutes += delta * 1.6
+	if game.box_open:
+		if is_instance_valid(game.watch_label):
+			game.watch_label.text = "%02d:%02d" % [int(game.clock_minutes / 60)%24,int(game.clock_minutes)%60]
 		_update_environment()
 		game._update_boat_pose(delta)
 		if game.vr_simulator: game._update_simulated_hands(delta)
 		return
-	if game.sleep_open: return
+	if game.sleep_open:
+		game._interaction_ui.alarm_input()
+		return
 	if game.tuning_open:
 		if game.vr_active and game.riding:
 			game.water_time += delta
@@ -52,8 +57,6 @@ func update(delta: float) -> void:
 	if game.riding and game.state == "idle" and not game.book_open and not game.map_open:
 		game._move_boat(delta)
 	game._update_boat_pose(delta)
-	if game.riding or game.state in ["casting", "waiting", "bite", "reeling"]:
-		game.clock_minutes += delta * 1.5
 	_update_environment()
 	if is_instance_valid(game.pixel_camera):
 		game.pixel_renderer.size = game.get_viewport().get_visible_rect().size
