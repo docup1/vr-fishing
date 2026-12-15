@@ -226,7 +226,8 @@ func apply_geometry() -> void:
 		if not oar: continue
 		oar.position.x = (-1.0 if oar_name == "LeftOar" else 1.0) * game.tuning.oar_width
 		oar.position.y = game.tuning.oar_height
-		oar.rotation.z = (-1.0 if oar_name == "LeftOar" else 1.0) * deg_to_rad(game.tuning.oar_rest_angle)
+		var rest: float = (-1.0 if oar_name == "LeftOar" else 1.0) * deg_to_rad(game.tuning.oar_rest_angle)
+		oar.basis = Basis(Vector3.BACK, rest)
 		if game.vr_active: oar.quaternion = game._vr_system.oar_frame(oar.basis.y)
 		(oar.get_node("GripPoint") as Node3D).position.y = game.tuning.grip_length
 		(oar.get_node("BladeTip") as Node3D).position.y = -game.tuning.blade_length

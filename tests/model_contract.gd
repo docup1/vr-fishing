@@ -63,6 +63,10 @@ func run():
 	game.tuning.blade_length = 1.7
 	game._apply_tuning_geometry()
 	var adjusted_oar = game.boat_hull.get_node("LeftOar")
+	var rest_basis: Basis = adjusted_oar.basis
+	adjusted_oar.rotate_y(0.65)
+	game._apply_tuning_geometry()
+	check(adjusted_oar.basis.is_equal_approx(rest_basis), "profile restores exact rest angle after a sweep")
 	var adjusted_bounds: AABB = game._world_system._asset_bounds(adjusted_oar.get_node("PaddleVisual"))
 	check(absf(adjusted_bounds.position.y - adjusted_oar.get_node("BladeTip").position.y) < 0.03, "adjusted blade marker stays at model tip")
 	check(game.hand_visuals.size() == 2 and is_instance_valid(game.watch_label), "both hands and watch are present")
