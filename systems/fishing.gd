@@ -33,6 +33,10 @@ func _water_position(offset: Vector2) -> Vector3:
 	return point
 
 func _update_fishing_visuals() -> void:
+	if game.vr_active and game.rod_mode and game.state == "idle":
+		game._vr_fishing_system.hanging_float()
+		draw_line()
+		return
 	if game.state not in ["casting", "waiting", "bite", "reeling"]:
 		if not game.vr_active or game.rod_mode:
 			game.rod.rotation = game.rod.rotation.lerp(Vector3.ZERO, 0.08)
@@ -68,6 +72,9 @@ func _update_fishing_visuals() -> void:
 		rod_target.x = 0.035 * sin(game.bite_seconds * 18.0)
 	if not game.vr_active:
 		game.rod.rotation = game.rod.rotation.lerp(rod_target, 0.12)
+	draw_line()
+
+func draw_line() -> void:
 	var line_start = game.rod_tip.global_position
 	var line_end = game.bobber.global_position
 	var previous = line_start
@@ -79,7 +86,7 @@ func _update_fishing_visuals() -> void:
 		var segment = game.line_segments[i]
 		segment.global_position = (previous + point) * 0.5
 		if vector.length_squared() > 0.0001:
-			segment.look_at(point, Vector3.UP)
+			segment.look_at(point, Vector3.RIGHT if absf(vector.normalized().y) > 0.999 else Vector3.UP)
 			segment.rotate_object_local(Vector3.RIGHT, PI / 2.0)
 			segment.scale = Vector3(1, vector.length(), 1)
 		previous = point
@@ -104,7 +111,7 @@ func _fishing_action() -> void:
 	if not game.riding:
 		game._show_message("Для рыбалки сначала сядь в лодку у причала.", 4)
 		return
-	if game.energy < 8:
+	if game.energy <= 0:
 		game._show_message("Мало энергии. Вернись домой и поспи.", 4)
 		return
 	game.fishing_forward = game.cast_direction_override if game.cast_direction_override.length_squared() > 0.0 else (-game.camera.global_basis.z if game.vr_active else -game.player.global_basis.z)
@@ -116,13 +123,28 @@ func _fishing_action() -> void:
 	game.cast_distance_override = 0.0
 	game.fishing_center = game.boat.position + game.fishing_forward * cast_distance
 	# The prototype has rectangular lake bounds and approximate shore obstacles.
-	if not game._shore_system.is_fishable_water(game.fishing_center):
+	if not game.vr_ballistic_cast and not game._shore_system.is_fishable_water(game.fishing_center):
 		game._show_message("Здесь берег: направь заброс в сторону воды.", 4)
 		return
-	game.current_zone = _zone_at(game.fishing_center)
-	# Fishing starts at anchor, so the boat cannot drift through the markers.
 	game.boat_velocity = Vector3.ZERO
-	game.energy -= 8
+	game.boat_yaw_velocity = 0.0
+	game.energy = maxf(0, game.energy - 1)
+	if not game.vr_ballistic_cast: select_fish()
+	game.state = "casting"
+	game.wait_seconds = randf_range(3.0, 6.0)
+	game.fishing_center.y = -0.06
+	if not game.vr_active:
+		game.camera.look_at(game.fishing_center, Vector3.UP)
+	game.cast_elapsed = 0.0
+	game.cast_start = game.rod_tip.global_position
+	game.bobber.global_position = game.cast_start
+	game.bobber.rotation = Vector3.ZERO
+	game.bobber.visible = true
+	game._set_line_visible(true)
+	game._show_message("Заброс...", 1)
+
+func select_fish() -> void:
+	game.current_zone = _zone_at(game.fishing_center)
 	game.attempts += 1
 	var zone: Dictionary = game.ZONES[game.current_zone] if game.current_zone >= 0 else {}
 	var kind = "friend" if game.attempts % 2 == 1 else "boss"
@@ -142,18 +164,6 @@ func _fishing_action() -> void:
 		game.current_type = "rescue"
 		game.current_fish = "Рогатый Кузовок"
 		game.current_dialogue_id = "rescue_final"
-	game.state = "casting"
-	game.wait_seconds = randf_range(3.0, 6.0)
-	game.fishing_center.y = -0.06
-	if not game.vr_active:
-		game.camera.look_at(game.fishing_center, Vector3.UP)
-	game.cast_elapsed = 0.0
-	game.cast_start = game.rod_tip.global_position
-	game.bobber.global_position = game.cast_start
-	game.bobber.rotation = Vector3.ZERO
-	game.bobber.visible = true
-	game._set_line_visible(true)
-	game._show_message("Заброс...", 1)
 
 func _rescue_available(point: Vector3) -> bool:
 	if not game.story_flags.get("rescue_ready", false) or game.story_flags.get("ending_complete", false): return false

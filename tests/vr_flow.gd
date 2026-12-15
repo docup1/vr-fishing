@@ -206,8 +206,7 @@ func run_test() -> void:
 	game._on_vr_right_button("primary_click")
 	check(game.rod_mode and game.vr_rod_hand == 1, "R3 picks up the rod with the right hand")
 	game._update_vr_trigger(0.8)
-	check(game.state == "idle", "trigger alone does not cast without a rod swing")
-	game._fishing_action()
+	check(game.state == "casting" and game.vr_cast_velocity == Vector3.ZERO, "trigger drops bobber from rest")
 	check(game.state == "casting", "swing starts the cast")
 	game.vr_trigger_pressed = true
 	game._update_vr_trigger(0.8)

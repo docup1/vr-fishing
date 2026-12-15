@@ -64,12 +64,21 @@ func _update_fishing(delta: float) -> void:
 				game.vr_cast_velocity += Vector3.DOWN * 9.81 * step
 				game.vr_cast_velocity *= exp(-0.15 * step)
 				game.bobber.global_position += game.vr_cast_velocity * step
+				game._vr_fishing_system.constrain_line()
+				var local: Vector3 = game.boat_hull.to_local(game.bobber.global_position)
+				if absf(local.x) < 0.76 and absf(local.z) < 1.95 and local.y < 0.48:
+					game._end_attempt("Поплавок в лодке")
+					return
 				var water_y: float = game._water_height(game.bobber.global_position.x, game.bobber.global_position.z)
 				if game.bobber.global_position.y <= water_y + 0.16 and game.cast_elapsed > 0.08:
 					if not game._shore_system.is_fishable_water(game.bobber.global_position):
 						game._end_attempt("Поплавок попал на берег. Забрось в воду.")
 					else:
 						game.fishing_center = game.bobber.global_position
+						var direction: Vector3 = (game.fishing_center - game.boat.global_position).slide(Vector3.UP).normalized()
+						game.fishing_forward = direction
+						game.fishing_right = Vector3(-direction.z,0,direction.x)
+						game._fishing_system.select_fish()
 						game.bobber.global_position.y = water_y + 0.16
 						game.vr_ballistic_cast = false
 						game.state = "waiting"

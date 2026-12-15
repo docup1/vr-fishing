@@ -95,10 +95,7 @@ func run_test() -> void:
 	game._update_vr_input(0.05)
 	check(game.state == "idle", "moving the simulated rod does not cast")
 	game._update_vr_trigger(0.8)
-	check(game.state == "idle", "simulated rod-hand trigger without upward swing does not cast")
-	var forward: Vector3 = game.rod_tip.global_position - game.right_controller.global_position
-	forward.y = 0.0
-	check(game._vr_fishing_system.try_cast_with_motion(forward.normalized() * 8.0 + Vector3.UP * 5.0, 0.8), "simulated trigger and forward/up swing cast")
+	check(game.state == "casting" and game.vr_ballistic_cast, "trigger releases line after simulated swing")
 	var forward_release := InputEventKey.new()
 	forward_release.keycode = KEY_UP
 	forward_release.pressed = false

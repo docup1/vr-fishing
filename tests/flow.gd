@@ -103,7 +103,7 @@ func run_flow() -> void:
 	game.boat.position = Vector3(0, 0, -10)
 	game.player.rotation.y = PI # Face open water, away from the northern shore.
 	game._fishing_action()
-	check(game.state == "casting" and game.energy == 92.0, "cast starts flight and costs energy")
+	check(game.state == "casting" and game.energy == 99.0, "cast starts flight and costs energy")
 	check(game.boat_velocity.is_zero_approx(), "boat anchors while fishing")
 	game._process(0.45)
 	check(game.state == "casting" and game.bobber.global_position.y > 0.8, "bobber follows visible casting arc")

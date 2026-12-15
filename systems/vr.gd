@@ -236,9 +236,14 @@ func _update_vr_trigger(value: float) -> void:
 	if game.vr_trigger_pressed:
 		if value <= game.VR_TRIGGER_RELEASE:
 			game.vr_trigger_pressed = false
+			if game.vr_ballistic_cast:
+				game._vr_fishing_system.locked_length = game.bobber.global_position.distance_to(game.rod_tip.global_position)
 	elif value >= game.VR_TRIGGER_PRESS:
 		game.vr_trigger_pressed = true
-		if game.rod_mode and game.riding and game.state in ["casting", "waiting"]:
+		if game.book_open or game.map_open: return
+		if game.rod_mode and game.riding and game.state == "idle":
+			game._vr_fishing_system.launch(game._vr_fishing_system.swing)
+		elif game.rod_mode and game.riding and game.state in ["casting", "waiting"]:
 			game._end_attempt("Леска смотана. Удочка осталась в руке.")
 
 func _toggle_hand_interaction(index: int) -> void:
@@ -246,7 +251,8 @@ func _toggle_hand_interaction(index: int) -> void:
 	if game.rod_mode:
 		if game.state == "bite" and index != game.vr_rod_hand:
 			game._vr_fishing_system.begin_reel(index)
-		elif game.state == "idle" and index == game.vr_rod_hand:
+		elif index == game.vr_rod_hand and game.state != "dialogue":
+			if game.state != "idle": game._end_attempt("")
 			game._vr_fishing_system.toggle_rod(index)
 		return
 	if game.state != "idle": return
