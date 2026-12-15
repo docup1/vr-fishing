@@ -52,6 +52,7 @@ func run_test() -> void:
 	check(game.vr_ui_viewport != null and game.pixel_renderer == null, "stereo UI without mono pixel viewport")
 	game._position_vr_ui()
 	var to_head: Vector3 = (game.camera.global_position - game.vr_ui_screen.global_position).normalized()
+	check(game.vr_ui_screen.get_parent() == game.camera, "UI follows late headset poses")
 	check(game.vr_ui_screen.global_basis.z.dot(to_head) > 0.99, "VR menu front faces the headset")
 	var watch = game.hand_visuals[0].find_child("WristWatch", true, false) as Node3D
 	check(watch != null and watch.get_parent() is BoneAttachment3D and watch.get_parent().bone_name == "Wrist_L", "watch follows the animated wrist")

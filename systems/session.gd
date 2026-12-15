@@ -5,7 +5,7 @@ func _init(owner): game = owner
 
 func update(delta: float) -> void:
 	if game._menu_system.root.visible:
-		if game.vr_active and not game.vr_simulator:
+		if game.vr_active:
 			game.xr_origin.global_transform = game.vr_menu_pose * game.camera.transform.affine_inverse()
 		game._menu_system.update_vr_input()
 		return

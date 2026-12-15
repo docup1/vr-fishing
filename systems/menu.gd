@@ -51,7 +51,7 @@ func show_main():
 func open(next_mode: String):
 	if not root.visible:
 		old_mouse_mode = Input.mouse_mode
-		if game.vr_active and not game.vr_simulator:
+		if game.vr_active:
 			origin_before_menu = game.xr_origin.transform
 			game.vr_menu_pose = game.camera.global_transform
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -78,7 +78,7 @@ func open(next_mode: String):
 	rebuild()
 
 func close():
-	if root.visible and game.vr_active and not game.vr_simulator:
+	if root.visible and game.vr_active:
 		game.xr_origin.transform = origin_before_menu
 		game._boat_system.align_land_view()
 	root.visible = false
@@ -127,9 +127,8 @@ func rebuild():
 		entries = [["Продолжить", "resume"], ["Сохранить", "save"]]
 		if OS.is_debug_build() and game.state == "idle": entries.append(["Настройка гребли", "tuning"])
 		entries.append_array([["Управление", "controls"], ["Настройки", "settings"], ["Сбросить прогресс", "reset"], ["Главное меню", "main"]])
-	root.size.x = 980.0 if controller_guide.visible else 550.0
-	var height = 560.0 if controller_guide.visible else 130.0 + entries.size() * 59.0
-	root.size.y = height
+	root.custom_minimum_size.x = 980.0 if controller_guide.visible else 550.0
+	root.size = Vector2(root.custom_minimum_size.x, 0)
 	for item in entries:
 		var button := Button.new()
 		button.text = item[0]
@@ -150,6 +149,7 @@ func rebuild():
 	if selection >= buttons.size(): selection = 0
 	if buttons[selection].disabled and buttons.size() > 1: selection = 1
 	buttons[selection].grab_focus()
+	root.reset_size()
 	game._ui_system.fit_modal(root)
 
 func move_selection(step: int):

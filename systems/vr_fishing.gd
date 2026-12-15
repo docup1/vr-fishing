@@ -111,7 +111,7 @@ func pick_up(hand_index: int) -> bool:
 	game.vr_oar_filtered = [0.0, 0.0]
 	game.vr_row_tracking = [false, false]
 	reset()
-	game._show_message("Удочка в %s руке. Курок — заброс, другая рука — катушка." % ("левой" if hand_index == 0 else "правой"), 4)
+	game._show_message("Удочка в %s руке. Вторая рука свободна для катушки." % ("левой" if hand_index == 0 else "правой"), 4)
 	game._vr_system.hand_haptic(hand_index, 0.3, 0.07)
 	return true
 
@@ -137,7 +137,7 @@ func drop_rod() -> void:
 	place_on_boat(true)
 	game.oar_auto_grab = [false, false]
 	reset()
-	game._show_message("Удочка на борту. Поднесите любую руку и нажмите курок.", 5)
+	game._show_message("Удочка на борту.", 5)
 
 func update(delta: float):
 	game.vr_reel_active = false

@@ -1,62 +1,30 @@
-extends Control
+extends "res://systems/quest_hints.gd"
 
-const INK := Color(0.13, 0.19, 0.19)
-const MUTED := Color(0.32, 0.40, 0.38)
-const ACCENT := Color(0.15, 0.48, 0.48)
-const BUTTON := Color(0.90, 0.81, 0.61)
+func _ready():
+	super()
+	set_process(false)
+	custom_minimum_size = Vector2(940,440)
 
-func _ready() -> void:
-	custom_minimum_size = Vector2(940, 440)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+func _draw():
+	var font := ThemeDB.fallback_font
+	for side in 2:
+		var left := side == 0
+		var x := 10 + side * 466
+		var title := "ЛЕВАЯ РУКА" if left else "ПРАВАЯ РУКА"
+		draw_string(font, Vector2(x,26),title,HORIZONTAL_ALIGNMENT_CENTER,454,20,INK)
+		var entries := [["stick","Идти","Выбор в меню"],["X","Действие","Войти / выйти"],["Y","Карта","Страницы"],["≡","Пауза","Вернуться"]] if left else [["stick","Поворот","На берегу"],["A","Книга","Подтвердить"],["B","Улов","Оставить рыбу"],["trigger","Ящик","У крышки"]]
+		for i in 4:
+			var p := Vector2(x+(i%2)*230,39+floori(i/2.0)*118)
+			tile(p,222,left,entries[i])
+	tile(Vector2(10,284),454,true,["trigger","Вёсла и удочка","Взять у рукояти"])
+	tile(Vector2(476,284),454,false,["trigger","Заброс со взмахом","Свободной рукой зажать у катушки"])
+	draw_string(font,Vector2(0,429),"Оба курка работают одинаково. Чтобы убрать удочку, нажми стик этой руки.",HORIZONTAL_ALIGNMENT_CENTER,940,18,INK)
 
-func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
-	_draw_side(Vector2(8, 8), true, font)
-	_draw_side(Vector2(482, 8), false, font)
-	draw_string(font, Vector2(24, 408), "ГРЕБЛЯ: Курок №5 у весла — взять или отпустить, затем двигайте рукой.", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, INK)
-	draw_string(font, Vector2(24, 435), "РЫБАЛКА: курок + взмах; при поклёвке держите курок №5 у катушки и крутите её.", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, INK)
-
-func _draw_side(top: Vector2, left: bool, font: Font) -> void:
-	var panel := Rect2(top, Vector2(454, 378))
-	draw_rect(panel, Color(0.85, 0.82, 0.73, 0.65))
-	draw_rect(panel, Color(0.48, 0.45, 0.36), false, 2.0)
-	var title := "ЛЕВЫЙ · QUEST 3 TOUCH PLUS" if left else "ПРАВЫЙ · QUEST 3 TOUCH PLUS"
-	draw_string(font, top + Vector2(20, 35), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, INK)
-	var base := top + Vector2(15, 55)
-	# Ringless Touch Plus silhouette: face plate, index trigger and handle.
-	draw_colored_polygon(PackedVector2Array([
-		base + Vector2(82, 118), base + Vector2(143, 126),
-		base + Vector2(182, 288), base + Vector2(155, 302),
-		base + Vector2(91, 166)]), Color(0.20, 0.30, 0.33))
-	draw_circle(base + Vector2(112, 111), 58, Color(0.27, 0.39, 0.41))
-	draw_circle(base + Vector2(112, 111), 52, Color(0.34, 0.48, 0.49))
-	draw_colored_polygon(PackedVector2Array([
-		base + Vector2(130, 48), base + Vector2(161, 52),
-		base + Vector2(169, 79), base + Vector2(146, 83)]), BUTTON)
-	draw_colored_polygon(PackedVector2Array([
-		base + Vector2(151, 155), base + Vector2(175, 164),
-		base + Vector2(178, 213), base + Vector2(164, 213)]), BUTTON)
-	draw_circle(base + Vector2(82, 91), 17, Color(0.11, 0.22, 0.24))
-	draw_circle(base + Vector2(82, 91), 10, ACCENT)
-	_button(font, base + Vector2(139, 103), "Y" if left else "B")
-	_button(font, base + Vector2(115, 139), "X" if left else "A")
-	_button(font, base + Vector2(133, 171), "≡" if left else "●")
-	var rows: Array[String] = [
-		"Стик — ходьба" if left else "Стик — поворот",
-		"Курок №5 — весло" if left else "Курок №5 — весло",
-		"X — действие" if left else "A — книга / выбор",
-		"Y — карта" if left else "B — ящик",
-		"Меню — пауза" if left else "R2 — леска + взмах",
-	]
-	for i in rows.size():
-		var y := 91.0 + float(i) * 51.0
-		draw_circle(top + Vector2(211, y - 6), 4, ACCENT)
-		draw_string(font, top + Vector2(222, y), rows[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, INK)
-	if left:
-		draw_string(font, top + Vector2(20, 357), "L2: леска, если удочка слева.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED)
-	else:
-		draw_string(font, top + Vector2(20, 357), "Вторая рука держит курок №5 у катушки.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, MUTED)
-
-func _button(font: Font, center: Vector2, caption: String) -> void:
-	draw_circle(center, 15, BUTTON)
-	draw_string(font, center + Vector2(-7, 7), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, INK)
+func tile(p: Vector2, width: float, left: bool, entry: Array):
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = INK
+	panel.set_corner_radius_all(14)
+	draw_style_box(panel,Rect2(p,Vector2(width,110)))
+	device(p+Vector2(47,55), left, entry[0],0.68)
+	draw_string(ThemeDB.fallback_font,p+Vector2(91,49),entry[1],HORIZONTAL_ALIGNMENT_LEFT,width-94,19,SHELL)
+	draw_string(ThemeDB.fallback_font,p+Vector2(91,76),entry[2],HORIZONTAL_ALIGNMENT_LEFT,width-94,16,SUN)

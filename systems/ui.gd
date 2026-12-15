@@ -39,13 +39,17 @@ func _build_ui() -> void:
 		material.render_priority = 120
 		ui_screen.material_override = material
 		ui_screen.position = Vector3(0, 1.45, -2.0)
-		game.xr_origin.add_child(ui_screen)
+		game.camera.add_child(ui_screen)
 	else:
 		game.add_child(layer)
 	game.ui_root = Control.new()
 	game.ui_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	game.ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(game.ui_root)
+	if game.vr_active:
+		var hints = preload("res://systems/quest_hints.gd").new()
+		hints.game = game
+		game.ui_root.add_child(hints)
 	game.hud_background = _panel(Color(0.93, 0.87, 0.73, 0.96), Color(0.52, 0.42, 0.28, 0.9))
 	game.hud_title = _label(game.ui_root, Vector2.ZERO, 13)
 	game.hud_title.text = "Р Ы Б А Ц К И Й   Д Н Е В Н И К"
@@ -309,14 +313,14 @@ func _update_ui() -> void:
 		for index in choices.size():
 			var button: Button = game.dialogue_buttons[index]
 			var prefix = ["A", "B", "X"][index] if game.vr_active else str(index + 1)
-			button.text = "%s — %s" % [prefix, choices[index].get("text", "")]
+			button.text = choices[index].get("text","") if game.vr_active else "%s — %s" % [prefix, choices[index].get("text", "")]
 			button.visible = true
 		game.overlay.text = "%s\n\n«%s»" % [str(node.get("speaker", "{fish}")).replace("{fish}", game.current_fish), str(node.get("text", "")).replace("{rescue_hint}", game.world_definition.rescue_hint)]
 	if game.overlay.visible:
 		# Label grows to its wrapped text's minimum size. Grow its paper panel too,
 		# otherwise long dialogue and journal entries spill outside the background.
 		var screen = Vector2(game.vr_ui_viewport.size) if is_instance_valid(game.vr_ui_viewport) else game.get_viewport().get_visible_rect().size
-		var required_height = game.overlay.get_combined_minimum_size().y + (112.0 if dialogue_open else 48.0)
+		var required_height = game.overlay.get_combined_minimum_size().y + ((210.0 if game.vr_active else 112.0) if dialogue_open else 48.0)
 		var height = minf(maxf(game.overlay_background.size.y, required_height), screen.y - 48.0)
 		game.overlay_background.size.y = height
 		game.overlay_background.position.y = screen.y - height - 24.0 if game.state == "dialogue" else (screen.y - height) * 0.5
@@ -342,21 +346,20 @@ func _update_ui() -> void:
 	elif game.state == "reeling":
 		game.prompt.text = "Мышь — веди круг за рыбой на воде   |   Пробел — сматывать"
 	if game.vr_active:
-		game.prompt.text = "Левый стик — движение   |   X — действие   |   Y — карта   |   A — книга"
-		if game.riding and game.state == "idle":
-			game.prompt.text = "Курок №5 у весла — взять или отпустить; у удочки — взять" if not game.rod_mode else "Удерживай курок и взмахни удочкой для заброса; L3/R3 — положить"
-		elif game.state == "bite":
-			game.prompt.text = "ПОКЛЁВКА! Другой рукой удерживай курок №5 у катушки"
-		elif game.state == "reeling":
-			game.prompt.text = "Держи курок №5, веди удочку за рыбой и крути катушку"
-		if game.book_open:
-			game.overlay.text = game.overlay.text.replace("Tab — закрыть книгу", "A — закрыть книгу")
-		if game.vr_simulator and game.state != "dialogue":
-			game.prompt.text = "SIM: 3/4 — L3/R3, 5/6 — курки  •  пробел + взмах — заброс" if game.riding else "SIM: WASD / мышь  •  X — действие  •  Y — карта"
+		game.prompt.visible = false
+		game.prompt_background.visible = false
+		game.map_footer.visible = false
+		if game.book_open: game.overlay.text = game.overlay.text.split("Tab —")[0]
+		if game.riding:
+			game.info_background.position.y = 126
+			game.info.position.y = 133
+		else:
+			game.info_background.position.y -= 36
+			game.info.position.y -= 36
 
 func _show_message(text: String, duration: float) -> void:
 	if game.vr_active:
-		text = text.replace("Нажми F, чтобы подсечь!", "Поднеси другую руку к катушке и удерживай курок №5!")
+		text = text.replace("Нажми F, чтобы подсечь!", "Поднеси свободную руку к катушке!")
 		text = text.replace("клавишей M", "кнопкой Y")
 		text = text.replace("E: книга", "X: книга")
 	game.message = text

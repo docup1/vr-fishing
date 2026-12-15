@@ -33,15 +33,8 @@ func _init(owner): game = owner
 
 func position_vr_ui() -> void:
 	if not is_instance_valid(game.vr_ui_screen) or not is_instance_valid(game.camera): return
-	var forward = -game.camera.global_basis.z
-	forward.y = 0.0
-	if forward.length_squared() < 0.01: forward = -game.xr_origin.global_basis.z
-	forward = forward.normalized()
-	var target: Vector3 = game.camera.global_position + forward * game.ui_distance
-	target.y = game.camera.global_position.y - 0.1
-	game.vr_ui_screen.global_position = target
-	# QuadMesh displays its front on +Z; look_at defaults to -Z.
-	game.vr_ui_screen.look_at(Vector3(game.camera.global_position.x, target.y, game.camera.global_position.z), Vector3.UP, true)
+	# Camera-local placement stays stable through late OpenXR pose updates.
+	game.vr_ui_screen.transform = Transform3D(Basis.IDENTITY, Vector3(0, -0.07, -game.ui_distance))
 
 func setup_sleep_panel() -> void:
 	game.sleep_panel = Label.new()
@@ -76,6 +69,9 @@ func update_sleep_panel() -> void:
 	game.sleep_panel.visible = game.sleep_open
 	if is_instance_valid(game.watch_label) and game.sleep_open:
 		game.watch_label.text = "↑%02d:00" % game.wake_hour
+	if game.vr_active:
+		game.sleep_panel.text = "БУДИЛЬНИК\n\nПроснуться в %02d:00" % game.wake_hour
+		return
 	game.sleep_panel.text = "   БУДИЛЬНИК\n\n   Проснуться в %02d:00\n\n   ← / → — время     Enter — спать     Esc — отмена\n   VR: левый стик — время     A — спать     B — отмена" % game.wake_hour
 
 func sleep_confirm() -> void:
@@ -140,8 +136,8 @@ func update_box_panel() -> void:
 	var page_count = maxi(1, ceili(float(names.size()) / 5.0))
 	game.box_page = posmod(game.box_page, page_count)
 	var page = names.slice(game.box_page * 5, game.box_page * 5 + 5)
-	var navigation = ("\n   X / Y — страницы" if game.vr_active else "\n   ← / → — страницы") if page_count > 1 else ""
-	var close = "Курок у крышки — закрыть" if game.vr_active else "C / Esc — закрыть"
+	var navigation = ("" if game.vr_active else "\n   ← / → — страницы") if page_count > 1 else ""
+	var close = "Поднеси руку к крышке" if game.vr_active else "C / Esc — закрыть"
 	game.box_panel.text = "   ЯЩИК С УЛОВОМ   %d / %d\n\n   Рыб: %d\n\n   %s%s\n   %s" % [game.box_page + 1, page_count, game.pending_fish.size(), "\n   ".join(page) if not page.is_empty() else "Пока пусто", navigation, close]
 
 func change_box_page(direction: int) -> void:
