@@ -20,8 +20,8 @@ extends Resource
 @export var rod_desktop_rotation_degrees := Vector3(0, 90, 0)
 @export var rod_desktop_tip := Vector3(0, 0, -1.98)
 @export var rod_desktop_reel := Vector3(-0.027, -0.067, 0.148)
-@export var watch_position := Vector3(0, 0.038, 0.012)
-@export var watch_rotation_degrees := Vector3(-90, 0, 0)
-@export var watch_label_position := Vector3(-0.012, 0.035, 0.012)
+@export var watch_position := Vector3(0, 0.009, 0)
+@export var watch_rotation_degrees := Vector3(90, -90, 0)
+@export var watch_label_position := Vector3(0, 0.040, 0)
 @export var fish_model_scale := 0.35
 @export var fish_model_yaw_degrees := 180.0

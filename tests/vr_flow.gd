@@ -54,9 +54,9 @@ func run_test() -> void:
 	var to_head: Vector3 = (game.camera.global_position - game.vr_ui_screen.global_position).normalized()
 	check(game.vr_ui_screen.global_basis.z.dot(to_head) > 0.99, "VR menu front faces the headset")
 	var watch = game.hand_visuals[0].find_child("WristWatch", true, false) as Node3D
-	check(watch != null and watch.get_parent() == game.hand_visuals[0].get_child(0), "watch follows the animated wrist")
-	var glove_mesh = game._world_system._find_mesh(game.hand_visuals[0]) as MeshInstance3D
-	check(absf(watch.position.z - glove_mesh.get_aabb().end.z) < 0.03, "watch sits at the glove wrist instead of beyond it")
+	check(watch != null and watch.get_parent() is BoneAttachment3D and watch.get_parent().bone_name == "Wrist_L", "watch follows the animated wrist")
+	var face: Vector3 = game.watch_label.global_position - watch.global_position
+	check(watch.position.length() < 0.02 and face.dot(watch.global_basis.y) > 0.039, "watch sits at the glove wrist instead of beyond it")
 	check(game.camera.get_node_or_null("VRPixelEffect") == null, "VR view is not covered by a screen-reading effect")
 	var test_mesh := MeshInstance3D.new()
 	test_mesh.mesh = BoxMesh.new()

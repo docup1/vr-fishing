@@ -83,15 +83,19 @@ func _make_controller(tracker_path: String) -> XRController3D:
 		watch.name = "WristWatch"
 		watch.position = game.world_definition.model_alignment.watch_position
 		watch.rotation_degrees = game.world_definition.model_alignment.watch_rotation_degrees
-		hand.get_child(0).add_child(watch)
+		var skeleton := hand.find_child("Skeleton3D", true, false) as Skeleton3D
+		var wrist := BoneAttachment3D.new()
+		skeleton.add_child(wrist)
+		wrist.bone_name = "Wrist_L"
+		wrist.add_child(watch)
 		game.watch_label = Label3D.new()
 		game.watch_label.position = game.world_definition.model_alignment.watch_label_position
-		game.watch_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		game.watch_label.no_depth_test = true
+		game.watch_label.rotation.x = -PI/2
+		game.watch_label.outline_size = 3
 		game.watch_label.font_size = 16
 		game.watch_label.pixel_size = 0.0005
 		game.watch_label.text = "08:00"
-		hand.get_child(0).add_child(game.watch_label)
+		watch.add_child(game.watch_label)
 	var anchor = CharacterBody3D.new()
 	anchor.name = "PhysicalHandAnchor"
 	anchor.set_script(load("res://addons/vr_physics_adapter/hand_anchor.gd"))
