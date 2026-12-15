@@ -112,7 +112,8 @@ func _extra_draft() -> float:
 	return clampf((game.tuning.player_mass + game.tuning.boat_mass - 130.0) / 2800.0, -0.08, 0.15)
 
 func _seated_eye_height() -> float:
-	return game.world_definition.water_origin.y + 0.1 - _extra_draft() + game.tuning.seat_height + SEATED_EYE_OFFSET
+	var level: float = game.world_definition.water_origin.y + 0.1 - _extra_draft()
+	return level + game.tuning.seat_height + SEATED_EYE_OFFSET + clampf((game.boat_hull.global_position.y - level) * 0.3, -0.035, 0.035)
 
 func _update_boat_pose(delta: float) -> void:
 	# Sample both ends and sides of the hull; the shader uses the same waves.
@@ -145,18 +146,20 @@ func _update_boat_pose(delta: float) -> void:
 	if not game.riding:
 		return
 	if game.vr_active:
-		if game.vr_boat_head_height <= 0.0:
-			game.vr_boat_head_height = game.camera.global_position.y - game.player.global_position.y
 		var yaw_delta = angle_difference(game.vr_boat_last_yaw, game.boat_hull.rotation.y)
 		game.player.rotate_y(yaw_delta)
 		game.vr_boat_last_yaw = game.boat_hull.rotation.y
 		var seat = game.boat.position + Basis(Vector3.UP, game.boat_hull.rotation.y) * VR_SEAT_OFFSET
 		var tracked_head_offset = game.camera.global_position - game.player.global_position
-		game.player.position = seat - Vector3(tracked_head_offset.x, 0, tracked_head_offset.z)
+		var lean: Vector3 = tracked_head_offset - game.player.global_basis * game.vr_boat_head_offset
+		lean.y = 0.0
+		lean = lean.limit_length(0.30)
+		lean.y = clampf(tracked_head_offset.y - game.vr_boat_head_height, -0.18, 0.10)
+		seat.y = _seated_eye_height()
+		game.player.global_position = seat + lean - tracked_head_offset
 	else:
 		game.player.position = game.boat.position
-	# Keep the camera level for comfort; only a small vertical bob follows the hull.
-	game.player.position.y = _seated_eye_height() - (game.camera.global_position.y - game.player.global_position.y) if game.vr_active else game.boat.position.y + game.tuning.seat_height + game.boat_hull.position.y
+		game.player.position.y += game.tuning.seat_height + game.boat_hull.position.y
 
 func _interact() -> void:
 	if game.riding:
@@ -227,6 +230,9 @@ func _interact() -> void:
 		game.boat_yaw_velocity = 0.0
 		if game.vr_active:
 			game.player.rotation.y = game.boat_hull.rotation.y + PI
+			var gaze: Vector3 = game.player.global_basis.inverse() * game.camera.global_basis.z
+			if Vector2(gaze.x, gaze.z).length() > 0.01:
+				game.xr_origin.rotate_y(-atan2(gaze.x, gaze.z))
 			var head_offset = game.camera.global_position - game.player.global_position
 			game.vr_boat_head_height = head_offset.y
 			game.vr_boat_head_offset = game.player.global_basis.inverse() * Vector3(head_offset.x, 0, head_offset.z)

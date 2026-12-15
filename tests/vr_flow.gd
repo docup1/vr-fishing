@@ -88,8 +88,9 @@ func run_test() -> void:
 	check(absf(game.camera.global_position.y - game._boat_system._seated_eye_height()) < 0.001, "VR eye height is calibrated to a seated position")
 	game.camera.position += Vector3(0.35, 0.12, -0.22)
 	game._update_boat_pose(0.016)
-	check(Vector2(game.camera.global_position.x - seat.x, game.camera.global_position.z - seat.z).length() < 0.001, "room-scale walking cannot leave the boat seat")
-	check(absf(game.camera.global_position.y - game._boat_system._seated_eye_height()) < 0.001, "room-scale crouching cannot change seated eye height")
+	check(is_equal_approx(Vector2(game.camera.global_position.x - seat.x, game.camera.global_position.z - seat.z).length(), 0.30), "lean limited to seat")
+	check(is_equal_approx(game.camera.global_position.y - game._boat_system._seated_eye_height(), 0.10), "standing cannot raise seated head beyond limit")
+	game.camera.position -= Vector3(0.35, 0.12, -0.22)
 	var player_yaw_before: float = game.player.rotation.y
 	game.boat_hull.rotation.y += 0.4
 	game._update_boat_pose(0.016)

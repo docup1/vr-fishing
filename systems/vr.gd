@@ -176,7 +176,7 @@ func _update_vr_input(delta: float) -> void:
 		_update_vr_trigger(rod_controller.get_float("trigger") if game.rod_mode and rod_controller.get_is_active() else 0.0)
 	if game.state == "reeling" and (not game.vr_reel_grip or (not game.vr_simulator and not game._vr_fishing_system.reel_controller().get_is_active())):
 		game._end_attempt("Катушка отпущена. Рыба сорвалась.")
-	if game.state != "reeling" and not game.vr_simulator:
+	if not game.riding and game.state != "reeling" and not game.vr_simulator:
 		_turn_vr(game.right_controller.get_vector2("primary").x, delta)
 
 func _update_watch_input() -> void:
