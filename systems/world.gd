@@ -259,6 +259,18 @@ func _build_world() -> void:
 	handle.position = Vector3(-0.048,0.065,0)
 	var knob := Art.cylinder(game.reel_crank, 0.012, 0.012, 0.048, handle.position, Color(0.35,0.23,0.12))
 	knob.rotation.z = PI/2
+	if game.vr_active:
+		var bail := Node3D.new()
+		bail.name = "Bail"
+		game.rod.add_child(bail)
+		bail.position = Vector3(0, alignment.rod_vr_reel.y, alignment.rod_vr_reel.z)
+		var prev := Vector3(-0.031,0,0)
+		for j in range(1,11):
+			var t := PI * j / 10.0
+			var point := Vector3(-0.031*cos(t),0,-0.06*sin(t))
+			var wire := Art.cylinder(bail,0.0016,0.0016,prev.distance_to(point)+0.0006,(prev+point)/2,Color("d9b670"))
+			wire.quaternion = Quaternion(Vector3.UP,(point-prev).normalized())
+			prev = point
 	game.fish_display = Node3D.new()
 	game.fish_display.position = Vector3(0, 0.45, -2.0)
 	game.camera.add_child(game.fish_display)

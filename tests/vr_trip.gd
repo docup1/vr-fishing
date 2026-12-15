@@ -57,9 +57,11 @@ func run():
 	key(KEY_UP,true)
 	key(KEY_SPACE,true)
 	tick(3)
+	if game.state != "idle": return fail("early cast")
+	key(KEY_SPACE,false)
+	tick()
 	key(KEY_UP,false)
 	tick(18)
-	key(KEY_SPACE,false)
 	if game.state != "waiting": return fail("cast")
 	for i in 150:
 		tick()

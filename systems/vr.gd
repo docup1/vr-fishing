@@ -1,6 +1,7 @@
 extends RefCounted
 
 var game
+var recall_held := false
 var sides := [0, 1]
 var nearby := [-1, -1]
 var rowing := preload("res://systems/rowing.gd").new()
@@ -117,7 +118,7 @@ func _on_vr_left_button(action: String) -> void:
 	if game.book_open and action in ["ax_button", "by_button"]:
 		game.book_page = maxi(0, game.book_page + (-1 if action == "ax_button" else 1))
 		return
-	if action in ["primary_click", "trigger_click"] and game.riding and not game.box_open and not game._menu_system.root.visible and not game.tuning_open:
+	if action == "trigger_click" and game.riding and not game.box_open and not game._menu_system.root.visible and not game.tuning_open:
 		_toggle_hand_interaction(0, action)
 		return
 	if action == "menu_button":
@@ -178,7 +179,7 @@ func _on_vr_right_button(action: String) -> void:
 		if action == "primary_click": game._tuning_system.export_profile()
 		if action == "trigger_click": game._tuning_system.import_profile()
 		return
-	if action in ["primary_click", "trigger_click"] and game.riding:
+	if action == "trigger_click" and game.riding:
 		_toggle_hand_interaction(1, action)
 		return
 	if action == "ax_button":
@@ -197,6 +198,9 @@ func _update_vr_input(delta: float) -> void:
 		_update_sim_gamepad(delta)
 		_update_simulated_hands(delta)
 	_update_vr_rowing(delta)
+	var bail := game.rod.get_node("Bail") as Node3D
+	var opened: bool = game.vr_trigger_pressed or game.vr_ballistic_cast
+	bail.rotation.x = move_toward(bail.rotation.x, -PI/2 if opened else 0.0, delta * 16.0)
 	if game.vr_simulator:
 		if game.rod_mode:
 			var rod_controller: XRController3D = game._vr_fishing_system.rod_controller()
@@ -206,7 +210,7 @@ func _update_vr_input(delta: float) -> void:
 			var rod_trigger := Input.is_key_pressed(KEY_SPACE)
 			if game.sim_joy_id >= 0:
 				rod_trigger = rod_trigger or Input.get_joy_axis(game.sim_joy_id, JOY_AXIS_TRIGGER_LEFT if game.vr_rod_hand == 0 else JOY_AXIS_TRIGGER_RIGHT) > game.VR_TRIGGER_PRESS
-			game._vr_fishing_system._update_motion(game.xr_origin.to_local(rod_controller.global_position), delta, float(rod_trigger))
+			game._vr_fishing_system._update_motion(game.xr_origin.to_local(rod_controller.global_position), delta)
 			if game.state == "reeling" and game.vr_reel_grip:
 				game._vr_fishing_system._update_reel_position(game.rod.to_local(reel_controller.global_position), delta)
 			_update_vr_trigger(float(rod_trigger))
@@ -214,7 +218,8 @@ func _update_vr_input(delta: float) -> void:
 		_update_watch_input()
 		game._vr_fishing_system.update(delta)
 		var rod_controller: XRController3D = game._vr_fishing_system.rod_controller()
-		_update_vr_trigger(rod_controller.get_float("trigger") if game.rod_mode and rod_controller.get_is_active() else 0.0)
+		if game.rod_mode and rod_controller.get_is_active():
+			_update_vr_trigger(rod_controller.get_float("grip"))
 	if game.state == "reeling" and (not game.vr_reel_grip or (not game.vr_simulator and not game._vr_fishing_system.reel_controller().get_is_active())):
 		game._end_attempt("Катушка отпущена. Рыба сорвалась.")
 	if not game.riding and game.state != "reeling" and not game.vr_simulator:
@@ -239,17 +244,29 @@ func _update_watch_input() -> void:
 	game._show_sleep()
 
 func _update_vr_trigger(value: float) -> void:
+	# Squeeze (middle finger) controls the bail. Index trigger handles objects.
+	if not game.rod_mode or not game.riding or game.book_open or game.map_open or game.box_open or game._menu_system.root.visible:
+		game.vr_trigger_pressed = false
+		return
+	if recall_held:
+		recall_held = value > game.VR_TRIGGER_RELEASE
+		return
 	if game.vr_trigger_pressed:
-		if value <= game.VR_TRIGGER_RELEASE:
-			game.vr_trigger_pressed = false
-			if game.vr_ballistic_cast:
-				game._vr_fishing_system.locked_length = game.bobber.global_position.distance_to(game.rod_tip.global_position)
+		if value > game.VR_TRIGGER_RELEASE: return
+		game.vr_trigger_pressed = false
+		if game.state == "idle":
+			var velocity: Vector3 = game._vr_fishing_system.swing
+			if velocity.length() >= 0.35:
+				game._vr_fishing_system.launch(velocity)
+			else:
+				game._show_message("Отпусти скобу во время взмаха", 2)
 	elif value >= game.VR_TRIGGER_PRESS:
-		game.vr_trigger_pressed = true
-		if game.book_open or game.map_open: return
-		if game.rod_mode and game.riding and game.state == "idle":
-			game._vr_fishing_system.launch(game._vr_fishing_system.swing)
-		elif game.rod_mode and game.riding and game.state in ["casting", "waiting"]:
+		if game.state == "idle":
+			game.vr_trigger_pressed = true
+			game._vr_fishing_system.swing = Vector3.ZERO
+			hand_haptic(game.vr_rod_hand, 0.18, 0.035)
+		elif game.state in ["casting", "waiting"]:
+			recall_held = true
 			game._end_attempt("Леска смотана. Удочка осталась в руке.")
 
 func _toggle_hand_interaction(index: int, action: String) -> void:
@@ -260,7 +277,7 @@ func _toggle_hand_interaction(index: int, action: String) -> void:
 	if game.rod_mode:
 		if action == "trigger_click" and game.state == "bite" and index != game.vr_rod_hand:
 			game._vr_fishing_system.begin_reel(index)
-		elif action == "primary_click" and index == game.vr_rod_hand and game.state != "dialogue":
+		elif action == "trigger_click" and index == game.vr_rod_hand and game.state != "dialogue":
 			if game.state != "idle": game._end_attempt("")
 			game._vr_fishing_system.toggle_rod(index)
 		return
@@ -274,8 +291,7 @@ func _toggle_hand_interaction(index: int, action: String) -> void:
 	var controller: XRController3D = game.left_controller if index == 0 else game.right_controller
 	var side := nearest_handle(index, controller.global_position)
 	if side < 0:
-		if game._vr_fishing_system.can_pick_up(index, 0.25) and game._vr_fishing_system.pick_up(index):
-			game.vr_trigger_pressed = true
+		if game._vr_fishing_system.can_pick_up(index, 0.25): game._vr_fishing_system.pick_up(index)
 		return
 	var grip := oar_at(side).get_node("GripPoint") as Marker3D
 	sides[index] = side

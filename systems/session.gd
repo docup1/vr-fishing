@@ -77,7 +77,6 @@ func _update_fishing(delta: float) -> void:
 					game.vr_cast_velocity += Vector3.DOWN * 9.81 * step
 					game.vr_cast_velocity *= exp(-0.15 * step)
 					game.bobber.global_position += game.vr_cast_velocity * step
-					game._vr_fishing_system.constrain_line()
 				var local: Vector3 = game.boat_hull.to_local(game.bobber.global_position)
 				if absf(local.x) < 0.76 and absf(local.z) < 1.95 and local.y < 0.48 and game.vr_cast_velocity.y <= 0.0:
 					game._end_attempt("Поплавок в лодке")

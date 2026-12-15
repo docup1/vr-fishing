@@ -59,8 +59,8 @@ func run():
 	game._on_vr_hand_released("trigger_click", 0)
 	check(game.state == "idle" and game.rod_mode, "releasing reel-hand L3 loses fish but keeps rod")
 	game.right_controller.global_position = game.rod.global_position
-	game._on_vr_right_button("primary_click")
-	check(not game.rod_mode, "R3 stows the rod")
+	game._on_vr_right_button("trigger_click")
+	check(not game.rod_mode, "trigger stows the rod")
 	game.right_controller.global_position = game.rod.global_position
 	game._on_vr_right_button("trigger_click")
 	check(game.rod_mode, "trigger equips the rod again")

@@ -33,7 +33,8 @@ func actions() -> Array:
 		var hand := "R" if game.vr_rod_hand == 1 else "L"
 		if game.state in ["bite","reeling"]:
 			return [["L" if hand == "R" else "R","trigger","Зажать у катушки" if game.state == "bite" else "Держать и крутить"]]
-		return [[hand,"trigger","Взмах и заброс" if game.state == "idle" else "Вернуть"],[hand,"stick","Убрать"]]
+		if game.vr_trigger_pressed: return [[hand,"grip","Отпусти на взмахе"]]
+		return [[hand,"grip","Открыть скобу" if game.state == "idle" else "Вернуть"],[hand,"trigger","Убрать"]]
 	for i in 2:
 		if not game.vr_holding_oar[i] and game._vr_fishing_system.can_pick_up(i,0.25):
 			return [["L" if i == 0 else "R","trigger","Взять удочку"]]
@@ -85,6 +86,8 @@ func device(center: Vector2,left: bool,active: String,scale_factor: float):
 	draw_line(body,Vector2(-19*d,47),SHELL,43,true)
 	draw_circle(Vector2(-19*d,47),21.5,SHELL)
 	draw_circle(body,47,SHELL)
+	var grip := Vector2(13*d,19)
+	draw_line(grip,grip+Vector2(-6*d,20),SUN if active=="grip" else Color("8ba1ac"),14 if active=="grip" else 8,true)
 	draw_circle(body,42,Color("26363e"))
 	draw_line(Vector2(-10,-66),Vector2(10,-66),SUN if active=="trigger" else SHELL,12,true)
 	if active=="trigger":

@@ -22,15 +22,30 @@ func run() -> void:
 	game.right_controller.global_position = game.rod.global_position
 	game._vr_fishing_system.toggle_rod()
 	var fishing = game._vr_fishing_system
-	check(not fishing.try_cast_with_motion(Vector3.ZERO, 0.9), "holding trigger still does not cast")
-	var forward: Vector3 = game.rod_tip.global_position - fishing.rod_controller().global_position
-	forward.y = 0.0
-	forward = forward.normalized()
-	check(fishing.try_cast_with_motion(-forward * 3.0 + Vector3.UP * 2.0, 0.9), "backward swing casts")
+	var forward: Vector3 = (game.rod_tip.global_position - fishing.rod_controller().global_position).slide(Vector3.UP).normalized()
+	var distances := []
+	for speed in [3.0, 8.0]:
+		game._update_vr_trigger(0.9)
+		fishing.swing = forward * speed + Vector3.UP * 5.0
+		game._update_vr_trigger(0.9)
+		check(game.state == "idle", "no flight before release")
+		game._update_vr_trigger(0.0)
+		for frame in 60:
+			game._session_system._update_fishing(0.05)
+			if game.state != "casting": break
+		check(game.state == "waiting", "test cast reaches water")
+		distances.append((game.bobber.global_position - game.cast_start).dot(forward))
+		game._end_attempt("")
+	check(distances[1] > distances[0] * 2, "faster swing travels farther")
+	print("Forward distances in metres: ", distances)
+	game._update_vr_trigger(0.9)
+	fishing.swing = -forward * 3.0 + Vector3.UP * 2.0
 	game._update_vr_trigger(0.0)
-	check(fishing.locked_length > 0, "release locks line")
+	check(game.vr_cast_velocity.dot(forward) < 0, "backward release casts backward")
 	game._end_attempt("")
-	check(fishing.try_cast_with_motion(forward * 8.0 + Vector3.UP * 5.0, 0.9), "trigger plus forward swing casts")
+	game._update_vr_trigger(0.9)
+	fishing.swing = forward * 8.0 + Vector3.UP * 5.0
+	game._update_vr_trigger(0.0)
 	check(game.state == "casting" and game.bobber.visible and game.vr_ballistic_cast, "swing starts ballistic bobber flight")
 	var reached_water := false
 	for i in range(60):
