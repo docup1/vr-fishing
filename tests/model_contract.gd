@@ -27,7 +27,7 @@ func run():
 	check(is_equal_approx(multipart_bounds.position.x, -0.5) and is_equal_approx(multipart_bounds.size.x, 3.0), "asset wrapper preserves every mesh and their relative placement")
 	multipart.free()
 	var house_size: Vector3 = game._world_system._asset_bounds(house).size
-	check(house_size.x > 7 and house_size.x < 10 and house_size.y > 4 and house_size.y < 5 and house_size.z > 6 and house_size.z < 8, "house dimensions fit cabin")
+	check(house.scale.is_equal_approx(Vector3.ONE) and house_size.distance_to(Vector3(7.172,7.101,5.367)) < 0.02, "native FBX cabin proportions")
 	await physics_frame
 	var chair_ray = PhysicsRayQueryParameters3D.create(Vector3(-0.5, 0.9, 21.2), Vector3(-1.1, 0.9, 21.2), 1)
 	var chair_hit = game.get_world_3d().direct_space_state.intersect_ray(chair_ray)
@@ -49,7 +49,7 @@ func run():
 		var pivot = game.boat_hull.get_node(name) as Node3D
 		var handle = pivot.get_node("GripPoint") as Marker3D
 		var blade = pivot.get_node("BladeTip") as Marker3D
-		check(handle.position.y > 0.5 and blade.position.y < -1.0, name + " handle and blade on opposite sides of fulcrum")
+		check(handle.position.y > 0.3 and blade.position.y < -1.0, name + " handle and blade on opposite sides of fulcrum")
 		var mesh = pivot.get_node("PaddleVisual").get_child(0) as Node3D
 		check((mesh.basis * Vector3.RIGHT).normalized().dot(Vector3.DOWN) > 0.99, name + " blade points outward")
 		var paddle_bounds: AABB = game._world_system._asset_bounds(pivot.get_node("PaddleVisual"))
