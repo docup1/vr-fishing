@@ -121,6 +121,7 @@ func _on_vr_left_button(action: String) -> void:
 		else: game._menu_system.open("pause")
 		return
 	if game.box_open:
+		if action == "primary_click" and game._interaction_ui.near_lid(0): game._toggle_catch_box()
 		if action in ["ax_button", "by_button"]: game._interaction_ui.change_box_page(-1 if action == "ax_button" else 1)
 		return
 	if game._menu_system.root.visible:
@@ -159,7 +160,7 @@ func _on_vr_right_button(action: String) -> void:
 			game._update_sleep_panel()
 		return
 	if game.box_open:
-		if action == "by_button": game._toggle_catch_box()
+		if action == "primary_click" and game._interaction_ui.near_lid(1): game._toggle_catch_box()
 		return
 	if game._menu_system.root.visible:
 		if action == "ax_button": game._menu_system.select()
@@ -183,8 +184,7 @@ func _on_vr_right_button(action: String) -> void:
 			game.map_open = false
 	elif action == "by_button" and game.state == "dialogue":
 		game._choose_fish(false)
-	elif action == "by_button" and game.riding and game.state == "idle":
-		game._toggle_catch_box()
+
 
 func _update_vr_input(delta: float) -> void:
 	if game.vr_simulator:
@@ -248,6 +248,9 @@ func _update_vr_trigger(value: float) -> void:
 
 func _toggle_hand_interaction(index: int) -> void:
 	if not game.riding or game.book_open or game.map_open: return
+	if game._interaction_ui.near_lid(index):
+		game._toggle_catch_box()
+		return
 	if game.rod_mode:
 		if game.state == "bite" and index != game.vr_rod_hand:
 			game._vr_fishing_system.begin_reel(index)
@@ -460,6 +463,9 @@ func _update_simulated_hands(delta: float) -> void:
 			continue
 		if game.riding:
 			var holding: bool = game.vr_holding_oar[index]
+			if not holding and Input.is_key_pressed(KEY_C):
+				controller.global_position = game.box_lid.to_global(Vector3(0,0.1,0.16))
+				continue
 			if not holding and Input.is_key_pressed(KEY_R):
 				controller.global_position = game.rod.global_position
 				continue

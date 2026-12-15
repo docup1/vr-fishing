@@ -424,10 +424,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	if _menu_system.root.visible: return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_C and not tuning_open and not _menu_system.root.visible:
+		if event.keycode == KEY_C and not vr_active and not tuning_open and not _menu_system.root.visible:
 			_toggle_catch_box()
 			return
-		if box_open:
+		if box_open and not vr_simulator:
 			if event.keycode in [KEY_LEFT, KEY_RIGHT]: _interaction_ui.change_box_page(-1 if event.keycode == KEY_LEFT else 1)
 			return
 		if event.keycode == KEY_F2:

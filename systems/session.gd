@@ -10,7 +10,14 @@ func update(delta: float) -> void:
 		game._menu_system.update_vr_input()
 		return
 	game._boat_system.align_land_view()
-	if game.box_open or game.sleep_open: return
+	if game.vr_active: game._interaction_ui.highlight_lid()
+	if game.box_open:
+		game.clock_minutes += delta * 1.6
+		_update_environment()
+		game._update_boat_pose(delta)
+		if game.vr_simulator: game._update_simulated_hands(delta)
+		return
+	if game.sleep_open: return
 	if game.tuning_open:
 		if game.vr_active and game.riding:
 			game.water_time += delta

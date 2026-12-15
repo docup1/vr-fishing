@@ -1,6 +1,34 @@
 extends RefCounted
 
 var game
+var loaded_fish: Node3D
+var lid_light: OmniLight3D
+var moving_fish: Node3D
+var close_hand := [false,false]
+
+func near_lid(index: int) -> bool:
+	if not game.riding or game.state != "idle" or game.book_open or game.map_open: return false
+	if game.vr_holding_oar[index] or game.vr_rod_hand == index: return false
+	var hand: Node3D = game.left_controller if index == 0 else game.right_controller
+	var local: Vector3 = game.box_lid.to_local(hand.global_position)
+	var closest := local.clamp(Vector3(-0.26,0,0), Vector3(0.26,0.10,0.35))
+	return closest.distance_to(local) <= 0.15
+
+func highlight_lid() -> void:
+	lid_light.visible = false
+	for i in 2:
+		var near := near_lid(i)
+		if near and not close_hand[i]: game._vr_system.hand_haptic(i,0.16,0.045)
+		close_hand[i] = near
+		if near: lid_light.visible = true
+
+func show_contents() -> void:
+	for child in loaded_fish.get_children(): child.queue_free()
+	for i in mini(9,game.pending_fish.size()):
+		var fish: Node3D = game._world_system._make_downloaded_fish(loaded_fish)
+		fish.scale = Vector3.ONE * 0.15
+		fish.position = Vector3((i%3-1)*0.14,0.06+floori(i/3.0)*0.05,0.13 if i%2 else 0.21)
+
 func _init(owner): game = owner
 
 func position_vr_ui() -> void:
@@ -53,6 +81,14 @@ func sleep_confirm() -> void:
 	game._save_game()
 
 func setup_box_panel() -> void:
+	loaded_fish = Node3D.new()
+	game.box_lid.get_parent().add_child(loaded_fish)
+	loaded_fish.position = game.box_lid.position - Vector3.UP*0.25
+	lid_light = OmniLight3D.new()
+	lid_light.position = Vector3(0,0.16,0.18)
+	lid_light.omni_range = 0.48
+	lid_light.visible = false
+	game.box_lid.add_child(lid_light)
 	game.box_panel = Label.new()
 	game.box_panel.position = Vector2(325, 145)
 	game.box_panel.size = Vector2(630, 400)
@@ -66,7 +102,10 @@ func setup_box_panel() -> void:
 func toggle_catch_box() -> void:
 	if not game.riding or game.state != "idle" or game.book_open or game.map_open: return
 	game.box_open = not game.box_open
-	if game.box_open: position_vr_ui()
+	if game.box_open:
+		position_vr_ui()
+		show_contents()
+	if is_instance_valid(moving_fish): moving_fish.queue_free()
 	game.box_panel.visible = game.box_open
 	if game.box_open:
 		game._vr_fishing_system.reset()
@@ -91,7 +130,7 @@ func update_box_panel() -> void:
 	game.box_page = posmod(game.box_page, page_count)
 	var page = names.slice(game.box_page * 5, game.box_page * 5 + 5)
 	var navigation = ("\n   X / Y — страницы" if game.vr_active else "\n   ← / → — страницы") if page_count > 1 else ""
-	var close = "Левый стик — закрыть" if game.vr_active else "C / Esc — закрыть"
+	var close = "L3/R3 у крышки — закрыть" if game.vr_active else "C / Esc — закрыть"
 	game.box_panel.text = "   ЯЩИК С УЛОВОМ   %d / %d\n\n   Рыб: %d\n\n   %s%s\n   %s" % [game.box_page + 1, page_count, game.pending_fish.size(), "\n   ".join(page) if not page.is_empty() else "Пока пусто", navigation, close]
 
 func change_box_page(direction: int) -> void:
@@ -103,10 +142,12 @@ func store_animation() -> void:
 	if not is_instance_valid(game.box_lid): return
 	if is_instance_valid(game.box_tween): game.box_tween.kill()
 	var model: Node3D = (game.boss_model if game.current_type == "boss" else game.fish_model).duplicate()
+	moving_fish = model
 	game.add_child(model)
 	model.visible = true
 	model.global_transform = game.fish_display.global_transform
-	var target: Vector3 = game.box_lid.global_position
+	model.scale = Vector3.ONE * 0.28
+	var target: Vector3 = game.box_lid.to_global(Vector3(0,0,0.17))
 	game.box_tween = game.create_tween()
 	game.box_tween.tween_property(game.box_lid,"rotation:x",-1.35,0.28)
 	game.box_tween.tween_property(model,"global_position",target + Vector3.UP*0.4,0.48)
