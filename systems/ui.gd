@@ -255,7 +255,7 @@ func _update_ui() -> void:
 		game.hud.size = Vector2(190,36)
 		game.hud.add_theme_font_size_override("font_size",24)
 		game.hud.text = "Энергия   %d%%" % ceili(game.energy)
-		game.hud.add_theme_color_override("font_color", Color("ff8269") if game.energy <= 10 else (Color("ffcd68") if game.energy <= 30 else Color("fff3d4")))
+		game.hud.add_theme_color_override("font_color", Color("922822") if game.energy <= 10 else (Color("875312") if game.energy <= 30 else Color("183c34")))
 	game.info.text = game.message
 	game.info.visible = not game.message.is_empty() and game.state != "dialogue" and not game.book_open and not game.map_open
 	game.info_background.visible = game.info.visible

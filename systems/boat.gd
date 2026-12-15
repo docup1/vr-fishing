@@ -4,6 +4,9 @@ const SEATED_EYE_OFFSET := 0.55
 const VR_SEAT_OFFSET := Vector3(0, 0, -0.75)
 
 var game
+var shade: MeshInstance3D
+var shade_material: StandardMaterial3D
+var head_probe: PhysicsShapeQueryParameters3D
 var impact_delay := 0.0
 
 func _init(owner):
@@ -21,11 +24,40 @@ func align_land_view() -> void:
 	# Keep the tracked rotation, compensating the seated headset translation.
 	game.xr_origin.position = Vector3.UP * (floor_offset + 1.70) - game.xr_origin.basis * game.camera.position
 
+func check_head(delta: float) -> void:
+	if not game.vr_active: return
+	if not shade:
+		shade = MeshInstance3D.new()
+		var plane := QuadMesh.new()
+		plane.size = Vector2(1.5,1.5)
+		shade.mesh = plane
+		shade.position.z = -0.15
+		shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		shade_material = StandardMaterial3D.new()
+		shade_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		shade_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		shade_material.no_depth_test = true
+		shade_material.albedo_color = Color(0,0,0,0)
+		shade_material.render_priority = 110
+		shade.material_override = shade_material
+		game.camera.add_child(shade)
+		head_probe = PhysicsShapeQueryParameters3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = 0.13
+		head_probe.shape = sphere
+		head_probe.collision_mask = 1
+		head_probe.exclude = [game.player.get_rid(), game.boat_blocker.get_rid()]
+	head_probe.transform = Transform3D(Basis.IDENTITY,game.camera.global_position)
+	var inside: bool = not game.get_world_3d().direct_space_state.intersect_shape(head_probe,1).is_empty()
+	var target := 0.65 if game._menu_system.root.visible else (1.0 if inside else 0.0)
+	shade_material.albedo_color.a = move_toward(shade_material.albedo_color.a,target,delta*5)
+	shade.visible = shade_material.albedo_color.a > 0.001
+
 func _move_player(delta: float) -> void:
 	var v = game._movement_input()
 	if v.length() > 1: v = v.normalized()
 	var direction = game._movement_direction(v)
-	var speed = 5.0 if Input.is_key_pressed(KEY_SHIFT) else 3.0
+	var speed = 5.0 if not game.vr_active and Input.is_key_pressed(KEY_SHIFT) else 3.0
 	game.player_velocity = game.player_velocity.move_toward(direction * speed, 12.0 * delta)
 	game.player.velocity = game.player_velocity
 	var previous_position: Vector3 = game.player.position

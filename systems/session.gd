@@ -155,6 +155,7 @@ func _update_environment() -> void:
 	game.scene_environment.ambient_light_energy = lerpf(0.35, 0.8, daytime)
 
 func update_physics(delta: float) -> void:
+	game._boat_system.check_head(delta)
 	if game.tuning_open or game.box_open or game.sleep_open or game._menu_system.root.visible: return
 	if not game.riding and game.state == "idle" and not game.book_open and not game.map_open:
 		game._move_player(delta)
