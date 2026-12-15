@@ -67,7 +67,11 @@ func run():
 	game._show_sleep()
 	game.wake_hour = 6
 	game._sleep_confirm()
-	check(game.clock_minutes == 30.0 * 60.0 and game.energy == 100.0, "alarm sleeps across midnight and restores energy")
+	check(game.clock_minutes == 30.0 * 60.0 and game.energy == 87.5, "seven hours across midnight restore 87.5 energy")
+	game._show_sleep()
+	game.wake_hour = 7
+	game._sleep_confirm()
+	check(game.clock_minutes == 31.0 * 60.0 and game.energy == 100.0, "eight total hours restore full energy")
 	game.riding = true
 	game._toggle_catch_box()
 	check(game.box_open and game.box_panel.visible and game.box_panel.text.contains("Тест"), "catch box shows saved fish")
