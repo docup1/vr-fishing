@@ -4,8 +4,7 @@ var game
 var locked_length := -1.0
 var previous_tip := Vector3.ZERO
 var swing := Vector3.ZERO
-var swing_age := 0.0
-var previous_hand := Vector3.ZERO
+var float_velocity := Vector3.ZERO
 var have_hand := false
 var reel_previous_angle := 0.0
 var reel_tracking := false
@@ -43,7 +42,7 @@ func _init(owner):
 
 func reset():
 	swing = Vector3.ZERO
-	swing_age = 0.0
+	float_velocity = Vector3.ZERO
 	have_hand = false
 	reel_tracking = false
 	reel_accumulated = 0.0
@@ -151,25 +150,29 @@ func update(delta: float):
 	_update_motion(hand, delta)
 
 func _update_motion(hand: Vector3, delta: float, simulated_trigger: float = -1.0):
-	var hand_velocity := Vector3.ZERO
 	var had_hand := have_hand
-	if had_hand and delta > 0.0 and delta < 0.1:
-		hand_velocity = (hand - previous_hand) / delta
-	previous_hand = hand
 	have_hand = true
 	var tip: Vector3 = game.xr_origin.to_local(game.rod_tip.global_position)
 	var v := Vector3.ZERO
 	if had_hand and delta > 0 and delta < 0.1:
 		v = game.xr_origin.global_basis * (tip - previous_tip) / delta
 	previous_tip = tip
-	swing_age += delta
 	if game.state == "idle":
-		swing = v.limit_length(12)
-		swing_age = 0.0
-	elif game.state == "casting" and game.vr_ballistic_cast and game.vr_trigger_pressed and game.cast_elapsed < 0.20:
-		if v.length() > 1.2 and v.length() > swing.length():
-			swing = v
-			game.vr_cast_velocity = (v * 1.8).limit_length(15)
+		if not had_hand or delta <= 0 or delta >= 0.1 or v.length() > 25:
+			swing = Vector3.ZERO
+			float_velocity = Vector3.ZERO
+			game.bobber.global_position = tip + Vector3.DOWN * 0.32
+		else:
+			swing = swing.lerp(v.limit_length(15), 1.0 - exp(-32.0 * delta))
+			hanging_float()
+			float_velocity = (float_velocity + Vector3.DOWN * 9.81 * delta) * exp(-1.6 * delta)
+			var offset: Vector3 = game.bobber.global_position + float_velocity * delta - tip
+			if offset.length() >= 0.32:
+				var axis := offset.normalized()
+				float_velocity -= axis * maxf(0, (float_velocity - swing).dot(axis))
+			game.bobber.global_position = tip + offset.limit_length(0.32)
+	elif game.state == "casting":
+		swing = v.limit_length(15)
 	elif game.state == "reeling":
 		# The hook position is the neutral centre of the water target. This lets
 		# the player guide the fish by moving the rod hand in both directions.
@@ -195,16 +198,13 @@ func hanging_float() -> void:
 		game.bobber.global_position = tip + Vector3.DOWN * 0.32
 		game.bobber.visible = true
 		game._set_line_visible(true)
-	var offset: Vector3 = game.bobber.global_position - tip
-	offset = offset.lerp(Vector3.DOWN * 0.32, 0.18)
-	game.bobber.global_position = tip + offset.limit_length(0.32)
 
 func launch(velocity: Vector3) -> bool:
 	if not game.rod_mode or game.state != "idle" or not game.riding: return false
 	hanging_float()
 	var start: Vector3 = game.bobber.global_position
 	locked_length = -1
-	game.vr_cast_velocity = (velocity * 1.8).limit_length(15) if velocity.length() > 1.2 else Vector3.ZERO
+	game.vr_cast_velocity = (velocity * 0.85 + float_velocity * 0.15).limit_length(15)
 	game.vr_ballistic_cast = true
 	game.vr_trigger_pressed = true
 	game._fishing_action()
@@ -216,12 +216,17 @@ func launch(velocity: Vector3) -> bool:
 	return true
 
 func constrain_line() -> void:
-	if locked_length < 0: return
+	var length := locked_length
+	if length < 0:
+		# Tension during initial payout can pull the float, never push it.
+		if game.cast_elapsed >= 0.20 or game.vr_cast_velocity.length() > 1.0: return
+		length = 0.32 + game.cast_elapsed * game.cast_elapsed * 18.0
 	var offset: Vector3 = game.bobber.global_position - game.rod_tip.global_position
-	if offset.length() <= locked_length: return
+	if offset.length() <= length: return
 	var axis := offset.normalized()
-	game.bobber.global_position = game.rod_tip.global_position + axis * locked_length
-	game.vr_cast_velocity -= axis * maxf(0, game.vr_cast_velocity.dot(axis))
+	game.bobber.global_position = game.rod_tip.global_position + axis * length
+	var anchor_speed := swing if game.cast_elapsed < 0.20 else Vector3.ZERO
+	game.vr_cast_velocity -= axis * maxf(0, (game.vr_cast_velocity - anchor_speed).dot(axis))
 
 func begin_reel(index: int) -> bool:
 	if game.state != "bite" or not game.rod_mode or index == game.vr_rod_hand: return false
