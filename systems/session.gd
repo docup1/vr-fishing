@@ -118,11 +118,16 @@ func _update_fishing(delta: float) -> void:
 		"reeling":
 			var pressed = Input.is_key_pressed(KEY_SPACE)
 			if game.vr_active: pressed = game.vr_reel_grip and game.vr_reel_active
+			var previous_progress: float = game.progress
 			game._advance_reeling(delta, pressed)
+			var gained := maxf(0, game.progress - previous_progress)
+			var factor: float = game._fishing_system.fight_factor
+			var cost := clampf(2.5 * factor,2,3) if factor <= 1.1 else clampf(5.0 * factor,5,7)
+			if game.current_type == "boss": cost = clampf(9 * factor,10,15)
+			game.energy = maxf(0,game.energy - gained * cost)
 			if game.state == "reeling" and game.progress >= 1.0:
 				if game.vr_active:
 					game._vr_fishing_system.release_reel()
-				game.energy = maxf(0, game.energy - 8)
 				game.state = "dialogue"
 				game._narrative_system.catch_fish()
 				game._position_vr_ui()

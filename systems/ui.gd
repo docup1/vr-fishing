@@ -248,6 +248,14 @@ func _update_ui() -> void:
 	for button in game.dialogue_buttons: button.visible = false
 	var total_minutes = int(game.clock_minutes) % (24 * 60)
 	game.hud.text = "%02d:%02d     Энергия  %d / 100\nИстория  %d / %d     Главари  %d / %d     Улов  %d" % [total_minutes / 60, total_minutes % 60, int(game.energy), game._story_count(), game._story_total(), game.caught_bosses.size(), game.ZONES.size(), game.pending_fish.size()]
+	if game.vr_active:
+		game.hud_background.size = Vector2(225, 64)
+		game.hud_title.text = ""
+		game.hud.position = game.hud_background.position + Vector2(18,14)
+		game.hud.size = Vector2(190,36)
+		game.hud.add_theme_font_size_override("font_size",24)
+		game.hud.text = "Энергия   %d%%" % ceili(game.energy)
+		game.hud.add_theme_color_override("font_color", Color("ff8269") if game.energy <= 10 else (Color("ffcd68") if game.energy <= 30 else Color("fff3d4")))
 	game.info.text = game.message
 	game.info.visible = not game.message.is_empty() and game.state != "dialogue" and not game.book_open and not game.map_open
 	game.info_background.visible = game.info.visible
