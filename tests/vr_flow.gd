@@ -31,6 +31,12 @@ func run_test() -> void:
 	game.save_path = "user://test_vr_%s.json" % Time.get_ticks_usec()
 	root.add_child(game)
 	await process_frame
+	check(is_equal_approx(game.camera.global_position.y, 2.0), "initial head above cabin floor before headset tracking")
+	game._menu_system.show_main()
+	game.camera.position = Vector3(0.35, 1.15, -0.5)
+	game._session_system.update(0.016)
+	game._menu_system.close()
+	check(game.camera.global_position.distance_to(game.player.global_position + Vector3.UP * 2.0) < 0.001, "late seated tracking cannot put camera below cabin")
 	check(game.camera is XRCamera3D, "tracked stereo camera")
 	check(game.left_controller.tracker == "left_hand" and game.right_controller.tracker == "right_hand", "controller trackers")
 	check(game.vr_hand_anchors.size() == 2 and game.vr_hand_anchors[0].collision_mask == 1, "physical hand anchors collide with world")

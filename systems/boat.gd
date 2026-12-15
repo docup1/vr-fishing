@@ -8,6 +8,18 @@ var game
 func _init(owner):
 	game = owner
 
+func align_land_view() -> void:
+	if not game.vr_active or game.riding: return
+	var floor_offset := 0.20
+	if game.world_definition.use_prototype_environment:
+		var pos: Vector3 = game.player.position
+		if absf(pos.x) <= 4.5 and pos.z >= 16.5 and pos.z <= 23.5:
+			floor_offset = 0.30
+		elif absf(pos.x) <= 1.5 and pos.z >= 4 and pos.z <= 14:
+			floor_offset = 0.29
+	# Keep the tracked rotation, compensating the seated headset translation.
+	game.xr_origin.position = Vector3.UP * (floor_offset + 1.70) - game.xr_origin.basis * game.camera.position
+
 func _move_player(delta: float) -> void:
 	var v = game._movement_input()
 	if v.length() > 1: v = v.normalized()
@@ -180,8 +192,7 @@ func _interact() -> void:
 			game.player_velocity = Vector3.ZERO
 			game.player.position = game.world_definition.home_exit_spawn
 			if game.vr_active:
-				var head_offset = game.camera.global_position - game.player.global_position
-				game.player.position -= Vector3(head_offset.x, 0, head_offset.z)
+				align_land_view()
 			for entry in game.pending_fish:
 				game.stored_fish.append(entry)
 				if entry.get("type", "") == "boss":
@@ -213,11 +224,8 @@ func _interact() -> void:
 			game.boat_blocker.collision_layer = 1
 			game.boat_velocity = Vector3.ZERO
 			game.player_velocity = Vector3.ZERO
-			if game.vr_active:
-				var head_offset = game.camera.global_position - game.player.global_position
-				game.player.position = landing - Vector3(head_offset.x, 0, head_offset.z)
-			else:
-				game.player.position = landing
+			game.player.position = landing
+			align_land_view()
 			game._show_message("Вы на острове. Подойдите к лодке, чтобы сесть обратно.", 4)
 			game._save_game()
 	elif Vector2(game.player.position.x - game.boat.position.x, game.player.position.z - game.boat.position.z).length() < 3.5 and game._shore_system.can_reach_boat():

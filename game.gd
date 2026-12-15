@@ -229,6 +229,7 @@ func _ready() -> void:
 	elif not rokid_mode:
 		_init_vr()
 	_build_world()
+	_boat_system.align_land_view()
 	if vr_active:
 		_apply_vr_texture_filter(self)
 	elif not rokid_mode:

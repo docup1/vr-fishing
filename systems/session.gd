@@ -9,6 +9,7 @@ func update(delta: float) -> void:
 			game.xr_origin.global_transform = game.vr_menu_pose * game.camera.transform.affine_inverse()
 		game._menu_system.update_vr_input()
 		return
+	game._boat_system.align_land_view()
 	if game.box_open or game.sleep_open: return
 	if game.tuning_open:
 		if game.vr_active and game.riding:

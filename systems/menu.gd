@@ -12,6 +12,7 @@ var confirmation := ""
 var old_mouse_mode := Input.MOUSE_MODE_VISIBLE
 var settings_parent := "main"
 var controls_parent := "main"
+var origin_before_menu := Transform3D.IDENTITY
 var vr_stick_ready := true
 
 func _init(owner):
@@ -51,6 +52,7 @@ func open(next_mode: String):
 	if not root.visible:
 		old_mouse_mode = Input.mouse_mode
 		if game.vr_active and not game.vr_simulator:
+			origin_before_menu = game.xr_origin.transform
 			game.vr_menu_pose = game.camera.global_transform
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	game._position_vr_ui()
@@ -76,6 +78,9 @@ func open(next_mode: String):
 	rebuild()
 
 func close():
+	if root.visible and game.vr_active and not game.vr_simulator:
+		game.xr_origin.transform = origin_before_menu
+		game._boat_system.align_land_view()
 	root.visible = false
 	mode = ""
 	confirmation = ""
@@ -161,6 +166,8 @@ func select():
 func perform(action: String):
 	match action:
 		"continue":
+			if game.vr_active and not game.vr_simulator:
+				game.xr_origin.transform = origin_before_menu
 			if game._save_system._load_game(): close()
 			else: status.text = "Не удалось прочитать сохранение. Файл сохранён."
 		"new", "reset":
