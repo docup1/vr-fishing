@@ -18,7 +18,7 @@ func actions() -> Array:
 		if menu.controller_guide.visible: return []
 		return [["L","stick","Выбор"],["R","A","Открыть"]]
 	if game.sleep_open: return [["L","stick","Время"],["R","A","Спать"],["R","B","Отмена"]]
-	if game.box_open: return [["L","X","Назад"],["L","Y","Дальше"],["LR","trigger","Закрыть"]]
+	if game.box_open: return [["L","X","Назад"],["L","Y","Дальше"],["LR","grip","Закрыть"]]
 	if game.map_open: return [["L","X","Страница"],["L","Y","Закрыть"]]
 	if game.book_open: return [["L","X","Назад"],["L","Y","Дальше"],["R","A","Закрыть"]]
 	if game.state == "dialogue":
@@ -28,17 +28,17 @@ func actions() -> Array:
 		return list
 	if not game.riding: return [["L","stick","Идти"],["L","X","Действие"],["L","Y","Карта"],["R","A","Книга"]]
 	for i in 2:
-		if game._interaction_ui.near_lid(i): return [["L" if i == 0 else "R","trigger","Открыть ящик"]]
+		if game._interaction_ui.near_lid(i): return [["L" if i == 0 else "R","grip","Открыть ящик"]]
 	if game.rod_mode:
 		var hand := "R" if game.vr_rod_hand == 1 else "L"
 		if game.state in ["bite","reeling"]:
-			return [["L" if hand == "R" else "R","trigger","Зажать у катушки" if game.state == "bite" else "Держать и крутить"]]
-		if game.vr_trigger_pressed: return [[hand,"grip","Отпусти на взмахе"]]
-		return [[hand,"grip","Открыть скобу" if game.state == "idle" else "Вернуть"],[hand,"trigger","Убрать"]]
+			return [["L" if hand == "R" else "R","grip","Зажать у катушки" if game.state == "bite" else "Держать и крутить"]]
+		if game.vr_trigger_pressed: return [[hand,"trigger","Отпусти на взмахе"]]
+		return [[hand,"trigger","Открыть скобу" if game.state == "idle" else "Вернуть"],[hand,"grip","Убрать"]]
 	for i in 2:
 		if not game.vr_holding_oar[i] and game._vr_fishing_system.can_pick_up(i,0.25):
-			return [["L" if i == 0 else "R","trigger","Взять удочку"]]
-	return [["LR","trigger","Отпустить весло" if true in game.vr_holding_oar else "Взять у рукояти"],["L","X","На берег"],["L","Y","Карта"]]
+			return [["L" if i == 0 else "R","grip","Взять удочку"]]
+	return [["LR","grip","Отпустить весло" if true in game.vr_holding_oar else "Взять у рукояти"],["L","X","На берег"],["L","Y","Карта"]]
 
 func _process(_delta):
 	var next := actions()

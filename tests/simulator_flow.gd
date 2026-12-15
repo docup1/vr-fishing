@@ -22,10 +22,10 @@ func run_test() -> void:
 	game._update_simulated_hands(0.016)
 	game._update_vr_rowing(0.016)
 	check(not game.vr_holding_oar[0] and not game.vr_holding_oar[1], "boarding leaves simulated oars released")
-	game._on_vr_left_button("trigger_click")
+	game._on_vr_left_button("grip_click")
 	game._update_simulated_hands(0.016)
 	game._update_vr_rowing(0.016)
-	check(game.vr_holding_oar[0], "simulated trigger grips mounted oar")
+	check(game.vr_holding_oar[0], "simulated grip grips mounted oar")
 	var event := InputEventKey.new()
 	event.keycode = KEY_K
 	event.pressed = true
@@ -40,9 +40,9 @@ func run_test() -> void:
 	release.keycode = KEY_K
 	release.pressed = false
 	Input.parse_input_event(release)
-	game._on_vr_left_button("trigger_click")
+	game._on_vr_left_button("grip_click")
 	game._update_vr_rowing(0.016)
-	check(not game.vr_holding_oar[0], "second simulated trigger releases oar")
+	check(not game.vr_holding_oar[0], "second simulated grip releases oar")
 	game.left_handed = false
 	game._settings_system.apply()
 	game.right_controller.global_position = game.rod.global_position
@@ -94,8 +94,20 @@ func run_test() -> void:
 	await process_frame
 	game._update_vr_input(0.05)
 	check(game.state == "idle", "moving the simulated rod does not cast")
-	game._update_vr_trigger(0.8)
-	check(game.state == "casting" and game.vr_ballistic_cast, "trigger releases line after simulated swing")
+	var cast := InputEventKey.new()
+	cast.keycode = KEY_SPACE
+	cast.pressed = true
+	Input.parse_input_event(cast)
+	Input.flush_buffered_events()
+	game._update_vr_input(0.05)
+	check(game.state == "idle" and game.vr_trigger_pressed, "holding trigger opens bail")
+	var cast_release := InputEventKey.new()
+	cast_release.keycode = KEY_SPACE
+	cast_release.pressed = false
+	Input.parse_input_event(cast_release)
+	Input.flush_buffered_events()
+	game._update_vr_input(0.05)
+	check(game.state == "casting" and game.vr_ballistic_cast, "trigger release casts during simulated swing")
 	var forward_release := InputEventKey.new()
 	forward_release.keycode = KEY_UP
 	forward_release.pressed = false

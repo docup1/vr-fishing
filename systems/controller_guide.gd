@@ -12,13 +12,13 @@ func _draw():
 		var x := 10 + side * 466
 		var title := "ЛЕВАЯ РУКА" if left else "ПРАВАЯ РУКА"
 		draw_string(font, Vector2(x,26),title,HORIZONTAL_ALIGNMENT_CENTER,454,20,INK)
-		var entries := [["stick","Идти","Выбор в меню"],["X","Действие","Войти / выйти"],["Y","Карта","Страницы"],["≡","Пауза","Вернуться"]] if left else [["stick","Поворот","На берегу"],["A","Книга","Подтвердить"],["B","Улов","Оставить рыбу"],["trigger","Ящик","У крышки"]]
+		var entries := [["stick","Идти","Выбор в меню"],["X","Действие","Войти / выйти"],["Y","Карта","Страницы"],["≡","Пауза","Вернуться"]] if left else [["stick","Поворот","На берегу"],["A","Книга","Подтвердить"],["B","Улов","Оставить рыбу"],["grip","Ящик","У крышки"]]
 		for i in 4:
 			var p := Vector2(x+(i%2)*230,39+floori(i/2.0)*118)
 			tile(p,222,left,entries[i])
-	tile(Vector2(10,284),454,true,["trigger","Вёсла и удочка","Взять у рукояти"])
-	tile(Vector2(476,284),454,false,["grip","Зажать для замаха","Отпустить во время взмаха"])
-	draw_string(font,Vector2(0,429),"Передний курок убирает удочку. При поклёвке зажми его свободной рукой у катушки.",HORIZONTAL_ALIGNMENT_CENTER,940,18,INK)
+	tile(Vector2(10,284),454,true,["grip","Вёсла и удочка","Взять у рукояти"])
+	tile(Vector2(476,284),454,false,["trigger","Зажать для замаха","Отпустить во время взмаха"])
+	draw_string(font,Vector2(0,429),"Задний курок убирает удочку. При поклёвке зажми его свободной рукой у катушки.",HORIZONTAL_ALIGNMENT_CENTER,940,18,INK)
 
 func tile(p: Vector2, width: float, left: bool, entry: Array):
 	var panel := StyleBoxFlat.new()

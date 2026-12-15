@@ -118,7 +118,7 @@ func _on_vr_left_button(action: String) -> void:
 	if game.book_open and action in ["ax_button", "by_button"]:
 		game.book_page = maxi(0, game.book_page + (-1 if action == "ax_button" else 1))
 		return
-	if action == "trigger_click" and game.riding and not game.box_open and not game._menu_system.root.visible and not game.tuning_open:
+	if action == "grip_click" and game.riding and not game.box_open and not game._menu_system.root.visible and not game.tuning_open:
 		_toggle_hand_interaction(0, action)
 		return
 	if action == "menu_button":
@@ -128,7 +128,7 @@ func _on_vr_left_button(action: String) -> void:
 		else: game._menu_system.open("pause")
 		return
 	if game.box_open:
-		if action == "trigger_click" and game._interaction_ui.near_lid(0): game._toggle_catch_box()
+		if action == "grip_click" and game._interaction_ui.near_lid(0): game._toggle_catch_box()
 		if action in ["ax_button", "by_button"]: game._interaction_ui.change_box_page(-1 if action == "ax_button" else 1)
 		return
 	if game._menu_system.root.visible:
@@ -167,7 +167,7 @@ func _on_vr_right_button(action: String) -> void:
 			game._update_sleep_panel()
 		return
 	if game.box_open:
-		if action == "trigger_click" and game._interaction_ui.near_lid(1): game._toggle_catch_box()
+		if action == "grip_click" and game._interaction_ui.near_lid(1): game._toggle_catch_box()
 		return
 	if game._menu_system.root.visible:
 		if action == "ax_button": game._menu_system.select()
@@ -179,7 +179,7 @@ func _on_vr_right_button(action: String) -> void:
 		if action == "primary_click": game._tuning_system.export_profile()
 		if action == "trigger_click": game._tuning_system.import_profile()
 		return
-	if action == "trigger_click" and game.riding:
+	if action == "grip_click" and game.riding:
 		_toggle_hand_interaction(1, action)
 		return
 	if action == "ax_button":
@@ -219,7 +219,7 @@ func _update_vr_input(delta: float) -> void:
 		game._vr_fishing_system.update(delta)
 		var rod_controller: XRController3D = game._vr_fishing_system.rod_controller()
 		if game.rod_mode and rod_controller.get_is_active():
-			_update_vr_trigger(rod_controller.get_float("grip"))
+			_update_vr_trigger(rod_controller.get_float("trigger"))
 	if game.state == "reeling" and (not game.vr_reel_grip or (not game.vr_simulator and not game._vr_fishing_system.reel_controller().get_is_active())):
 		game._end_attempt("Катушка отпущена. Рыба сорвалась.")
 	if not game.riding and game.state != "reeling" and not game.vr_simulator:
@@ -244,7 +244,7 @@ func _update_watch_input() -> void:
 	game._show_sleep()
 
 func _update_vr_trigger(value: float) -> void:
-	# Squeeze (middle finger) controls the bail. Index trigger handles objects.
+	# Index trigger controls the bail. Middle-finger grip handles objects.
 	if not game.rod_mode or not game.riding or game.book_open or game.map_open or game.box_open or game._menu_system.root.visible:
 		game.vr_trigger_pressed = false
 		return
@@ -271,18 +271,18 @@ func _update_vr_trigger(value: float) -> void:
 
 func _toggle_hand_interaction(index: int, action: String) -> void:
 	if not game.riding or game.book_open or game.map_open: return
-	if action == "trigger_click" and game._interaction_ui.near_lid(index):
+	if action == "grip_click" and game._interaction_ui.near_lid(index):
 		game._toggle_catch_box()
 		return
 	if game.rod_mode:
-		if action == "trigger_click" and game.state == "bite" and index != game.vr_rod_hand:
+		if action == "grip_click" and game.state == "bite" and index != game.vr_rod_hand:
 			game._vr_fishing_system.begin_reel(index)
-		elif action == "trigger_click" and index == game.vr_rod_hand and game.state != "dialogue":
+		elif action == "grip_click" and index == game.vr_rod_hand and game.state != "dialogue":
 			if game.state != "idle": game._end_attempt("")
 			game._vr_fishing_system.toggle_rod(index)
 		return
 	if game.state != "idle": return
-	if action != "trigger_click": return
+	if action != "grip_click": return
 	if game.vr_holding_oar[index]:
 		game.vr_holding_oar[index] = false
 		game.vr_row_tracking[index] = false
@@ -596,11 +596,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_2:
 					if event.pressed: _on_vr_right_button("by_button")
 				KEY_5:
-					if event.pressed: _on_vr_left_button("trigger_click")
-					else: game._on_vr_hand_released("trigger_click", 0)
+					if event.pressed: _on_vr_left_button("grip_click")
+					else: game._on_vr_hand_released("grip_click", 0)
 				KEY_6:
-					if event.pressed: _on_vr_right_button("trigger_click")
-					else: game._on_vr_hand_released("trigger_click", 1)
+					if event.pressed: _on_vr_right_button("grip_click")
+					else: game._on_vr_hand_released("grip_click", 1)
 				KEY_3:
 					if event.pressed: _on_vr_left_button("primary_click")
 					else: game._on_vr_hand_released("primary_click", 0)

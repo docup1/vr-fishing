@@ -24,7 +24,7 @@ func run() -> void:
 	var tip: Vector3 = game.rod_tip.global_position
 	check((tip - grip).dot(game.boat_hull.global_basis.z) > 1.5, "stowed rod keeps pointing along the boat while idle")
 	game.left_controller.global_position = game.rod.global_position
-	game._on_vr_left_button("trigger_click")
+	game._on_vr_left_button("grip_click")
 	check(game.rod_mode and game.vr_rod_hand == 0 and game.rod.get_parent() == game.left_controller, "left hand takes rod from boat")
 	check(game._vr_fishing_system.reel_controller() == game.right_controller, "right hand becomes reel hand")
 	game._settings_system.apply()
@@ -36,7 +36,7 @@ func run() -> void:
 	game._vr_fishing_system.drop_rod()
 	check(not game.rod_mode and game.rod_dropped and game.vr_rod_hand == -1 and game.rod.get_parent() == game.boat_hull and game.rod.visible, "released rod returns to boat")
 	game.right_controller.global_position = game.rod.global_position
-	game._on_vr_right_button("trigger_click")
+	game._on_vr_right_button("grip_click")
 	check(game.rod_mode and not game.rod_dropped and game.vr_rod_hand == 1 and game.rod.get_parent() == game.right_controller, "right hand takes released rod from boat")
 	check(game._vr_fishing_system.reel_controller() == game.left_controller, "left hand becomes reel hand")
 	game._fishing_action()

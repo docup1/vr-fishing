@@ -25,6 +25,7 @@ func run_test() -> void:
 			if not bindings.has(action_name): bindings[action_name] = []
 			bindings[action_name].append(binding.binding_path)
 		check(bindings.get("primary_click", []).has("/user/hand/left/input/thumbstick/click") and bindings.get("primary_click", []).has("/user/hand/right/input/thumbstick/click"), "L3/R3 are mapped to both thumbstick clicks")
+		check(bindings.get("grip_click", []).has("/user/hand/left/input/squeeze/value") and bindings.get("grip_click", []).has("/user/hand/right/input/squeeze/value"), "both grips emit clicks")
 		check(bindings.get("grip", []).has("/user/hand/left/input/squeeze/value") and bindings.get("grip", []).has("/user/hand/right/input/squeeze/value"), "both grips mapped")
 		check(bindings.get("trigger", []).has("/user/hand/left/input/trigger/value") and bindings.get("trigger", []).has("/user/hand/right/input/trigger/value"), "L2/R2 are mapped to both rod-hand triggers")
 	var game = load("res://main.tscn").instantiate()
@@ -110,11 +111,13 @@ func run_test() -> void:
 	game.right_controller.button_pressed.emit("primary_click")
 	check(not game.vr_holding_oar[1], "stick does not grab an oar")
 	game.right_controller.button_pressed.emit("trigger_click")
-	check(game.vr_holding_oar[1] and game._vr_system.sides[1] == 0, "Right trigger takes left oar")
+	check(not game.vr_holding_oar[1], "cast trigger cannot grab oar")
+	game.right_controller.button_pressed.emit("grip_click")
+	check(game.vr_holding_oar[1] and game._vr_system.sides[1] == 0, "Right grip takes left oar")
 	game.left_controller.global_position = game.right_controller.global_position
-	game.left_controller.button_pressed.emit("trigger_click")
+	game.left_controller.button_pressed.emit("grip_click")
 	check(not game.vr_holding_oar[0], "occupied handle cannot be stolen")
-	game.right_controller.button_pressed.emit("trigger_click")
+	game.right_controller.button_pressed.emit("grip_click")
 	var blocker := StaticBody3D.new()
 	var solid := CollisionShape3D.new()
 	var shape := SphereShape3D.new()
@@ -131,10 +134,10 @@ func run_test() -> void:
 	var pivot_before: Vector3 = oar.position
 	var grip_point := oar.get_node("GripPoint") as Node3D
 	game.left_controller.global_position = grip_point.global_position
-	game._on_vr_left_button("trigger_click")
-	check(game.vr_holding_oar[0] and game.hand_visuals[0].get_parent() == grip_point, "left trigger locks the hand to the boat oar")
-	game._on_vr_left_button("trigger_click")
-	check(not game.vr_holding_oar[0] and game.hand_visuals[0].get_parent() == game.left_controller, "second left trigger releases the oar")
+	game._on_vr_left_button("grip_click")
+	check(game.vr_holding_oar[0] and game.hand_visuals[0].get_parent() == grip_point, "left grip locks the hand to the boat oar")
+	game._on_vr_left_button("grip_click")
+	check(not game.vr_holding_oar[0] and game.hand_visuals[0].get_parent() == game.left_controller, "second left grip releases the oar")
 	check(not game._update_oar_grab(0, grip_point.global_position + Vector3(3, 0, 0), true, true), "cannot grab an oar from far away")
 	check(game._update_oar_grab(0, grip_point.global_position, true, true), "hand can grab an oar near its handle")
 	check(game._update_oar_grab(0, grip_point.global_position + Vector3(0, 0, 0.4), true, true), "moving hand keeps hold of the oar")
@@ -211,6 +214,8 @@ func run_test() -> void:
 	game._on_vr_right_button("primary_click")
 	check(not game.rod_mode, "stick cannot pick up rod")
 	game._on_vr_right_button("trigger_click")
+	check(not game.rod_mode, "casting trigger cannot pick up rod")
+	game._on_vr_right_button("grip_click")
 	check(game.rod_mode and game.vr_rod_hand == 1 and game.state == "idle", "pickup cannot cast")
 	game._on_vr_right_button("primary_click")
 	check(game.rod_mode, "stick cannot stow rod")
@@ -236,8 +241,8 @@ func run_test() -> void:
 	game.left_controller.global_position = game.reel_crank.get_node("Handle").global_position
 	game._on_vr_left_button("primary_click")
 	check(game.state == "bite", "stick cannot hook fish")
-	game._on_vr_left_button("trigger_click")
-	game._on_vr_hand_released("trigger_click", 1)
+	game._on_vr_left_button("grip_click")
+	game._on_vr_hand_released("grip_click", 1)
 	check(game.state == "reeling" and game.vr_reel_grip, "reel grip enables water target")
 	game.progress = 0.5
 	game._fishing_system._update_fishing_visuals()
@@ -247,7 +252,7 @@ func run_test() -> void:
 	for segment in game.vr_progress_segments:
 		if segment.visible: filled += 1
 	check(filled == 16, "half of the radial water progress marks are filled")
-	game._on_vr_hand_released("trigger_click", 0)
+	game._on_vr_hand_released("grip_click", 0)
 	check(game.state == "idle" and not game.vr_reel_grip, "releasing reel loses fish")
 	game.state = "dialogue"
 	game.current_type = "other"
@@ -259,6 +264,9 @@ func run_test() -> void:
 	for i in range(6): game.pending_fish.append({"name": "Вид %d" % i, "type": "other"})
 	game.left_controller.global_position = game.box_lid.to_global(Vector3(0,0.1,0.17))
 	game._on_vr_left_button("trigger_click")
+	check(not game.box_open, "casting trigger cannot open box")
+	game._on_vr_left_button("grip_click")
+	check(game.box_open, "grip opens box")
 	game._on_vr_left_button("menu_button")
 	check(game._menu_system.root.visible and not game.box_open, "pause opens and closes catch box in VR")
 	var pause_pose: Transform3D = game.camera.global_transform
@@ -269,12 +277,12 @@ func run_test() -> void:
 	check(game.camera.global_basis.z.distance_to(pause_pose.basis.z) < 0.001, "tracked turning cannot rotate the scene while menu is open")
 	game._on_vr_left_button("menu_button")
 	game.left_controller.global_position = game.box_lid.to_global(Vector3(0,0.1,0.17))
-	game._on_vr_left_button("trigger_click")
+	game._on_vr_left_button("grip_click")
 	game._on_vr_left_button("by_button")
 	check(game.box_open and game.box_page == 1 and game.box_panel.text.contains("Вид 5"), "Y opens next catch box page")
 	game.left_controller.global_position = game.box_lid.to_global(Vector3(0,0.1,0.17))
-	game._on_vr_left_button("trigger_click")
-	check(not game.box_open, "trigger closes catch box")
+	game._on_vr_left_button("grip_click")
+	check(not game.box_open, "grip closes catch box")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	game.queue_free()
 	print("PASS: VR rig, menus, boat, casting, hooking and fish choice" if failures == 0 else "VR failures: %d" % failures)
