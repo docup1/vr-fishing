@@ -123,7 +123,7 @@ func _on_vr_left_button(action: String) -> void:
 		else: game._menu_system.open("pause")
 		return
 	if game.box_open:
-		if action == "primary_click" and game._interaction_ui.near_lid(0): game._toggle_catch_box()
+		if action == "trigger_click" and game._interaction_ui.near_lid(0): game._toggle_catch_box()
 		if action in ["ax_button", "by_button"]: game._interaction_ui.change_box_page(-1 if action == "ax_button" else 1)
 		return
 	if game._menu_system.root.visible:
@@ -162,7 +162,7 @@ func _on_vr_right_button(action: String) -> void:
 			game._update_sleep_panel()
 		return
 	if game.box_open:
-		if action == "primary_click" and game._interaction_ui.near_lid(1): game._toggle_catch_box()
+		if action == "trigger_click" and game._interaction_ui.near_lid(1): game._toggle_catch_box()
 		return
 	if game._menu_system.root.visible:
 		if action == "ax_button": game._menu_system.select()
@@ -250,7 +250,7 @@ func _update_vr_trigger(value: float) -> void:
 
 func _toggle_hand_interaction(index: int, action: String) -> void:
 	if not game.riding or game.book_open or game.map_open: return
-	if action == "primary_click" and game._interaction_ui.near_lid(index):
+	if action == "trigger_click" and game._interaction_ui.near_lid(index):
 		game._toggle_catch_box()
 		return
 	if game.rod_mode:
@@ -261,10 +261,7 @@ func _toggle_hand_interaction(index: int, action: String) -> void:
 			game._vr_fishing_system.toggle_rod(index)
 		return
 	if game.state != "idle": return
-	if action == "primary_click":
-		if not game.vr_holding_oar[index] and game._vr_fishing_system.can_pick_up(index, 0.35):
-			game._vr_fishing_system.pick_up(index)
-		return
+	if action != "trigger_click": return
 	if game.vr_holding_oar[index]:
 		game.vr_holding_oar[index] = false
 		game.vr_row_tracking[index] = false
@@ -272,7 +269,10 @@ func _toggle_hand_interaction(index: int, action: String) -> void:
 		return
 	var controller: XRController3D = game.left_controller if index == 0 else game.right_controller
 	var side := nearest_handle(index, controller.global_position)
-	if side < 0: return
+	if side < 0:
+		if game._vr_fishing_system.can_pick_up(index, 0.25) and game._vr_fishing_system.pick_up(index):
+			game.vr_trigger_pressed = true
+		return
 	var grip := oar_at(side).get_node("GripPoint") as Marker3D
 	sides[index] = side
 	sides[1-index] = 1-side

@@ -135,7 +135,7 @@ func drop_rod() -> void:
 	place_on_boat(true)
 	game.oar_auto_grab = [false, false]
 	reset()
-	game._show_message("Удочка на борту. Поднесите любую руку и нажмите L3/R3.", 5)
+	game._show_message("Удочка на борту. Поднесите любую руку и нажмите курок.", 5)
 
 func update(delta: float):
 	game.vr_reel_active = false

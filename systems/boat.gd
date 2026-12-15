@@ -312,7 +312,7 @@ func _interact() -> void:
 			game.player.position.y = _seated_eye_height() - game.vr_boat_head_height
 		else:
 			game.player.position = game.boat.position + Vector3(0, game.tuning.seat_height + game.boat_hull.position.y, 0)
-		game._show_message("Курок №5 у весла — взять или отпустить. L3/R3 у удочки — взять её." if game.vr_active else "Плыви к месту ловли или острову. M — карта, C — ящик.", 6)
+		game._show_message("Курок №5 у весла — взять или отпустить. Курок у удочки — взять её." if game.vr_active else "Плыви к месту ловли или острову. M — карта, C — ящик.", 6)
 	elif game.player.position.distance_to(game.world_definition.book_position) < 2.5:
 		game.book_open = true
 		game.book_page = 0

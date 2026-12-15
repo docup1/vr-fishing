@@ -50,7 +50,7 @@ func run():
 	tap(KEY_6)
 	key(KEY_R,true)
 	tick()
-	tap(KEY_4)
+	tap(KEY_6)
 	key(KEY_R,false)
 	if game.vr_rod_hand != 1: return fail("rod")
 	tick(3)

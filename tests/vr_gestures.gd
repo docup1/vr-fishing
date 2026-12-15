@@ -62,12 +62,12 @@ func run():
 	game._on_vr_right_button("primary_click")
 	check(not game.rod_mode, "R3 stows the rod")
 	game.right_controller.global_position = game.rod.global_position
-	game._on_vr_right_button("primary_click")
-	check(game.rod_mode, "R3 equips the rod again")
+	game._on_vr_right_button("trigger_click")
+	check(game.rod_mode, "trigger equips the rod again")
 	system.drop_rod()
 	check(game.rod_dropped and not game.rod_mode and game.rod.get_parent() == game.boat_hull and game.rod.visible, "released rod stays in the boat")
-	game._on_vr_right_button("primary_click")
-	check(game.rod_mode and not game.rod_dropped and game.rod.get_parent() == game.right_controller, "R3 picks the rod back up")
+	game._on_vr_right_button("trigger_click")
+	check(game.rod_mode and not game.rod_dropped and game.rod.get_parent() == game.right_controller, "trigger picks the rod back up")
 	system.reset()
 	game.rod_mode = true
 	system._update_motion(Vector3.ZERO, 0.02)

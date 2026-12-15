@@ -141,7 +141,7 @@ func update_box_panel() -> void:
 	game.box_page = posmod(game.box_page, page_count)
 	var page = names.slice(game.box_page * 5, game.box_page * 5 + 5)
 	var navigation = ("\n   X / Y — страницы" if game.vr_active else "\n   ← / → — страницы") if page_count > 1 else ""
-	var close = "L3/R3 у крышки — закрыть" if game.vr_active else "C / Esc — закрыть"
+	var close = "Курок у крышки — закрыть" if game.vr_active else "C / Esc — закрыть"
 	game.box_panel.text = "   ЯЩИК С УЛОВОМ   %d / %d\n\n   Рыб: %d\n\n   %s%s\n   %s" % [game.box_page + 1, page_count, game.pending_fish.size(), "\n   ".join(page) if not page.is_empty() else "Пока пусто", navigation, close]
 
 func change_box_page(direction: int) -> void:
