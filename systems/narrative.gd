@@ -3,6 +3,10 @@ extends RefCounted
 var game
 var dialogues: Dictionary = {}
 var story_config: Dictionary = {}
+var deciding := false
+var promised_release := false
+var species := {}
+var transcripts := {}
 var current_dialogue := ""
 var current_node := ""
 var errors: Array[String] = []
@@ -141,7 +145,18 @@ func _dialogue_sets_flag(dialogue_id: String, flag: String) -> bool:
 					return true
 	return false
 
+func catch_fish() -> void:
+	start(game.current_dialogue_id if not game.current_dialogue_id.is_empty() else game.current_type)
+	species[game.current_fish] = true
+	deciding = game.current_type == "friend"
+	if game.vr_active:
+		game.rod_mode = false
+		game._vr_fishing_system.place_on_boat(true)
+	game._save_system.autosave()
+
 func start(id: String):
+	deciding = false
+	promised_release = false
 	current_dialogue = id if dialogues.has(id) else "other"
 	current_node = str(dialogues.get(current_dialogue, {}).get("start", ""))
 
@@ -181,6 +196,8 @@ func _journal_effects(dialogue: Variant) -> Array:
 	return result
 
 func node() -> Dictionary:
+	if deciding:
+		return {"speaker":"{fish}", "text":"", "choices":[{"text":"Отпустить"},{"text":"В ящик"}]}
 	for item in dialogues.get(current_dialogue, {}).get("nodes", []):
 		if item is Dictionary and str(item.get("id", "")) == current_node: return item
 	return {}
@@ -201,6 +218,7 @@ func choices() -> Array:
 		if not all_met: continue
 		var absent = str(choice.get("condition_not", ""))
 		if not absent.is_empty() and game.story_flags.get(absent, false): continue
+		if promised_release and choice.get("outcome","") == "keep": continue
 		result.append(choice)
 	if result.is_empty():
 		# An incorrectly authored condition must not trap the player forever.
@@ -210,7 +228,19 @@ func choices() -> Array:
 func choose(index: int):
 	var options = choices()
 	if index < 0 or index >= options.size(): return
+	if deciding:
+		deciding = false
+		if index == 1:
+			game._fishing_system._choose_fish(false)
+			current_dialogue = ""
+		else:
+			promised_release = true
+			game._save_system.autosave()
+		return
 	var choice: Dictionary = options[index]
+	var line := str(node().get("text","")).replace("{rescue_hint}",game.world_definition.rescue_hint)
+	if not transcripts.has(game.current_fish): transcripts[game.current_fish] = []
+	transcripts[game.current_fish].append(line + "\n› " + str(choice.get("text","")))
 	var effects: Variant = choice.get("effects", [])
 	if not effects is Array: effects = []
 	for effect in effects:
@@ -228,6 +258,7 @@ func choose(index: int):
 				if not game.map_hints.has(text): game.map_hints.append(text)
 	if choice.has("next"):
 		current_node = str(choice.next)
+		game._save_system.autosave()
 	else:
 		game._fishing_system._choose_fish(choice.get("outcome", "") == "release")
 		current_dialogue = ""

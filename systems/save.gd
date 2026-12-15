@@ -11,10 +11,18 @@ func has_save() -> bool:
 	# leaves only the backup. It is still progress and must not be discarded.
 	return FileAccess.file_exists(game.save_path) or FileAccess.file_exists(game.save_path + ".bak")
 
-func _save_game() -> bool:
-	if not game.persistence_enabled or game.state != "idle":
+func autosave() -> bool:
+	return _save_game(true)
+
+func _save_game(automatic := false) -> bool:
+	if not game.persistence_enabled or (game.state != "idle" and not automatic):
 		return false
 	var data = {"version": SAVE_VERSION, "world_id": game.world_definition.world_id, "clock": game.clock_minutes, "energy": game.energy, "story": game.known_story, "boss": game.caught_boss, "boss_in_box": game.boss_in_box, "other": game.caught_other, "attempts": game.attempts, "story_zones": game.story_zones, "story_flags": game.story_flags, "journal_entries": game.journal_entries, "map_hints": game.map_hints, "caught_bosses": game.caught_bosses, "stored_fish": game.stored_fish, "pending_fish": game.pending_fish, "boat_position": [game.boat.position.x, game.boat.position.y, game.boat.position.z], "boat_yaw": game.boat_hull.rotation.y, "player_position": [game.player.position.x, game.player.position.y, game.player.position.z], "riding": game.riding}
+	var story = game._narrative_system
+	data["species"] = story.species
+	data["transcripts"] = story.transcripts
+	if game.state == "dialogue":
+		data["catch"] = {"name":game.current_fish,"type":game.current_type,"zone":game.current_zone,"id":story.current_dialogue,"node":story.current_node,"decision":story.deciding,"release":story.promised_release}
 	data["journal_entry_ids"] = game.journal_entry_ids
 	if not game.vr_active:
 		data["desktop_view"] = [game.player.rotation.y, game.camera.rotation.x]
@@ -163,6 +171,22 @@ func _load_game() -> bool:
 		game.vr_boat_head_height = offset.y
 		game.vr_boat_head_offset = game.player.global_basis.inverse() * Vector3(offset.x, 0, offset.z)
 		game.vr_boat_last_yaw = game.boat_hull.rotation.y
+	var story = game._narrative_system
+	story.species = data.species if data.get("species") is Dictionary else {}
+	story.transcripts = data.transcripts if data.get("transcripts") is Dictionary else {}
+	if not moved_world and data.get("catch") is Dictionary:
+		var record: Dictionary = data["catch"]
+		if story.dialogues.has(record.get("id","")) and record.has_all(["name","type","zone","node"]):
+			game.current_fish = str(record.name)
+			game.current_type = str(record.type)
+			game.current_zone = clampi(int(record.zone),-1,game.ZONES.size()-1)
+			game.current_dialogue_id = str(record.id)
+			story.start(game.current_dialogue_id)
+			story.current_node = str(record.node)
+			story.deciding = bool(record.get("decision",false))
+			story.promised_release = bool(record.get("release",false))
+			game.state = "dialogue"
+			game._position_vr_ui()
 	game._refresh_collection()
 	if moved_world:
 		game._show_message("Локация обновилась. Игрок и лодка перенесены к дому; прогресс сохранён.", 8.0)

@@ -114,7 +114,7 @@ func _update_fishing(delta: float) -> void:
 					game._vr_fishing_system.release_reel()
 				game.energy = maxf(0, game.energy - 8)
 				game.state = "dialogue"
-				game._narrative_system.start(game.current_dialogue_id if not game.current_dialogue_id.is_empty() else game.current_type)
+				game._narrative_system.catch_fish()
 				game._position_vr_ui()
 				game.bobber.visible = false
 				game.holding_zone.visible = false

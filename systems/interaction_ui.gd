@@ -98,3 +98,18 @@ func change_box_page(direction: int) -> void:
 	if not game.box_open: return
 	game.box_page += direction
 	update_box_panel()
+
+func store_animation() -> void:
+	if not is_instance_valid(game.box_lid): return
+	if is_instance_valid(game.box_tween): game.box_tween.kill()
+	var model: Node3D = (game.boss_model if game.current_type == "boss" else game.fish_model).duplicate()
+	game.add_child(model)
+	model.visible = true
+	model.global_transform = game.fish_display.global_transform
+	var target: Vector3 = game.box_lid.global_position
+	game.box_tween = game.create_tween()
+	game.box_tween.tween_property(game.box_lid,"rotation:x",-1.35,0.28)
+	game.box_tween.tween_property(model,"global_position",target + Vector3.UP*0.4,0.48)
+	game.box_tween.tween_property(model,"global_position",target,0.22)
+	game.box_tween.tween_callback(model.queue_free)
+	game.box_tween.tween_property(game.box_lid,"rotation:x",0.0,0.3)
