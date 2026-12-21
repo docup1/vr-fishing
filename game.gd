@@ -47,7 +47,6 @@ var vr_oar_tracked := [false, false]
 var boat_yaw_velocity := 0.0
 var vr_holding_oar := [false, false]
 var vr_reel_grip := false
-var vr_menu_pose := Transform3D.IDENTITY
 var vr_haptic_cooldown := [0.0, 0.0]
 const VR_OAR_GRAB_RADIUS := 0.65
 const VR_TURN_SPEED := 2.6 # radians per second at full stick deflection

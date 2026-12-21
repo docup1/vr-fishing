@@ -266,11 +266,14 @@ func run_test() -> void:
 	game._on_vr_left_button("menu_button")
 	check(game._menu_system.root.visible and not game.box_open, "pause opens and closes catch box in VR")
 	var pause_pose: Transform3D = game.camera.global_transform
+	var menu_anchor: Transform3D = game.vr_ui_screen.global_transform
+	var paused_clock: float = game.clock_minutes
 	game.camera.position += Vector3(0.15, 0.05, 0.2)
 	game.camera.rotation.y += 0.2
 	game._session_system.update(0.016)
-	check(game.camera.global_position.distance_to(pause_pose.origin) < 0.001, "tracked movement cannot move the scene while menu is open")
-	check(game.camera.global_basis.z.distance_to(pause_pose.basis.z) < 0.001, "tracked turning cannot rotate the scene while menu is open")
+	check(not game.camera.global_transform.is_equal_approx(pause_pose), "natural head tracking remains active")
+	check(game.vr_ui_screen.global_transform.is_equal_approx(menu_anchor), "menu stays stationary")
+	check(paused and game.clock_minutes == paused_clock, "simulation is paused")
 	game._on_vr_left_button("menu_button")
 	game.left_controller.global_position = game.box_lid.to_global(Vector3(0,0.1,0.17))
 	game._on_vr_left_button("grip_click")
