@@ -64,6 +64,17 @@ func run_test() -> void:
 	check(game.fish_display.global_transform.is_equal_approx(catch_pose), "catch stays in space on head movement")
 	game.camera.transform = old_pose
 	check(game.vr_ui_screen.global_basis.z.dot(to_head) > 0.99, "VR menu front faces the headset")
+	game._show_sleep()
+	check(game.vr_ui_screen.get_parent() == game.watch_label, "alarm belongs to the wrist")
+	check(not game.hud.visible and not game.prompt.visible and not game.info.visible, "alarm is exclusive")
+	game._on_vr_right_button("by_button")
+	check(not game.sleep_open and game.vr_ui_screen.get_parent() == game._interaction_ui.anchor, "closing alarm releases the interface")
+	game.map_open = true
+	game._update_ui()
+	check(game.vr_ui_screen.position.z > -1.0, "paper is at reading distance")
+	game.map_open = false
+	game._update_ui()
+	check(is_equal_approx(game.vr_ui_screen.position.z, -game.ui_distance), "restore normal distance after paper")
 	var watch = game.hand_visuals[0].find_child("WristWatch", true, false) as Node3D
 	check(watch != null and watch.get_parent() is BoneAttachment3D and watch.get_parent().bone_name == "Wrist_L", "watch follows the animated wrist")
 	var face: Vector3 = game.watch_label.global_position - watch.global_position
