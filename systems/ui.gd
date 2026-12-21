@@ -6,6 +6,7 @@ const INK := Color("102b35")
 const PAPER := Color("fff4d8")
 const GOLD := Color("ffd075")
 const MINT := Color("99dfca")
+var speaker: Label
 var shade: ColorRect
 var dialogue_mouse_active := false
 var dialogue_previous_mouse_mode := Input.MOUSE_MODE_VISIBLE
@@ -89,7 +90,17 @@ func _skin() -> void:
 		label.add_theme_color_override("font_color", PAPER)
 	for label in [game.hud_title, game.map_title, game.ui_root.get_node("Menu/Column/title")]:
 		label.add_theme_color_override("font_color", GOLD)
-	for button in game.dialogue_buttons: style_button(button)
+	speaker = _label(game.overlay, Vector2.ZERO, 22)
+	speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	speaker.add_theme_color_override("font_color", GOLD)
+	speaker.add_theme_color_override("font_outline_color", INK)
+	speaker.add_theme_constant_override("outline_size", 7)
+	for button in game.dialogue_buttons:
+		style_button(button)
+		button.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		button.add_theme_color_override("font_color", PAPER)
+		button.add_theme_color_override("font_outline_color", INK)
+		button.add_theme_constant_override("outline_size", 6)
 	game.progress_title.add_theme_color_override("font_color", PAPER)
 	game.progress_title.add_theme_color_override("font_outline_color", INK)
 	game.progress_title.add_theme_constant_override("outline_size", 6)
@@ -221,7 +232,11 @@ func _update_ui() -> void:
 	game.boss_model.visible = game.current_type == "boss"
 	game.rescue_cage.visible = game.current_type == "rescue" and not game.story_flags.get("rescue_freed", false)
 	game.overlay.visible = game.book_open or game.state == "dialogue"
-	game.overlay_background.visible = game.overlay.visible
+	game.overlay_background.visible = game.book_open
+	speaker.visible = dialogue_open
+	game.overlay.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if dialogue_open else HORIZONTAL_ALIGNMENT_LEFT
+	game.overlay.add_theme_color_override("font_outline_color", INK)
+	game.overlay.add_theme_constant_override("outline_size", 7 if dialogue_open else 0)
 	game.map_background.visible = game.map_open
 	game.map_title.visible = game.map_open
 	game.map_legend.visible = game.map_open
@@ -259,9 +274,11 @@ func _update_ui() -> void:
 		for index in choices.size():
 			var button: Button = game.dialogue_buttons[index]
 			var prefix = ["A", "B", "X"][index] if game.vr_active else str(index + 1)
-			button.text = choices[index].get("text","") if game.vr_active else "%s — %s" % [prefix, choices[index].get("text", "")]
+			button.text = choices[index].get("text","") if game.vr_active else "›  %s   %s" % [prefix, choices[index].get("text", "")]
 			button.visible = true
-		game.overlay.text = "%s\n\n«%s»" % [str(node.get("speaker", "{fish}")).replace("{fish}", game.current_fish), str(node.get("text", "")).replace("{rescue_hint}", game.world_definition.rescue_hint)]
+		speaker.text = str(node.get("speaker", "{fish}")).replace("{fish}", game.current_fish)
+		speaker.size.x = game.overlay.size.x
+		game.overlay.text = "\n\n«%s»" % str(node.get("text", "")).replace("{rescue_hint}", game.world_definition.rescue_hint)
 	if game.overlay.visible:
 		# Label grows to its wrapped text's minimum size. Grow its paper panel too,
 		# otherwise long dialogue and journal entries spill outside the background.
