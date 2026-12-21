@@ -65,6 +65,7 @@ func _build_ui() -> void:
 	game.map_camera = game.map_viewport.get_node("map_camera")
 	game.map_camera.size = game.world_definition.map_extent
 	game.map_camera.position = Vector3(game.world_definition.map_center.x,120,game.world_definition.map_center.y)
+	game.map_marker.clip_contents = true
 	game.map_marker.game = game
 	game.map_marker.tracked_camera = game.camera
 	game.map_marker.map_camera = game.map_camera
@@ -246,6 +247,7 @@ func _update_ui() -> void:
 		var minutes := posmod(int(game.clock_minutes), 1440)
 		game.prompt.text = "%02d:%02d    ·    Энергия %d%%" % [minutes / 60, minutes % 60, ceili(game.energy)]
 		game.prompt.visible = true
+	if not game.vr_active: game.rod.visible = game.riding and (clear_view or game.state in ["casting","waiting","bite","reeling"])
 	game.info.text = game.message
 	game.info.visible = clear_view and not game.message.is_empty()
 	game.info_background.visible = false
@@ -271,6 +273,7 @@ func _update_ui() -> void:
 	game.map_marker.visible = game.map_open
 	game.map_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if game.map_open:
+		game.map_marker.explore()
 		game.map_marker.queue_redraw()
 		var names: Array[String] = []
 		for index in game.ZONES.size():

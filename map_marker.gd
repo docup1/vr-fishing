@@ -34,6 +34,14 @@ func revealed(index: int) -> bool:
 
 func paper() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("e1cd9f"))
+	# Faint shoreline under the explored cells. Clues remain gated by revealed().
+	for outline in game._shore_system.banks:
+		if outline.size() < 3: continue
+		var trace := PackedVector2Array()
+		for point in outline:
+			trace.append(world_to_map(point))
+		trace.append(trace[0])
+		draw_polyline(trace, Color("8c7349aa"), 1.6, true)
 	var step := size.x / GRID
 	for i in range(1,8):
 		var x := size.x*i/8
