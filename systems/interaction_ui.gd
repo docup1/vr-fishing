@@ -94,10 +94,37 @@ func update_sleep_panel() -> void:
 	game._update_ui()
 	if is_instance_valid(game.watch_label) and game.sleep_open:
 		game.watch_label.text = "↑%02d:00" % game.wake_hour
-	if game.vr_active:
-		game.sleep_panel.text = "БУДИЛЬНИК\n\nПроснуться в %02d:00" % game.wake_hour
-		return
-	game.sleep_panel.text = "   БУДИЛЬНИК\n\n   Проснуться в %02d:00\n\n   ← / → — время     Enter — спать     Esc — отмена\n   VR: левый стик — время     A — спать     B — отмена" % game.wake_hour
+	game.sleep_panel.text = ""
+	game.sleep_panel.queue_redraw()
+
+func draw_alarm() -> void:
+	var panel: Label = game.sleep_panel
+	var center := panel.size * 0.5
+	var ink := Color("102b35")
+	var gold := Color("ffce79")
+	var now := posmod(int(game.clock_minutes), 1440)
+	var delay := posmod(game.wake_hour * 60 - now, 1440)
+	if delay == 0: delay = 1440
+	panel.draw_circle(center, 168, ink, true, -1, true)
+	panel.draw_arc(center, 162, 0, TAU, 128, gold, 3, true)
+	var start := PI/2 + TAU * now / 1440.0
+	panel.draw_arc(center, 151, start, start + TAU * delay / 1440.0, 128, Color("7edbc5"), 6, true)
+	for h in 24:
+		var axis := Vector2.DOWN.rotated(TAU * h / 24)
+		panel.draw_line(center + axis * 139, center + axis * 145, gold, 2, true)
+		if h % 3 == 0:
+			_dial_text(str(h), center + axis * 121, 17, gold)
+	_dial_text("Сейчас %02d:%02d" % [now / 60, now % 60], center - Vector2(0,61), 18, Color.WHITE)
+	_dial_text("‹  %02d:00  ›" % game.wake_hour, center - Vector2(0,13), 35, gold)
+	_dial_text("Сон %d ч %02d мин" % [delay / 60, delay % 60], center + Vector2(0,32), 19, Color.WHITE)
+	_dial_text("Энергия %d%%" % ceili(game.energy), center + Vector2(0,66), 16, Color("7edbc5"))
+	if not game.vr_active:
+		_dial_text("← →   Время       Enter   Спать       Esc   Отмена", center + Vector2(0,202), 20, Color.WHITE)
+
+func _dial_text(value: String, at: Vector2, height: int, color: Color) -> void:
+	var font := ThemeDB.fallback_font
+	var width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, height).x
+	game.sleep_panel.draw_string(font, at + Vector2(-width/2, height*0.35), value, HORIZONTAL_ALIGNMENT_LEFT, -1, height, color)
 
 func sleep_confirm() -> void:
 	if not game.sleep_open: return

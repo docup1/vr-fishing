@@ -79,7 +79,9 @@ func _skin() -> void:
 	game.ui_root.move_child(shade, 0)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var wood: Theme = game.ui_root.theme
-	for panel in [game.sleep_panel, game.box_panel, game.ui_root.get_node("Menu")]:
+	game.sleep_panel.size = Vector2(560, 440)
+	game.sleep_panel.draw.connect(game._interaction_ui.draw_alarm)
+	for panel in [game.box_panel, game.ui_root.get_node("Menu")]:
 		var style := wood.get_stylebox("panel", "Panel").duplicate() as StyleBoxTexture
 		style.set_content_margin_all(24 if panel is PanelContainer else 16)
 		panel.add_theme_stylebox_override("panel" if panel is PanelContainer else "normal", style)
@@ -182,7 +184,7 @@ func _layout_ui() -> void:
 func _update_ui() -> void:
 	_layout_ui()
 	game._interaction_ui.sync_anchor()
-	shade.visible = game.book_open or game.map_open
+	shade.visible = game.book_open or game.map_open or game.sleep_open
 	var dialogue_open = game.state == "dialogue"
 	if not game.vr_active or game.vr_simulator:
 		if dialogue_open and not dialogue_mouse_active:
@@ -203,6 +205,10 @@ func _update_ui() -> void:
 			game.prompt.add_theme_color_override("font_outline_color", INK)
 			game.prompt.add_theme_constant_override("outline_size", 6)
 			game.prompt.visible = true
+	if clear_view and not game.vr_active and Input.is_physical_key_pressed(KEY_T):
+		var minutes := posmod(int(game.clock_minutes), 1440)
+		game.prompt.text = "%02d:%02d    ·    Энергия %d%%" % [minutes / 60, minutes % 60, ceili(game.energy)]
+		game.prompt.visible = true
 	game.info.text = game.message
 	game.info.visible = clear_view and not game.message.is_empty()
 	game.info_background.visible = false

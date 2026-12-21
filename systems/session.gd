@@ -45,7 +45,7 @@ func update(delta: float) -> void:
 	if game.sleep_open: return
 	if is_instance_valid(game.watch_label):
 		var minutes = int(game.clock_minutes) % 1440
-		game.watch_label.text = "%02d:%02d" % [minutes / 60, minutes % 60]
+		game.watch_label.text = "%02d:%02d\n%d%%" % [minutes / 60, minutes % 60, ceili(game.energy)]
 	game.water_time += delta
 	game.water_material.set_shader_parameter("wave_time", game.water_time)
 	for i in range(game.reeds.size()):
