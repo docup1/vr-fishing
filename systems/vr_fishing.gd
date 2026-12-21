@@ -44,16 +44,26 @@ var previous_tip := Vector3.ZERO
 var swing := Vector3.ZERO
 var float_velocity := Vector3.ZERO
 var have_hand := false
+var reel_in_reach := false
+const HANDLE_REACH := 0.15
+
+func guide_reel() -> void:
+	var near := false
+	if game.state == "bite" and game.rod_mode and game.vr_rod_hand in [0,1]:
+		var handle: Node3D = game.reel_crank.get_node("Handle")
+		near = reel_controller().global_position.distance_to(handle.global_position) <= HANDLE_REACH
+		if near and not reel_in_reach:
+			game._vr_system.hand_haptic(1-game.vr_rod_hand, 0.28, 0.06)
+	reel_in_reach = near
+
 var reel_previous_angle := 0.0
 var reel_tracking := false
-var tracking_gap := false
 
 func interrupt_reel() -> void:
 	reel_tracking = false
 	reel_winding_sign = 0.0
 	game.vr_reel_active = false
 	game.vr_reel_rate = 0.0
-	tracking_gap = true
 var reel_accumulated := 0.0
 var reel_winding_sign := 0.0
 var aim_tip_origin := Vector3.ZERO
@@ -263,11 +273,10 @@ func begin_reel(index: int) -> bool:
 	if game.state != "bite" or not game.rod_mode or index == game.vr_rod_hand: return false
 	var controller: XRController3D = game.left_controller if index == 0 else game.right_controller
 	var handle := game.reel_crank.get_node("Handle") as Node3D
-	if controller.global_position.distance_to(handle.global_position) > 0.15:
+	if controller.global_position.distance_to(handle.global_position) > HANDLE_REACH:
 		return false
 	attach_hand_visual(index, handle)
 	game.vr_reel_grip = true
-	tracking_gap = false
 	aim_tip_origin = game.rod_tip.global_position - rod_controller().global_position
 	game._fishing_action()
 	aim_hand_origin = rod_controller().global_position
@@ -288,7 +297,6 @@ func _update_reel_position(hand: Vector3, delta: float):
 	if not game.vr_reel_grip or delta <= 0 or delta > 0.1:
 		interrupt_reel()
 		return
-	tracking_gap = false
 	var offset: Vector3 = hand - game.reel_crank.position
 	var radius := Vector2(offset.y, offset.z).length()
 	if absf(offset.x) > 0.45 or radius < 0.035 or radius > game.tuning.reel_radius:

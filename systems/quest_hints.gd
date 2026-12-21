@@ -45,7 +45,7 @@ func actions() -> Array:
 			hints.append([side,"grip","Открыть ящик"])
 		elif game.rod_mode:
 			if game.state == "bite" and i != game.vr_rod_hand:
-				hints.append([side,"grip","Зажать у катушки"])
+				hints.append([side,"grip","Зажать и крутить" if game._vr_fishing_system.reel_in_reach else "К ручке катушки"])
 			elif i == game.vr_rod_hand and game.state == "idle":
 				hints.append([side,"trigger","Отпусти на взмахе"] if game.vr_trigger_pressed else [side,"","Замах назад и вперёд"])
 		elif game.vr_holding_oar[i]:

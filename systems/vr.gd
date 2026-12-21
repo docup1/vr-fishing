@@ -142,6 +142,7 @@ func _on_vr_right_button(action: String) -> void:
 
 
 func _update_vr_input(delta: float) -> void:
+	game._vr_fishing_system.guide_reel()
 	if game.vr_simulator:
 		_update_sim_gamepad(delta)
 		_update_simulated_hands(delta)

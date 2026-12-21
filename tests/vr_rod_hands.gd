@@ -10,6 +10,19 @@ func check(ok: bool, message: String) -> void:
 		failures += 1
 		push_error("FAILED: " + message)
 
+func swing_without_trigger(game) -> void:
+	var fishing = game._vr_fishing_system
+	var hand: Node3D = fishing.rod_controller()
+	var start := hand.global_position
+	var forward: Vector3 = (-game.camera.global_basis.z).slide(Vector3.UP).normalized()
+	for speed in [0.0, -1.6, 3.4]:
+		for frame in (30 if speed == 0 else 10):
+			hand.global_position += forward * speed * 0.016
+			fishing._update_motion(game.xr_origin.to_local(hand.global_position),0.016)
+			if game.state == "casting": break
+		if speed <= 0: check(game.state == "idle", "pickup and backswing do not cast")
+	hand.global_position = start
+
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	game.vr_active = true
@@ -29,7 +42,7 @@ func run() -> void:
 	check(game._vr_fishing_system.reel_controller() == game.right_controller, "right hand becomes reel hand")
 	game._settings_system.apply()
 	check(game.rod.get_parent() == game.left_controller, "changing preferences does not move held rod to other hand")
-	game._fishing_action()
+	swing_without_trigger(game)
 	check(game.state == "casting" and game.bobber.visible, "left-hand swing casts")
 	game._end_attempt("")
 	game._update_vr_trigger(0.1)
@@ -39,7 +52,7 @@ func run() -> void:
 	game._on_vr_right_button("grip_click")
 	check(game.rod_mode and not game.rod_dropped and game.vr_rod_hand == 1 and game.rod.get_parent() == game.right_controller, "right hand takes released rod from boat")
 	check(game._vr_fishing_system.reel_controller() == game.left_controller, "left hand becomes reel hand")
-	game._fishing_action()
+	swing_without_trigger(game)
 	check(game.state == "casting" and game.bobber.visible, "right-hand swing casts")
 	game._end_attempt("")
 	game.boat.position = game.world_definition.boat_spawn
