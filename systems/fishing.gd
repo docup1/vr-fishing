@@ -193,7 +193,7 @@ func select_fish() -> void:
 				game.current_dialogue_id = str(game._narrative_system.story_config.get("return_dialogue", "veduny_return"))
 				if _all_required_bosses_delivered() and game._narrative_system.dialogues.has("veduny_return_delivered"):
 					game.current_dialogue_id = "veduny_return_delivered"
-			elif game.story_flags.get("story_veduny", false):
+			elif game.story_flags.get("story_veduny", false) and game.story_flags.get("dobriki_clue", false):
 				game.current_dialogue_id = "veduny_early"
 	if _rescue_available(game.fishing_center):
 		game.current_type = "rescue"

@@ -51,6 +51,16 @@ func run():
 			for sample in [[1319, false], [1320, true], [359, true], [360, false]]:
 				game.clock_minutes = sample[0]
 				check(game._fishing_system._fish_available(friend, "friend") == sample[1], "moon hours " + str(sample[0]))
+	# A legacy save may have the professor's chapter without the night clue.
+	game.story_flags.clear()
+	game.story_flags["story_veduny"] = true
+	game.clock_minutes = 12 * 60
+	for zone in game.ZONES:
+		if zone.id != "pier": continue
+		game.fishing_center = Vector3(zone.center.x, 0, zone.center.y)
+		game.attempts = 0
+		game._fishing_system.select_fish()
+		check(game.current_dialogue_id == "veduny", "legacy professor can still provide the missing clue")
 	game._save_system.reset()
 	game.queue_free()
 	print("PASS: fish scene, models and boss dialogues" if failures == 0 else "FAIL: fish contract")
