@@ -2,7 +2,7 @@ extends RefCounted
 
 var game
 var lid_label: Label3D
-var previous_view: Basis
+var previous_view: Transform3D
 var loaded_fish: Node3D
 var lid_light: OmniLight3D
 var moving_fish: Node3D
@@ -145,10 +145,10 @@ func sleep_confirm() -> void:
 func setup_box_panel() -> void:
 	lid_label = Label3D.new()
 	game.box_lid.add_child(lid_label)
-	lid_label.position = Vector3(0, -0.02, 0.18)
-	lid_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lid_label.position = Vector3(0, -0.036, 0.18)
+	lid_label.rotation.x = PI / 2.0
 	lid_label.font_size = 30
-	lid_label.pixel_size = 0.0012
+	lid_label.pixel_size = 0.0011
 	lid_label.outline_size = 9
 	lid_label.hide()
 	loaded_fish = Node3D.new()
@@ -165,11 +165,13 @@ func toggle_catch_box() -> void:
 	if game.box_open:
 		position_vr_ui()
 		if not game.vr_active:
-			previous_view = game.camera.basis
-			game.camera.look_at(game.box_lid.global_position)
+			previous_view = game.camera.transform
+			var target: Vector3 = game.box_lid.global_position
+			game.camera.global_position = target + game.boat_hull.global_basis * Vector3(0,0.42,0.56)
+			game.camera.look_at(target + Vector3.UP * 0.06)
 			game.rod.hide()
 	elif not game.vr_active:
-		game.camera.basis = previous_view
+		game.camera.transform = previous_view
 		game.rod.show()
 	if is_instance_valid(moving_fish): moving_fish.queue_free()
 	lid_label.visible = game.box_open
@@ -197,7 +199,10 @@ func update_box_panel() -> void:
 	var page_count = maxi(1, ceili(float(names.size()) / 5.0))
 	game.box_page = posmod(game.box_page, page_count)
 	var page = names.slice(game.box_page * 5, game.box_page * 5 + 5)
-	var navigation = ("" if game.vr_active else "\n   ← / → — страницы") if page_count > 1 else ""
+	var navigation = "\n‹   ›" if page_count > 1 else ""
+	var longest := 1
+	for line in page: longest = maxi(longest, line.length())
+	lid_label.pixel_size = minf(0.0012, minf(0.46 / (longest * 19.0), 0.30 / ((page.size()+2) * 42.0)))
 	show_contents(groups.keys().slice(game.box_page * 5, game.box_page * 5 + 5))
 	lid_label.text = "Рыб: %d    ·    %d/%d\n%s%s" % [game.pending_fish.size(), game.box_page + 1, page_count, "\n".join(page) if not page.is_empty() else "Пока пусто", navigation]
 

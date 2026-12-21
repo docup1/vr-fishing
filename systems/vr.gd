@@ -513,6 +513,7 @@ func _movement_direction(v: Vector2) -> Vector3:
 	return right * v.x - forward * v.y
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and (game.box_open or game.sleep_open or game.book_open or game.map_open): return
 	if game.vr_simulator:
 		if event is InputEventJoypadButton:
 			if not event.pressed:
