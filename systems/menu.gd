@@ -5,6 +5,12 @@ var root: Control
 var title: Label
 var status: Label
 var controller_guide: Control
+const ACTION_ICONS := {
+	"continue": "play", "resume": "play", "new": "star", "controls": "info",
+	"settings": "key", "quit": "cross", "save": "chest", "cancel": "arrow_left",
+	"settings_back": "arrow_left", "controls_back": "arrow_left", "confirm": "check",
+	"reset": "cross", "main": "arrow_left", "tuning": "potion"
+}
 var buttons: Array[Button] = []
 var selection := 0
 var mode := ""
@@ -126,6 +132,10 @@ func rebuild():
 	for item in entries:
 		var button := Button.new()
 		button.text = item[0]
+		if ACTION_ICONS.has(item[1]):
+			button.icon = load("res://addons/pixel_ui/icons/%s.png" % ACTION_ICONS[item[1]])
+			button.expand_icon = true
+			button.add_theme_constant_override("icon_max_width", 26)
 		button.custom_minimum_size = Vector2(0, 49)
 		game._ui_system.style_button(button)
 		if item[1] == "continue" and game._save_system.inspect_save().status != "valid": button.disabled = true

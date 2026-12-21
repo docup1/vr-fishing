@@ -69,18 +69,6 @@ func _build_ui() -> void:
 	_layout_ui()
 
 func style_button(button: Button) -> void:
-	for state in ["normal", "disabled", "hover", "focus", "pressed"]:
-		var active: bool = state in ["hover", "focus", "pressed"]
-		var fill := GOLD if active else Color("23515a")
-		if state == "disabled": fill = Color("193740")
-		if state == "pressed": fill = MINT
-		var style := _panel_style(fill, GOLD if active else Color("47747a"), 9)
-		style.shadow_size = 0
-		if active: style.border_width_left = 6
-		button.add_theme_stylebox_override(state, style)
-		var key: String = "font_color" if state == "normal" else "font_" + state + "_color"
-		button.add_theme_color_override(key, INK if active else (Color("a7baba") if state == "disabled" else PAPER))
-	button.add_theme_color_override("font_hover_pressed_color", INK)
 	button.add_theme_font_size_override("font_size", 21 if game.vr_active else 19)
 
 func _skin() -> void:
@@ -90,41 +78,19 @@ func _skin() -> void:
 	game.ui_root.add_child(shade)
 	game.ui_root.move_child(shade, 0)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for panel in [game.hud_background, game.prompt_background, game.info_background, game.overlay_background, game.map_background, game.sleep_panel, game.box_panel, game.ui_root.get_node("Menu")]:
-		var style := _panel_style(Color("102b35f7"), Color("528080"), 16)
-		style.border_width_top = 3
-		style.border_color = GOLD if panel in [game.overlay_background, game.info_background, game.ui_root.get_node("Menu")] else MINT
-		if panel is PanelContainer: style.set_content_margin_all(24)
-		if panel is Label: style.set_content_margin_all(16)
-		panel.add_theme_stylebox_override("normal" if panel is Label else "panel", style)
+	var wood: Theme = game.ui_root.theme
+	for panel in [game.sleep_panel, game.box_panel, game.ui_root.get_node("Menu")]:
+		var style := wood.get_stylebox("panel", "Panel").duplicate() as StyleBoxTexture
+		style.set_content_margin_all(24 if panel is PanelContainer else 16)
+		panel.add_theme_stylebox_override("panel" if panel is PanelContainer else "normal", style)
 	for label in [game.hud, game.prompt, game.info, game.overlay, game.map_legend, game.map_footer, game.sleep_panel, game.box_panel, game.ui_root.get_node("Menu/Column/status")]:
 		label.add_theme_color_override("font_color", PAPER)
 	for label in [game.hud_title, game.map_title, game.ui_root.get_node("Menu/Column/title")]:
 		label.add_theme_color_override("font_color", GOLD)
 	for button in game.dialogue_buttons: style_button(button)
-	game.bar.add_theme_stylebox_override("background", _panel_style(INK, INK))
-	game.bar.add_theme_stylebox_override("fill", _panel_style(MINT, MINT))
 	game.progress_title.add_theme_color_override("font_color", PAPER)
 	game.progress_title.add_theme_color_override("font_outline_color", INK)
 	game.progress_title.add_theme_constant_override("outline_size", 6)
-
-func _panel_style(color: Color, border: Color, radius: int = 10) -> StyleBoxFlat:
-	var style = StyleBoxFlat.new()
-	style.bg_color = color
-	style.border_color = border
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(radius)
-	style.shadow_color = Color(0, 0, 0, 0.22)
-	style.shadow_size = 5
-	style.shadow_offset = Vector2(0, 2)
-	return style
-
-func _panel(color: Color, border: Color) -> Panel:
-	var panel = Panel.new()
-	panel.add_theme_stylebox_override("panel", _panel_style(color, border))
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	game.ui_root.add_child(panel)
-	return panel
 
 func _label(parent: Node, pos: Vector2, font_size: int) -> Label:
 	var label = Label.new()

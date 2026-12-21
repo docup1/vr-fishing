@@ -3,247 +3,11 @@
 [ext_resource type="Script" path="res://map_marker.gd" id="1_lw6my"]
 [ext_resource type="Script" path="res://systems/controller_guide.gd" id="2_t72xj"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s0di0"]
-bg_color = Color(0.93, 0.87, 0.73, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.52, 0.42, 0.28, 0.9)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0, 0, 0, 0.22)
-shadow_size = 5
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uidac"]
-bg_color = Color(0.93, 0.87, 0.73, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.52, 0.42, 0.28, 0.8)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0, 0, 0, 0.22)
-shadow_size = 5
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mfcci"]
-bg_color = Color(0.95, 0.86, 0.65, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.6, 0.45, 0.28, 0.8)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0, 0, 0, 0.22)
-shadow_size = 5
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pr3t4"]
-bg_color = Color(0.91, 0.87, 0.74, 0.98)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.57, 0.47, 0.31, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0, 0, 0, 0.22)
-shadow_size = 5
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_t62tn"]
-bg_color = Color(0.78, 0.82, 0.69, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.42, 0.48, 0.35, 1)
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_right = 9
-corner_radius_bottom_left = 9
-shadow_color = Color(0, 0, 0, 0.22)
-shadow_size = 5
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vceqh"]
-bg_color = Color(0.93, 0.82, 0.58, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.55, 0.42, 0.25, 1)
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_right = 9
-corner_radius_bottom_left = 9
-shadow_color = Color(0, 0, 0, 0.22)
-shadow_size = 5
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5tchh"]
-bg_color = Color(0.78, 0.82, 0.69, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.42, 0.48, 0.35, 1)
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_right = 9
-corner_radius_bottom_left = 9
-shadow_color = Color(0, 0, 0, 0.22)
-shadow_size = 5
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rlv52"]
-bg_color = Color(0.93, 0.82, 0.58, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.55, 0.42, 0.25, 1)
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_right = 9
-corner_radius_bottom_left = 9
-shadow_color = Color(0, 0, 0, 0.22)
-shadow_size = 5
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6k487"]
-bg_color = Color(0.78, 0.82, 0.69, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.42, 0.48, 0.35, 1)
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_right = 9
-corner_radius_bottom_left = 9
-shadow_color = Color(0, 0, 0, 0.22)
-shadow_size = 5
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nwt6j"]
-bg_color = Color(0.93, 0.82, 0.58, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.55, 0.42, 0.25, 1)
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_right = 9
-corner_radius_bottom_left = 9
-shadow_color = Color(0, 0, 0, 0.22)
-shadow_size = 5
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ctaxy"]
-bg_color = Color(0.04, 0.12, 0.12, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.66, 0.69, 0.54, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-shadow_color = Color(0, 0, 0, 0.22)
-shadow_size = 5
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0qpc3"]
-bg_color = Color(0.63, 0.77, 0.55, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.63, 0.77, 0.55, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-shadow_color = Color(0, 0, 0, 0.22)
-shadow_size = 5
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_32vrv"]
-bg_color = Color(0.93, 0.87, 0.73, 0.98)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.52, 0.42, 0.28, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0, 0, 0, 0.22)
-shadow_size = 5
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ttflf"]
-bg_color = Color(0.94, 0.89, 0.76, 0.98)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.5, 0.4, 0.27, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0, 0, 0, 0.22)
-shadow_size = 5
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prp0k"]
-bg_color = Color(0.94, 0.89, 0.76, 0.98)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.5, 0.4, 0.27, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0, 0, 0, 0.22)
-shadow_size = 5
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dtbhd"]
-bg_color = Color(0.94, 0.88, 0.74, 0.98)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.48, 0.36, 0.23, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-shadow_color = Color(0, 0, 0, 0.22)
-shadow_size = 5
-shadow_offset = Vector2(0, 2)
+[ext_resource type="Theme" path="res://addons/pixel_ui/themes/wood.tres" id="wood"]
 
 [node name="Interface" type="Control" unique_id=726047036]
+theme = ExtResource("wood")
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -257,7 +21,6 @@ offset_top = 24.0
 offset_right = 484.0
 offset_bottom = 126.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_s0di0")
 
 [node name="hud_title" type="Label" parent="." unique_id=1583369373]
 layout_mode = 0
@@ -265,7 +28,6 @@ offset_left = 44.0
 offset_top = 37.0
 offset_right = 464.0
 offset_bottom = 57.0
-theme_override_colors/font_color = Color(0.4, 0.36, 0.25, 1)
 theme_override_font_sizes/font_size = 13
 text = "Р Ы Б А Ц К И Й   Д Н Е В Н И К"
 
@@ -275,7 +37,6 @@ offset_left = 44.0
 offset_top = 63.0
 offset_right = 464.0
 offset_bottom = 121.0
-theme_override_colors/font_color = Color(0.18, 0.22, 0.18, 1)
 theme_override_font_sizes/font_size = 19
 
 [node name="prompt_background" type="Panel" parent="." unique_id=1966685060]
@@ -285,7 +46,6 @@ offset_top = 647.0
 offset_right = 1110.0
 offset_bottom = 696.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_uidac")
 
 [node name="prompt" type="Label" parent="." unique_id=882876345]
 layout_mode = 0
@@ -293,7 +53,6 @@ offset_left = 184.0
 offset_top = 659.0
 offset_right = 1096.0
 offset_bottom = 685.0
-theme_override_colors/font_color = Color(0.18, 0.22, 0.18, 1)
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 
@@ -304,7 +63,6 @@ offset_top = 579.0
 offset_right = 1025.0
 offset_bottom = 627.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_mfcci")
 
 [node name="info" type="Label" parent="." unique_id=754052774]
 layout_mode = 0
@@ -312,7 +70,6 @@ offset_left = 267.0
 offset_top = 590.0
 offset_right = 1013.0
 offset_bottom = 617.0
-theme_override_colors/font_color = Color(0.24, 0.2, 0.15, 1)
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -324,7 +81,6 @@ offset_top = 165.0
 offset_right = 1070.0
 offset_bottom = 555.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_pr3t4")
 
 [node name="overlay" type="Label" parent="." unique_id=458515261]
 visible = false
@@ -333,33 +89,23 @@ offset_left = 242.0
 offset_top = 189.0
 offset_right = 1038.0
 offset_bottom = 531.0
-theme_override_colors/font_color = Color(0.17, 0.2, 0.17, 1)
 theme_override_font_sizes/font_size = 21
 autowrap_mode = 3
 
 [node name="Answer0" type="Button" parent="." unique_id=515907231]
 visible = false
 layout_mode = 0
-theme_override_colors/font_color = Color(0.16, 0.19, 0.16, 1)
 theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("StyleBoxFlat_t62tn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_vceqh")
 
 [node name="Answer1" type="Button" parent="." unique_id=1982406719]
 visible = false
 layout_mode = 0
-theme_override_colors/font_color = Color(0.16, 0.19, 0.16, 1)
 theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("StyleBoxFlat_5tchh")
-theme_override_styles/hover = SubResource("StyleBoxFlat_rlv52")
 
 [node name="Answer2" type="Button" parent="." unique_id=1719113642]
 visible = false
 layout_mode = 0
-theme_override_colors/font_color = Color(0.16, 0.19, 0.16, 1)
 theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("StyleBoxFlat_6k487")
-theme_override_styles/hover = SubResource("StyleBoxFlat_nwt6j")
 
 [node name="bar" type="ProgressBar" parent="." unique_id=1164353406]
 visible = false
@@ -368,8 +114,6 @@ offset_left = 430.0
 offset_top = 599.0
 offset_right = 850.0
 offset_bottom = 611.0
-theme_override_styles/background = SubResource("StyleBoxFlat_ctaxy")
-theme_override_styles/fill = SubResource("StyleBoxFlat_0qpc3")
 show_percentage = false
 
 [node name="progress_title" type="Label" parent="." unique_id=1271062631]
@@ -378,7 +122,6 @@ offset_left = 430.0
 offset_top = 576.0
 offset_right = 850.0
 offset_bottom = 596.0
-theme_override_colors/font_color = Color(0.24, 0.25, 0.19, 1)
 theme_override_font_sizes/font_size = 13
 text = "В Ы В А Ж И В А Н И Е"
 horizontal_alignment = 1
@@ -390,7 +133,6 @@ offset_top = 30.0
 offset_right = 1110.0
 offset_bottom = 690.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_32vrv")
 
 [node name="map_title" type="Label" parent="." unique_id=970613734]
 layout_mode = 0
@@ -398,7 +140,6 @@ offset_left = 194.0
 offset_top = 46.0
 offset_right = 350.0
 offset_bottom = 78.0
-theme_override_colors/font_color = Color(0.18, 0.22, 0.18, 1)
 theme_override_font_sizes/font_size = 23
 text = "КАРТА ПРУДА"
 
@@ -408,7 +149,6 @@ offset_left = 772.0
 offset_top = 92.0
 offset_right = 1086.0
 offset_bottom = 648.0
-theme_override_colors/font_color = Color(0.23, 0.25, 0.2, 1)
 theme_override_font_sizes/font_size = 18
 text = "ОРИЕНТИРЫ
 
@@ -428,7 +168,6 @@ offset_left = 194.0
 offset_top = 655.0
 offset_right = 359.0
 offset_bottom = 678.0
-theme_override_colors/font_color = Color(0.38, 0.35, 0.26, 1)
 theme_override_font_sizes/font_size = 16
 text = "M  —  закрыть карту"
 
@@ -468,9 +207,7 @@ offset_left = 325.0
 offset_top = 180.0
 offset_right = 955.0
 offset_bottom = 480.0
-theme_override_colors/font_color = Color(0.16, 0.18, 0.14, 1)
 theme_override_font_sizes/font_size = 26
-theme_override_styles/normal = SubResource("StyleBoxFlat_ttflf")
 
 [node name="box_panel" type="Label" parent="." unique_id=283137938]
 visible = false
@@ -479,9 +216,7 @@ offset_left = 325.0
 offset_top = 145.0
 offset_right = 955.0
 offset_bottom = 545.0
-theme_override_colors/font_color = Color(0.16, 0.18, 0.14, 1)
 theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_prp0k")
 autowrap_mode = 3
 
 [node name="Menu" type="PanelContainer" parent="." unique_id=1095872902]
@@ -491,7 +226,6 @@ offset_left = 365.0
 offset_top = 105.0
 offset_right = 915.0
 offset_bottom = 615.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_dtbhd")
 
 [node name="Column" type="VBoxContainer" parent="Menu" unique_id=478987861]
 layout_mode = 2
@@ -499,13 +233,11 @@ theme_override_constants/separation = 10
 
 [node name="title" type="Label" parent="Menu/Column" unique_id=1688972095]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.2, 0.23, 0.18, 1)
 theme_override_font_sizes/font_size = 30
 horizontal_alignment = 1
 
 [node name="status" type="Label" parent="Menu/Column" unique_id=1393185187]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.28, 0.27, 0.21, 1)
 theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 autowrap_mode = 3

@@ -27,7 +27,7 @@ const SCHEMA := {
 var game
 var exchange_path := "user://rowing_tuning_exchange.json"
 const PROFILE_NAMES := ["Основной", "Проба 1", "Проба 2"]
-const INK := Color(0.13, 0.17, 0.16)
+const INK := Color("fff4d8")
 var _rows := {}
 var _title: Label
 var _diagnostics: Label
@@ -47,7 +47,7 @@ func setup_panel() -> void:
 	game.tuning_panel = Label.new()
 	game.tuning_panel.size = Vector2(880, 610)
 	game.tuning_panel.add_theme_color_override("font_color", Color(0.12, 0.15, 0.13))
-	game.tuning_panel.add_theme_stylebox_override("normal", game._ui_system._panel_style(Color(0.94, 0.89, 0.76, 0.98), Color(0.50, 0.40, 0.27), 12))
+	game.tuning_panel.add_theme_stylebox_override("normal", game.ui_root.theme.get_stylebox("panel", "Panel"))
 	game.tuning_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	game.tuning_panel.visible = false
 	game.ui_root.add_child(game.tuning_panel)
