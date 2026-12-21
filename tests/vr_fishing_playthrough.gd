@@ -34,6 +34,27 @@ func run() -> void:
 	for i in 3: fishing.gesture_cast(direction * 4.0, 0.016)
 	check(game.state == "casting" and game.vr_cast_velocity.dot(direction) > 0, "button-free cast")
 	game._end_attempt("")
+	for velocity in [Vector3(5,-1,0), Vector3(-3,4,-6), Vector3(1,21,-4)]:
+		for hz in [30, 72, 90, 120]:
+			fishing.reset()
+			for i in 32: fishing.gesture_cast(Vector3.ZERO,0.01)
+			var axis: Vector3 = velocity.slide(Vector3.UP).normalized()
+			for i in 10: fishing.gesture_cast(-axis * 2.0,0.01)
+			for i in 10:
+				fishing.gesture_cast(velocity,0.01)
+				if game.state == "casting": break
+			check(game.state == "casting" and game.vr_cast_velocity.is_equal_approx(velocity), "unchanged release vector")
+			game.bobber.global_position = Vector3(45,3,-25)
+			var start: Vector3 = game.bobber.global_position
+			var frames := int(hz / 3)
+			for i in frames: game._session_system._update_fishing(1.0 / hz)
+			var t: float = float(frames) / hz
+			var expected: Vector3 = start + velocity * t + Vector3.DOWN * 4.905 * t * t
+			check(game.bobber.global_position.distance_to(expected) < 0.001, "ballistic position at %d Hz" % hz)
+			if velocity.y > 20:
+				game._session_system._update_fishing(3.0)
+				check(game.state == "casting", "high cast is not cut off")
+			game._end_attempt("")
 	var distances := []
 	for speed in [3.0, 8.0]:
 		game._update_vr_trigger(0.9)

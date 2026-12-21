@@ -22,8 +22,11 @@ func gesture_cast(velocity: Vector3, delta: float) -> void:
 		stable_time += delta
 		return
 	if cast_window <= 0.0:
-		cast_axis = (-game.camera.global_basis.z).slide(Vector3.UP).normalized()
-		if velocity.dot(cast_axis) > -0.75: return
+		var horizontal := velocity.slide(Vector3.UP)
+		if horizontal.length() < 0.75: return
+		# Reject a forward reach as preparation. Gaze never steers the release.
+		if horizontal.normalized().dot(-game.camera.global_basis.z) > 0.45: return
+		cast_axis = -horizontal.normalized()
 		cast_window = 0.85
 	cast_window -= delta
 	var speed := velocity.dot(cast_axis)
@@ -33,10 +36,7 @@ func gesture_cast(velocity: Vector3, delta: float) -> void:
 	elif backswing >= 0.14:
 		forward_travel += speed * delta
 		if speed >= 1.65 and forward_travel >= 0.16 and speed > velocity.slide(Vector3.UP).length() * 0.6:
-			var impulse := velocity.slide(Vector3.UP) * 1.25
-			impulse.y = clampf(velocity.y + speed * 0.42, 2.2, 8.0)
-			clear_gesture()
-			launch(impulse)
+			launch(velocity)
 			return
 	if cast_window <= 0: clear_gesture()
 
@@ -218,15 +218,16 @@ func _update_motion(hand: Vector3, delta: float):
 	var v := Vector3.ZERO
 	if had_hand and delta > 0 and delta < 0.1:
 		v = game.xr_origin.global_basis * (tip - previous_tip) / delta
+	var sample_jump := tip.distance_to(previous_tip)
 	previous_tip = tip
 	if game.state == "idle":
-		if not had_hand or delta <= 0 or delta >= 0.1 or v.length() > 25:
+		if not had_hand or delta <= 0 or delta >= 0.1 or not v.is_finite() or sample_jump > 1.5:
 			clear_gesture()
 			swing = Vector3.ZERO
 			float_velocity = Vector3.ZERO
 			game.bobber.global_position = game.rod_tip.global_position + Vector3.DOWN * 0.32
 		else:
-			swing = swing.lerp(v.limit_length(20), 1.0 - exp(-45.0 * delta))
+			swing = v
 			hanging_float()
 			float_velocity = (float_velocity + Vector3.DOWN * 9.81 * delta) * exp(-1.6 * delta)
 			var offset: Vector3 = game.bobber.global_position + float_velocity * delta - game.rod_tip.global_position
@@ -259,7 +260,7 @@ func launch(velocity: Vector3) -> bool:
 	if not game.rod_mode or game.state != "idle" or not game.riding: return false
 	hanging_float()
 	var start: Vector3 = game.bobber.global_position
-	game.vr_cast_velocity = velocity.limit_length(20.0)
+	game.vr_cast_velocity = velocity
 	game.vr_ballistic_cast = true
 	game._fishing_action()
 	if game.state != "casting":

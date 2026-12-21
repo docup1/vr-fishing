@@ -63,37 +63,53 @@ func update(delta: float) -> void:
 	game._update_fishing_visuals()
 	game._update_ui()
 
+const GRAVITY := Vector3.DOWN * 9.81
+
+func _advance_float(delta: float) -> void:
+	# Exact constant-acceleration motion. Subdivide only to locate first contact.
+	var remaining := delta
+	while remaining > 0.0000001:
+		var step := minf(remaining, 1.0 / 120.0)
+		remaining -= step
+		var start: Vector3 = game.bobber.global_position
+		var velocity: Vector3 = game.vr_cast_velocity
+		var point := start + velocity * step + GRAVITY * (0.5 * step * step)
+		game.cast_elapsed += step
+		game.vr_cast_velocity = velocity + GRAVITY * step
+		game.bobber.global_position = point
+		var local: Vector3 = game.boat_hull.to_local(point)
+		if game.vr_cast_velocity.y > 0.0: continue
+		if absf(local.x) < 0.76 and absf(local.z) < 1.95 and local.y < 0.48:
+			game._end_attempt("Поплавок в лодке")
+			return
+		if point.y > game._water_height(point.x,point.z) + 0.16: continue
+		var lo := 0.0
+		var hi := step
+		for i in 10:
+			var t := (lo + hi) * 0.5
+			var sample := start + velocity * t + GRAVITY * (0.5 * t * t)
+			if sample.y > game._water_height(sample.x,sample.z) + 0.16: lo = t
+			else: hi = t
+		point = start + velocity * hi + GRAVITY * (0.5 * hi * hi)
+		point.y = game._water_height(point.x,point.z) + 0.16
+		game.bobber.global_position = point
+		if not game._shore_system.is_fishable_water(point):
+			game._end_attempt("Поплавок попал на берег. Забрось в воду.")
+			return
+		game.fishing_center = point
+		var direction: Vector3 = (point - game.boat.global_position).slide(Vector3.UP).normalized()
+		game.fishing_forward = direction
+		game.fishing_right = Vector3(-direction.z,0,direction.x)
+		game._fishing_system.select_fish()
+		game.vr_ballistic_cast = false
+		game.state = "waiting"
+		return
+
 func _update_fishing(delta: float) -> void:
 	match game.state:
 		"casting":
 			if game.vr_active and game.vr_ballistic_cast:
-				var remaining := minf(delta, 0.1)
-				while remaining > 0.000001:
-					var step := minf(remaining, 1.0 / 120.0)
-					remaining -= step
-					game.cast_elapsed += step
-					game.vr_cast_velocity += Vector3.DOWN * 9.81 * step
-					game.vr_cast_velocity *= exp(-0.15 * step)
-					game.bobber.global_position += game.vr_cast_velocity * step
-				var local: Vector3 = game.boat_hull.to_local(game.bobber.global_position)
-				if absf(local.x) < 0.76 and absf(local.z) < 1.95 and local.y < 0.48 and game.vr_cast_velocity.y <= 0.0:
-					game._end_attempt("Поплавок в лодке")
-					return
-				var water_y: float = game._water_height(game.bobber.global_position.x, game.bobber.global_position.z)
-				if game.bobber.global_position.y <= water_y + 0.16 and game.cast_elapsed > 0.08:
-					if not game._shore_system.is_fishable_water(game.bobber.global_position):
-						game._end_attempt("Поплавок попал на берег. Забрось в воду.")
-					else:
-						game.fishing_center = game.bobber.global_position
-						var direction: Vector3 = (game.fishing_center - game.boat.global_position).slide(Vector3.UP).normalized()
-						game.fishing_forward = direction
-						game.fishing_right = Vector3(-direction.z,0,direction.x)
-						game._fishing_system.select_fish()
-						game.bobber.global_position.y = water_y + 0.16
-						game.vr_ballistic_cast = false
-						game.state = "waiting"
-				elif game.cast_elapsed > 3.0:
-					game._end_attempt("Поплавок не достиг воды.")
+				_advance_float(delta)
 			else:
 				game.cast_elapsed = minf(game.cast_elapsed + delta, game.CAST_DURATION)
 				var t: float = game.cast_elapsed / game.CAST_DURATION
