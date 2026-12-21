@@ -1,6 +1,7 @@
 extends RefCounted
 
 var game
+var lake_view: Camera3D
 var root: Control
 var title: Label
 var status: Label
@@ -26,6 +27,12 @@ func _init(owner):
 
 func build():
 	root = game.ui_root.get_node("Menu")
+	if not game.vr_active and not game.rokid_mode:
+		lake_view = Camera3D.new()
+		lake_view.name = "TitleView"
+		game.add_child(lake_view)
+		lake_view.global_position = game.BOAT_MOORING + Vector3(7, 2.4, -5)
+		lake_view.look_at(game.BOAT_MOORING + Vector3(-3, 0.9, 3))
 	title = root.get_node("Column/title")
 	status = root.get_node("Column/status")
 	controller_guide = root.get_node("Column/controller_guide")
@@ -50,6 +57,7 @@ func open(next_mode: String):
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	game._position_vr_ui()
 	mode = next_mode
+	if is_instance_valid(lake_view): lake_view.current = mode == "main"
 	confirmation = ""
 	selection = 0
 	if game.box_open: game._toggle_catch_box()
@@ -76,6 +84,7 @@ func open(next_mode: String):
 
 func close():
 	game.get_tree().paused = false
+	game.camera.current = true
 	if root.visible and game.vr_active:
 		game.xr_origin.transform = origin_before_menu
 		game._boat_system.align_land_view()
@@ -153,6 +162,8 @@ func _refit() -> void:
 	if not is_instance_valid(root) or not root.visible: return
 	root.reset_size()
 	game._ui_system.fit_modal(root)
+	if mode == "main" and is_instance_valid(lake_view) and game.ui_root.size.x > 1000:
+		root.position.x = game.ui_root.size.x * 0.06
 
 func move_selection(step: int):
 	if buttons.is_empty(): return

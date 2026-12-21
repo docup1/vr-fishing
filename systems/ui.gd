@@ -76,7 +76,7 @@ func style_button(button: Button) -> void:
 
 func _skin() -> void:
 	shade = ColorRect.new()
-	shade.color = Color("06192896")
+	shade.color = Color("06192875")
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	game.ui_root.add_child(shade)
 	game.ui_root.move_child(shade, 0)
