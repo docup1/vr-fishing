@@ -2,6 +2,11 @@ extends RefCounted
 
 const MapMarker = preload("res://map_marker.gd")
 var game
+const INK := Color("102b35")
+const PAPER := Color("fff4d8")
+const GOLD := Color("ffd075")
+const MINT := Color("99dfca")
+var shade: ColorRect
 var dialogue_mouse_active := false
 var dialogue_previous_mouse_mode := Input.MOUSE_MODE_VISIBLE
 
@@ -45,6 +50,7 @@ func _build_ui() -> void:
 	for key in "hud_background hud_title hud prompt_background prompt info_background info overlay_background overlay bar progress_title map_background map_title map_legend map_footer map_viewport map_image map_marker box_panel sleep_panel".split(" "):
 		game.set(key, game.ui_root.get_node(key))
 	if game.vr_active:
+		game._interaction_ui.setup_anchor()
 		var hints = preload("res://systems/quest_hints.gd").new()
 		hints.game = game
 		game.ui_root.add_child(hints)
@@ -52,6 +58,7 @@ func _build_ui() -> void:
 		var button = game.ui_root.get_node("Answer"+str(i))
 		button.pressed.connect(game._choose_dialogue.bind(i))
 		game.dialogue_buttons.append(button)
+	_skin()
 	game.map_camera = game.map_viewport.get_node("map_camera")
 	game.map_camera.size = game.world_definition.map_extent
 	game.map_camera.position = Vector3(game.world_definition.map_center.x,120,game.world_definition.map_center.y)
@@ -60,6 +67,46 @@ func _build_ui() -> void:
 	game.map_marker.map_camera = game.map_camera
 	for zone in game.ZONES: game.map_marker.zone_centers.append(zone.center)
 	_layout_ui()
+
+func style_button(button: Button) -> void:
+	for state in ["normal", "disabled", "hover", "focus", "pressed"]:
+		var active: bool = state in ["hover", "focus", "pressed"]
+		var fill := GOLD if active else Color("23515a")
+		if state == "disabled": fill = Color("193740")
+		if state == "pressed": fill = MINT
+		var style := _panel_style(fill, GOLD if active else Color("47747a"), 9)
+		style.shadow_size = 0
+		if active: style.border_width_left = 6
+		button.add_theme_stylebox_override(state, style)
+		var key: String = "font_color" if state == "normal" else "font_" + state + "_color"
+		button.add_theme_color_override(key, INK if active else (Color("a7baba") if state == "disabled" else PAPER))
+	button.add_theme_color_override("font_hover_pressed_color", INK)
+	button.add_theme_font_size_override("font_size", 21 if game.vr_active else 19)
+
+func _skin() -> void:
+	shade = ColorRect.new()
+	shade.color = Color("06192896")
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	game.ui_root.add_child(shade)
+	game.ui_root.move_child(shade, 0)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for panel in [game.hud_background, game.prompt_background, game.info_background, game.overlay_background, game.map_background, game.sleep_panel, game.box_panel, game.ui_root.get_node("Menu")]:
+		var style := _panel_style(Color("102b35f7"), Color("528080"), 16)
+		style.border_width_top = 3
+		style.border_color = GOLD if panel in [game.overlay_background, game.info_background, game.ui_root.get_node("Menu")] else MINT
+		if panel is PanelContainer: style.set_content_margin_all(24)
+		if panel is Label: style.set_content_margin_all(16)
+		panel.add_theme_stylebox_override("normal" if panel is Label else "panel", style)
+	for label in [game.hud, game.prompt, game.info, game.overlay, game.map_legend, game.map_footer, game.sleep_panel, game.box_panel, game.ui_root.get_node("Menu/Column/status")]:
+		label.add_theme_color_override("font_color", PAPER)
+	for label in [game.hud_title, game.map_title, game.ui_root.get_node("Menu/Column/title")]:
+		label.add_theme_color_override("font_color", GOLD)
+	for button in game.dialogue_buttons: style_button(button)
+	game.bar.add_theme_stylebox_override("background", _panel_style(INK, INK))
+	game.bar.add_theme_stylebox_override("fill", _panel_style(MINT, MINT))
+	game.progress_title.add_theme_color_override("font_color", PAPER)
+	game.progress_title.add_theme_color_override("font_outline_color", INK)
+	game.progress_title.add_theme_constant_override("outline_size", 6)
 
 func _panel_style(color: Color, border: Color, radius: int = 10) -> StyleBoxFlat:
 	var style = StyleBoxFlat.new()
@@ -108,7 +155,7 @@ func _layout_ui() -> void:
 	var vr_boat_hud: bool = game.vr_active and game.riding
 	game.prompt.add_theme_font_size_override("font_size", 16 if vr_boat_hud else (14 if small_screen else 18))
 	game.hud.add_theme_font_size_override("font_size", 15 if small_screen else 19)
-	game.overlay.add_theme_font_size_override("font_size", 16 if small_screen else 21)
+	game.overlay.add_theme_font_size_override("font_size", 16 if small_screen else (23 if game.vr_active else 21))
 	game.info.add_theme_font_size_override("font_size", 15 if small_screen else 18)
 	var hud_width = minf(460.0, screen.x - margin * 2.0)
 	game.hud_background.position = Vector2(margin, margin)
@@ -145,7 +192,7 @@ func _layout_ui() -> void:
 	game.progress_title.size = Vector2(progress_width, 20)
 	var dialogue = game.state == "dialogue"
 	var panel_width = minf(960.0 if dialogue else 860.0, screen.x - margin * 2.0)
-	var panel_height = minf(280.0, screen.y - margin * 2.0) if dialogue else minf(390.0, screen.y - margin * 2.0)
+	var panel_height = minf(280.0 if game.vr_active else 210.0, screen.y - margin * 2.0) if dialogue else minf(390.0, screen.y - margin * 2.0)
 	var panel_y = screen.y - panel_height - margin if dialogue else (screen.y - panel_height) * 0.5
 	game.overlay_background.position = Vector2((screen.x - panel_width) * 0.5, panel_y)
 	game.overlay_background.size = Vector2(panel_width, panel_height)
@@ -168,6 +215,8 @@ func _layout_ui() -> void:
 
 func _update_ui() -> void:
 	_layout_ui()
+	game._interaction_ui.sync_anchor()
+	shade.visible = game.book_open or game.map_open
 	var dialogue_open = game.state == "dialogue"
 	if not game.vr_active or game.vr_simulator:
 		if dialogue_open and not dialogue_mouse_active:
@@ -179,7 +228,7 @@ func _update_ui() -> void:
 			dialogue_mouse_active = false
 	for button in game.dialogue_buttons: button.visible = false
 	var total_minutes = int(game.clock_minutes) % (24 * 60)
-	game.hud.text = "%02d:%02d     Энергия  %d / 100\nИстория  %d / %d     Главари  %d / %d     Улов  %d" % [total_minutes / 60, total_minutes % 60, int(game.energy), game._story_count(), game._story_total(), game.caught_bosses.size(), game.ZONES.size(), game.pending_fish.size()]
+	game.hud.text = "%02d:%02d     Энергия  %d%%\nИстории  %d/%d    Главари  %d/%d    Улов  %d" % [total_minutes / 60, total_minutes % 60, int(game.energy), game._story_count(), game._story_total(), game.caught_bosses.size(), game.ZONES.size(), game.pending_fish.size()]
 	if game.vr_active:
 		game.hud_background.size = Vector2(225, 64)
 		game.hud_title.text = ""
@@ -187,7 +236,7 @@ func _update_ui() -> void:
 		game.hud.size = Vector2(190,36)
 		game.hud.add_theme_font_size_override("font_size",24)
 		game.hud.text = "Энергия   %d%%" % ceili(game.energy)
-		game.hud.add_theme_color_override("font_color", Color("922822") if game.energy <= 10 else (Color("875312") if game.energy <= 30 else Color("183c34")))
+		game.hud.add_theme_color_override("font_color", Color("ff9887") if game.energy <= 10 else (GOLD if game.energy <= 30 else MINT))
 	game.info.text = game.message
 	game.info.visible = not game.message.is_empty() and game.state != "dialogue" and not game.book_open and not game.map_open
 	game.info_background.visible = game.info.visible
@@ -199,11 +248,11 @@ func _update_ui() -> void:
 	game.fish_model.visible = game.current_type not in ["boss", "rescue"] or (game.current_type == "rescue" and game.story_flags.get("rescue_freed", false))
 	game.boss_model.visible = game.current_type == "boss"
 	game.rescue_cage.visible = game.current_type == "rescue" and not game.story_flags.get("rescue_freed", false)
-	game.prompt.visible = game.state != "dialogue" and not game.map_open
+	game.prompt.visible = game.state != "dialogue" and not game.map_open and not game.book_open
 	game.prompt_background.visible = game.prompt.visible
-	game.hud.visible = not game.map_open
-	game.hud_title.visible = not game.map_open
-	game.hud_background.visible = not game.map_open
+	game.hud.visible = not (game.map_open or game.book_open or dialogue_open)
+	game.hud_title.visible = game.hud.visible and not game.vr_active
+	game.hud_background.visible = game.hud.visible
 	game.overlay.visible = game.book_open or game.state == "dialogue"
 	game.overlay_background.visible = game.overlay.visible
 	game.map_background.visible = game.map_open

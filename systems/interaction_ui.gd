@@ -31,10 +31,44 @@ func show_contents() -> void:
 
 func _init(owner): game = owner
 
+var anchor: Node3D
+var last_context := ""
+
+func setup_anchor() -> void:
+	anchor = Node3D.new()
+	anchor.name = "WorldInterface"
+	game.add_child(anchor)
+	game.fish_display.reparent(anchor, false)
+	if is_instance_valid(game.vr_ui_screen):
+		game.vr_ui_screen.reparent(anchor, false)
+	position_vr_ui()
+
+func sync_anchor() -> void:
+	if not is_instance_valid(anchor): return
+	var context := "boat" if game.riding else "land"
+	if game.state == "dialogue": context = "dialogue"
+	elif game.map_open: context = "map"
+	elif game.book_open: context = "book"
+	elif game.sleep_open: context = "sleep"
+	elif game.box_open: context = "box"
+	elif game.tuning_open: context = "tuning"
+	if context != last_context:
+		last_context = context
+		position_vr_ui()
+
 func position_vr_ui() -> void:
-	if not is_instance_valid(game.vr_ui_screen) or not is_instance_valid(game.camera): return
-	# Camera-local placement stays stable through late OpenXR pose updates.
-	game.vr_ui_screen.transform = Transform3D(Basis.IDENTITY, Vector3(0, -0.07, -game.ui_distance))
+	if not is_instance_valid(anchor): return
+	# Follow locomotion only. A conversation stays at its original world pose.
+	var parent: Node3D = game if game.state == "dialogue" else game.player
+	if anchor.get_parent() != parent: anchor.reparent(parent, false)
+	anchor.global_transform = game.camera.global_transform.orthonormalized()
+	if is_instance_valid(game.vr_ui_screen):
+		game.vr_ui_screen.position = Vector3(0, -0.07, -game.ui_distance)
+		var ratio: float = game.ui_distance / 2.0
+		game.fish_display.position.z = -game.ui_distance
+		game.fish_display.scale = Vector3.ONE * ratio
+		game._world_system.catch_height = 0.45 * ratio
+		game.fish_display.position.y = game._world_system.catch_height
 
 var alarm_ready := false
 

@@ -24,6 +24,11 @@ func build():
 	status = root.get_node("Column/status")
 	controller_guide = root.get_node("Column/controller_guide")
 	root.visible = false
+	# Keep UI and XR input alive when physics and world animations pause.
+	game.process_mode = Node.PROCESS_MODE_ALWAYS
+	for child in game.get_children():
+		if child == game.player or child is CanvasLayer or child is SubViewport: continue
+		if child is Node3D: child.process_mode = Node.PROCESS_MODE_PAUSABLE
 
 func show_main():
 	open("main")
@@ -56,14 +61,21 @@ func open(next_mode: String):
 	# Controllers continue moving while gameplay is paused. Discard old hand
 	# samples so resuming cannot turn that movement into a cast or hook.
 	game._vr_fishing_system.reset()
+	game.get_tree().paused = true
 	root.visible = true
+	game._ui_system.shade.visible = true
+	game.fish_display.visible = false
+	game._position_vr_ui()
 	rebuild()
 
 func close():
+	game.get_tree().paused = false
 	if root.visible and game.vr_active:
 		game.xr_origin.transform = origin_before_menu
 		game._boat_system.align_land_view()
 	root.visible = false
+	game._interaction_ui.last_context = ""
+	game._update_ui()
 	mode = ""
 	confirmation = ""
 	Input.mouse_mode = old_mouse_mode
@@ -99,7 +111,7 @@ func rebuild():
 		status.text = "Схема контроллеров и действия в игре"
 		entries = [["Назад", "controls_back"]]
 	elif mode == "main":
-		title.text = "РЫБАЦКИЙ ДНЕВНИК"
+		title.text = "Рыбацкий дневник"
 		var save_status: String = game._save_system.inspect_save().status
 		status.text = "Сохранение повреждено. Файл сохранён." if save_status == "invalid" else ("Сохранение создано более новой версией игры." if save_status == "incompatible" else "Тихое озеро ждёт вас")
 		entries = [["Продолжить", "continue"], ["Новая игра", "new"], ["Управление", "controls"], ["Настройки", "settings"], ["Выход", "quit"]]
@@ -115,15 +127,7 @@ func rebuild():
 		var button := Button.new()
 		button.text = item[0]
 		button.custom_minimum_size = Vector2(0, 49)
-		button.add_theme_font_size_override("font_size", 21)
-		button.add_theme_color_override("font_color", Color(0.16, 0.19, 0.16))
-		button.add_theme_color_override("font_hover_color", Color(0.16, 0.19, 0.16))
-		button.add_theme_color_override("font_focus_color", Color(0.16, 0.19, 0.16))
-		button.add_theme_color_override("font_pressed_color", Color(0.16, 0.19, 0.16))
-		button.add_theme_color_override("font_disabled_color", Color(0.45, 0.47, 0.43))
-		button.add_theme_stylebox_override("normal", game._ui_system._panel_style(Color(0.78, 0.82, 0.69), Color(0.42, 0.48, 0.35), 10))
-		button.add_theme_stylebox_override("hover", game._ui_system._panel_style(Color(0.93, 0.82, 0.58), Color(0.55, 0.42, 0.25), 10))
-		button.add_theme_stylebox_override("focus", game._ui_system._panel_style(Color(0.93, 0.82, 0.58), Color(0.55, 0.42, 0.25), 10))
+		game._ui_system.style_button(button)
 		if item[1] == "continue" and game._save_system.inspect_save().status != "valid": button.disabled = true
 		button.pressed.connect(perform.bind(item[1]))
 		column.add_child(button)
@@ -131,6 +135,12 @@ func rebuild():
 	if selection >= buttons.size(): selection = 0
 	if buttons[selection].disabled and buttons.size() > 1: selection = 1
 	buttons[selection].grab_focus()
+	root.reset_size()
+	game._ui_system.fit_modal(root)
+	_refit.call_deferred()
+
+func _refit() -> void:
+	if not is_instance_valid(root) or not root.visible: return
 	root.reset_size()
 	game._ui_system.fit_modal(root)
 

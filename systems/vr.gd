@@ -487,6 +487,8 @@ func _turn_vr(axis: float, delta: float) -> void:
 	game.xr_origin.rotate_y(-signf(axis) * strength * game.VR_TURN_SPEED * delta)
 	var head_delta = head_position - game.camera.global_position
 	game.xr_origin.global_position += Vector3(head_delta.x, 0, head_delta.z)
+	if game.state != "dialogue" and is_instance_valid(game._interaction_ui.anchor):
+		game._interaction_ui.anchor.global_transform = Transform3D(Basis(Vector3.UP, -signf(axis) * strength * game.VR_TURN_SPEED * delta), head_position) * Transform3D(Basis.IDENTITY, -head_position) * game._interaction_ui.anchor.global_transform
 
 func _movement_input() -> Vector2:
 	if game.vr_simulator:

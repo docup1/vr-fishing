@@ -54,7 +54,15 @@ func run_test() -> void:
 	check(game.vr_ui_viewport != null and game.find_child("PixelArtRenderer", true, false) == null, "stereo UI without pixel viewport")
 	game._position_vr_ui()
 	var to_head: Vector3 = (game.camera.global_position - game.vr_ui_screen.global_position).normalized()
-	check(game.vr_ui_screen.get_parent() == game.camera, "UI follows late headset poses")
+	var old_pose: Transform3D = game.camera.transform
+	var panel_pose: Transform3D = game.vr_ui_screen.global_transform
+	var catch_pose: Transform3D = game.fish_display.global_transform
+	game.camera.rotate_y(0.7)
+	game.camera.position.x += 0.18
+	game._interaction_ui.sync_anchor()
+	check(game.vr_ui_screen.global_transform.is_equal_approx(panel_pose), "panel stays in space on head movement")
+	check(game.fish_display.global_transform.is_equal_approx(catch_pose), "catch stays in space on head movement")
+	game.camera.transform = old_pose
 	check(game.vr_ui_screen.global_basis.z.dot(to_head) > 0.99, "VR menu front faces the headset")
 	var watch = game.hand_visuals[0].find_child("WristWatch", true, false) as Node3D
 	check(watch != null and watch.get_parent() is BoneAttachment3D and watch.get_parent().bone_name == "Wrist_L", "watch follows the animated wrist")
