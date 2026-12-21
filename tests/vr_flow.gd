@@ -266,6 +266,16 @@ func run_test() -> void:
 	game.current_dialogue_id = "other"
 	game._narrative_system.start("other")
 	game.current_fish = "Test"
+	game._update_ui()
+	var speech_pose: Transform3D = game.vr_ui_screen.global_transform
+	var fish_pose: Transform3D = game.fish_display.global_transform
+	var head_pose: Transform3D = game.camera.transform
+	game.camera.rotate_y(-0.45)
+	game.camera.position.z += 0.1
+	game._update_ui()
+	check(game.vr_ui_screen.global_transform.is_equal_approx(speech_pose), "dialogue stays in space")
+	check(game.fish_display.global_transform.is_equal_approx(fish_pose), "speaking fish stays in space")
+	game.camera.transform = head_pose
 	game._on_vr_right_button("by_button")
 	check(game.state == "idle" and game.pending_fish.size() == 1, "B keeps fish")
 	for i in range(6): game.pending_fish.append({"name": "Вид %d" % i, "type": "other"})

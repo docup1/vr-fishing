@@ -33,6 +33,7 @@ func actions() -> Array:
 	for i in 2:
 		if game._interaction_ui.near_lid(i): return [["L" if i == 0 else "R","grip","Открыть ящик"]]
 	if game.rod_mode:
+		if game.state in ["waiting", "casting", "reeling"]: return []
 		var hand := "R" if game.vr_rod_hand == 1 else "L"
 		if game.state in ["bite","reeling"]:
 			return [["L" if hand == "R" else "R","grip","Зажать у катушки" if game.state == "bite" else "Держать и крутить"]]

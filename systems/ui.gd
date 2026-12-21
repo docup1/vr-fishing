@@ -243,11 +243,20 @@ func _update_ui() -> void:
 			game.prompt.text = action + "   [E]"
 			game.prompt.add_theme_color_override("font_outline_color", INK)
 			game.prompt.add_theme_constant_override("outline_size", 6)
-			game.prompt.visible = true
+			var target: Vector3 = game.boat.global_position + Vector3.UP * 0.8
+			if action == "Читать": target = game.world_definition.book_position
+			elif action == "Отдохнуть": target = game.world_definition.bed_position + Vector3.UP * 0.55
+			if game.camera.is_position_in_frustum(target):
+				var point: Vector2 = game.camera.unproject_position(target)
+				var extent: Vector2 = game.get_viewport().get_visible_rect().size
+				var center := point.clamp(Vector2(120,60), extent - Vector2(120,30))
+				game.prompt.position = center - game.prompt.size * 0.5 - Vector2(0,30)
+				game.prompt.visible = true
 	if clear_view and not game.vr_active and Input.is_physical_key_pressed(KEY_T):
 		var minutes := posmod(int(game.clock_minutes), 1440)
 		game.prompt.add_theme_color_override("font_outline_color", INK)
 		game.prompt.add_theme_constant_override("outline_size", 6)
+		game.prompt.position = game.prompt_background.position + Vector2(14,12)
 		game.prompt.text = "%02d:%02d    ·    Энергия %d%%" % [minutes / 60, minutes % 60, ceili(game.energy)]
 		game.prompt.visible = true
 	if not game.vr_active: game.rod.visible = game.riding and (clear_view or game.state in ["casting","waiting","bite","reeling"])
