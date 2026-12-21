@@ -90,11 +90,17 @@ func _has_collision_shape(node: Node) -> bool:
 	return false
 
 
+var tinted_meshes := {}
+
 func tint_surface(root: Node3D, material_name: String, tint: Color) -> void:
 	for mesh in root.find_children("*", "MeshInstance3D", true, false):
 		for index in mesh.mesh.get_surface_count():
 			var source: Material = mesh.get_active_material(index)
 			if not source is StandardMaterial3D or source.resource_name != material_name: continue
+			var key := str(mesh.mesh.get_instance_id()) + material_name + tint.to_html()
+			if tinted_meshes.has(key):
+				mesh.mesh = tinted_meshes[key]
+				continue
 			var copy := source.duplicate() as StandardMaterial3D
 			copy.albedo_color = tint
 			if material_name == "Material.005":
@@ -102,6 +108,7 @@ func tint_surface(root: Node3D, material_name: String, tint: Color) -> void:
 				copy.roughness = 0.86
 			mesh.mesh = mesh.mesh.duplicate()
 			mesh.mesh.surface_set_material(index, copy)
+			tinted_meshes[key] = mesh.mesh
 
 var authored_rod := Transform3D.IDENTITY
 var catch_height := 0.45
@@ -116,6 +123,10 @@ func _build_world() -> void:
 	game.boat_hull = game.boat.get_node("Hull")
 	game.home_light = game.get_node("CabinLight")
 	game.sunlight = game.get_node("Sun")
+	if default_lake:
+		game.sunlight.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		game.sunlight.directional_shadow_max_distance = 32.0
+		game.sunlight.directional_shadow_fade_start = 0.72
 	game.scene_environment = game.get_node("Environment").environment
 	game.scene_sky = game.scene_environment.sky
 	game.day_sky_material = game.scene_sky.sky_material
@@ -405,6 +416,8 @@ func _refresh_collection() -> void:
 		fish.scale *= factor
 		fish.position = (fish.position - bounds.get_center()) * factor
 		fish.position.z -= bounds.size.z * factor * 0.5
+		for mesh in fish.find_children("*", "MeshInstance3D", true, false):
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		fish.add_to_group("collection_fish")
 
 func _water_height(x: float, z: float) -> float:
