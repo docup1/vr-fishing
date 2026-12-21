@@ -72,6 +72,7 @@ var rod: Node3D
 var fish_model: Node3D
 var boss_model: Node3D
 var rescue_cage: Node3D
+var rescue_signal: Node3D
 var rescue_blessing_light: OmniLight3D
 var rescue_blessing_tween: Tween
 var sunlight: DirectionalLight3D

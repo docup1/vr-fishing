@@ -146,10 +146,15 @@ func _update_environment() -> void:
 	game.sunlight.light_energy = lerpf(0.2, 1.2, daytime)
 	game.sunlight.light_color = Color(0.58, 0.66, 0.82).lerp(Color(1.0, 0.91, 0.77), daytime)
 	game.home_light.light_energy = lerpf(1.5, 0.35, daytime)
-	var rescue_signal = game.story_flags.get("rescue_ready", false) and not game.story_flags.get("rescue_freed", false) and not game.story_flags.get("ending_complete", false) and daytime < 0.05
-	for beacon in game.beacon_lights:
-		beacon.light_energy = 1.8 + 0.65 * sin(game.water_time * 2.0) if rescue_signal else lerpf(1.4, 0.15, daytime)
 	var hour = fmod(game.clock_minutes, 1440.0) / 60.0
+	var hours: Vector2 = game.world_definition.rescue_hours
+	var in_window: bool = (hour >= hours.x or hour < hours.y) if hours.x > hours.y else (hour >= hours.x and hour < hours.y)
+	var signal_active: bool = game.story_flags.get("rescue_ready", false) and not game.story_flags.get("rescue_freed", false) and not game.story_flags.get("ending_complete", false) and in_window
+	for beacon in game.beacon_lights:
+		beacon.light_energy = lerpf(1.4, 0.15, daytime)
+	if is_instance_valid(game.rescue_signal):
+		game.rescue_signal.visible = signal_active
+		game.rescue_signal.get_node("Light").light_energy = 2.0 + 0.65 * sin(game.water_time * 2.0)
 	if is_instance_valid(game.dobriki_beacon):
 		var revealed = game.story_flags.get("dobriki_clue", false) and (hour >= 22.0 or hour < 6.0)
 		game.dobriki_beacon.visible = revealed

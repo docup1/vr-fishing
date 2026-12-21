@@ -108,7 +108,7 @@ func run():
 	game._interact()
 	check(game.story_flags.get("rescue_ready", false) and game.message.contains("Путь открыт"), "home return announces final trip")
 	game._session_system._update_environment()
-	check(game.beacon_lights[0].light_energy > 1.7, "night lights signal the final trip")
+	check(game.rescue_signal.visible and game.rescue_signal.get_node("Light").light_energy > 1.3, "night signal marks the final trip")
 	game.riding = true
 	game.boat.position = Vector3(-24, 0, -114)
 	game.player.rotation = Vector3.ZERO

@@ -214,6 +214,7 @@ func _bind_lake(water: MeshInstance3D):
 		if site.has_node("Beacon"): game.beacon_lights.append(site.get_node("Beacon"))
 	game.dobriki_beacon = habitats.get_node("moon/MoonLamp")
 	game.dobriki_light = habitats.get_node("moon/Beacon")
+	game.rescue_signal = habitats.get_node("Rescue/Signal")
 	var rescue: Vector3 = habitats.get_node("Rescue").global_position
 	layout.rescue_location = Vector2(rescue.x,rescue.z)
 	fish_models["Рогатый Кузовок"] = "кузовок"

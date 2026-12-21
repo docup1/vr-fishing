@@ -102,7 +102,11 @@ func run():
 	check(game._fishing_system._rescue_available(Vector3(rescue.x,0,rescue.y)), "rescue available at night")
 	game.clock_minutes = 12 * 60
 	check(not game._fishing_system._rescue_available(Vector3(rescue.x,0,rescue.y)), "rescue unavailable in daylight")
+	game._session_system._update_environment()
+	check(not game.rescue_signal.visible, "signal is off in daylight")
 	game.clock_minutes = 23 * 60
+	game._session_system._update_environment()
+	check(game.rescue_signal.visible, "night signal marks the rescue point")
 	game.riding = true
 	game.boat.position = Vector3(rescue.x,0,rescue.y + 5)
 	game.cast_direction_override = Vector3.FORWARD
@@ -114,6 +118,8 @@ func run():
 	check(story.current_node == "open" and not game.story_flags.get("rescue_freed", false), "cage awaits release")
 	answer(0)
 	check(story.current_node == "freedom" and game.story_flags.get("rescue_freed", false), "freeing cage precedes gratitude")
+	game._session_system._update_environment()
+	check(not game.rescue_signal.visible, "signal turns off when the cage opens")
 	var blessing = game.rescue_blessing_tween
 	game.state = "idle"
 	story.current_dialogue = ""

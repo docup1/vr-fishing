@@ -1265,12 +1265,24 @@ emission_energy_multiplier = 1.5
 radial_segments = 24
 rings = 12
 
+[sub_resource type="StandardMaterial3D" id="RescueSignalMaterial"]
+albedo_color = Color(0.55, 0.83, 1, 1)
+emission_enabled = true
+emission = Color(0.35, 0.72, 1, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="SphereMesh" id="RescueSignalMesh"]
+material = SubResource("RescueSignalMaterial")
+radius = 0.22
+height = 0.44
+
 [node name="FishingPrototype" type="Node3D" unique_id=1194016349]
 script = ExtResource("1_0mywm")
 
 [node name="LakeSettings" parent="." unique_id=1214916545 instance=ExtResource("2_7e16v")]
 script = ExtResource("3_yn1fw")
 boat_spawn_yaw_degrees = 180.0
+rescue_hint = "глубокий участок к северу от Старого пирса, с 22:00 до 06:00"
 rescue_required_bosses = PackedStringArray("reeds", "pier", "snags", "willow", "deep", "moon")
 
 [node name="Environment" type="WorldEnvironment" parent="." unique_id=519999028]
@@ -3479,6 +3491,19 @@ transform = Transform3D(-0.0603942, 0, 0.410663, 0, 0.41508, 0, -0.410663, 0, -0
 
 [node name="Rescue" type="Marker3D" parent="Habitats" unique_id=687869385]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -119)
+
+[node name="Signal" type="Node3D" parent="Habitats/Rescue"]
+position = Vector3(0, 0.8, 0)
+visible = false
+
+[node name="Light" type="OmniLight3D" parent="Habitats/Rescue/Signal"]
+light_color = Color(0.55, 0.83, 1, 1)
+light_energy = 2.0
+omni_range = 14.0
+
+[node name="Glow" type="MeshInstance3D" parent="Habitats/Rescue/Signal"]
+mesh = SubResource("RescueSignalMesh")
+cast_shadow = 0
 
 [node name="Shoreline" parent="." instance=ExtResource("coast_scene")]
 
