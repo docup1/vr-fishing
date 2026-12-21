@@ -50,7 +50,6 @@ func update(delta: float) -> void:
 		game.fish_display.position.y = game._world_system.catch_height + 0.035 * sin(game.water_time * 2.0)
 		var active_fish = game.boss_model if game.current_type == "boss" else game.fish_model
 		active_fish.rotation.y = 0.08 * sin(game.water_time * 2.3)
-		active_fish.get_node("Tail").rotation.y = 0.38 * sin(game.water_time * 5.0)
 	if game.message_time > 0.0:
 		game.message_time -= delta
 		if game.message_time <= 0.0: game.message = ""

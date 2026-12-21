@@ -68,8 +68,7 @@ func _update_fishing_visuals() -> void:
 		game.fish_wake.scale = Vector3.ONE * (1.0 + 0.12 * sin(game.fish_time * 4.0))
 		var swim_direction = game.fishing_right * game.fish_velocity.x + game.fishing_forward * game.fish_velocity.y
 		if swim_direction.length_squared() > 0.01:
-			game.swimming_fish.rotation.y = atan2(-swim_direction.z, swim_direction.x)
-		game.swimming_fish.get_node("Tail").rotation.y = 0.45 * sin(game.fish_time * 8.0)
+			game.swimming_fish.rotation.y = atan2(-swim_direction.z, swim_direction.x) + 0.10 * sin(game.fish_time * 8.0)
 		var in_zone = game.fishing_aim.distance_to(game.fish_offset) <= game.ZONE_RADIUS
 		game.zone_material.albedo_color = Color(0.25, 0.95, 0.55, 0.38) if in_zone else Color(0.25, 0.7, 1.0, 0.24)
 		game.zone_ring_material.albedo_color = Color(0.55, 1.0, 0.68) if in_zone else Color(0.54, 0.83, 1.0)

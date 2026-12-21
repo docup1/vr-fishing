@@ -24,4 +24,12 @@ extends Resource
 @export var watch_rotation_degrees := Vector3(90, -90, 0)
 @export var watch_label_position := Vector3(0, 0.040, 0)
 @export var fish_model_scale := 0.35
-@export var fish_model_yaw_degrees := 180.0
+## Most imported fish face +Z. The displayed profile faces +X.
+@export var fish_model_yaw_degrees := 90.0
+@export var fish_yaw_overrides: Dictionary = {
+	"som": 0.0,
+	"безумец": -90.0,
+	"камбала": 180.0,
+}
+## Some models were authored lying flat. Apply this after the yaw.
+@export var fish_pitch_overrides: Dictionary = {"камбала": 90.0}

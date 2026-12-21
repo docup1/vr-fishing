@@ -228,6 +228,8 @@ func _bind_player():
 	game.fish_model = game.fish_display.get_node("Fish1")
 	game.boss_model = game.fish_display.get_node("Boss")
 	game.rescue_cage = game.fish_display.get_node("RescueCage")
+	var captive := game.rescue_cage.get_node("кузовок") as Node3D
+	_align_fish_model(captive, "кузовок")
 	if game.vr_active:
 		game.xr_origin = origin
 		game.camera = eyes
@@ -258,12 +260,22 @@ func _bind_player():
 	game.camera.current = true
 
 func fish_copy(fish_name: String, parent: Node3D) -> Node3D:
-	var template = game.get_node("FishModels").get_node_or_null(str(fish_models.get(fish_name,"Missing")))
+	var model_id := str(fish_models.get(fish_name, "Missing"))
+	var template = game.get_node("FishModels").get_node_or_null(model_id)
 	if not template: return _make_downloaded_fish(parent)
 	var model = template.duplicate()
-	parent.add_child(model)
 	model.position = Vector3.ZERO
+	_align_fish_model(model, model_id)
+	parent.add_child(model)
 	return model
+
+func _align_fish_model(model: Node3D, model_id: String) -> void:
+	var alignment = game.world_definition.model_alignment
+	var yaw := deg_to_rad(float(alignment.fish_yaw_overrides.get(model_id, alignment.fish_model_yaw_degrees)))
+	var pitch := deg_to_rad(float(alignment.fish_pitch_overrides.get(model_id, 0.0)))
+	# Preserve the imported scene and its proportions. Turn the whole instance
+	# so its head points along +X, which is also the swimming direction.
+	model.basis = Basis(Vector3.RIGHT, pitch) * Basis(Vector3.UP, yaw) * model.basis
 
 var shown_fish := ""
 func display_species() -> void:
@@ -271,10 +283,9 @@ func display_species() -> void:
 	shown_fish = game.current_fish
 	for slot in [game.fish_model,game.boss_model,game.swimming_fish]:
 		for child in slot.get_children():
-			if child.name == "Tail": continue
 			if child.has_meta("species"): child.free()
-			elif child is Node3D: child.visible = not fish_models.has(shown_fish)
-		if fish_models.has(shown_fish):
+			elif child is Node3D: child.visible = false
+		if not shown_fish.is_empty():
 			var model := fish_copy(shown_fish,slot)
 			model.set_meta("species",true)
 
