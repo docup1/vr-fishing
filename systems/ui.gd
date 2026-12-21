@@ -331,9 +331,22 @@ func _update_ui() -> void:
 			var prefix = ["A", "B", "X"][index] if game.vr_active else str(index + 1)
 			button.text = choices[index].get("text","") if game.vr_active else "›  %s   %s" % [prefix, choices[index].get("text", "")]
 			button.visible = true
-		speaker.text = str(node.get("speaker", "{fish}")).replace("{fish}", game.current_fish)
-		speaker.size.x = game.overlay.size.x
-		game.overlay.text = "\n\n«%s»" % str(node.get("text", "")).replace("{rescue_hint}", game.world_definition.rescue_hint)
+		speaker.text = str(node.get("speaker", "{fish}")).replace("{fish}", game.current_fish) + ":"
+		game.overlay.text = "«%s»" % str(node.get("text", "")).replace("{rescue_hint}", game.world_definition.rescue_hint)
+		var font: Font = game.overlay.get_theme_font("font")
+		var pixels: int = game.overlay.get_theme_font_size("font_size")
+		speaker.add_theme_font_size_override("font_size", pixels)
+		var prefix_width := ceilf(font.get_string_size(speaker.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x)
+		var gap := ceilf(pixels * 0.35)
+		var available: float = game.overlay_background.size.x - 64.0
+		var line_width := ceilf(font.get_string_size(game.overlay.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x)
+		var body_width := minf(line_width, available - prefix_width - gap)
+		var offset := prefix_width + gap
+		game.overlay.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		game.overlay.size.x = body_width
+		game.overlay.position.x = roundf(game.overlay_background.position.x + (game.overlay_background.size.x - body_width + offset) * 0.5)
+		speaker.position = Vector2(-offset, 0)
+		speaker.size = Vector2(prefix_width, 0)
 	if game.overlay.visible:
 		# Label grows to its wrapped text's minimum size. Grow its paper panel too,
 		# otherwise long dialogue and journal entries spill outside the background.
