@@ -1,6 +1,45 @@
 extends RefCounted
 
 var game
+var cast_axis := Vector3.ZERO
+var backswing := 0.0
+var cast_window := 0.0
+var forward_travel := 0.0
+var stable_time := 0.0
+
+func clear_gesture() -> void:
+	cast_axis = Vector3.ZERO
+	backswing = 0.0
+	forward_travel = 0.0
+	cast_window = 0.0
+	stable_time = 0.0
+
+func gesture_cast(velocity: Vector3, delta: float) -> void:
+	if game.vr_trigger_pressed or game._vr_system.recall_held or game._menu_system.root.visible:
+		clear_gesture()
+		return
+	if stable_time < 0.25:
+		stable_time += delta
+		return
+	if cast_window <= 0.0:
+		cast_axis = (-game.camera.global_basis.z).slide(Vector3.UP).normalized()
+		if velocity.dot(cast_axis) > -0.75: return
+		cast_window = 0.85
+	cast_window -= delta
+	var speed := velocity.dot(cast_axis)
+	if speed < 0:
+		backswing -= speed * delta
+		forward_travel = 0.0
+	elif backswing >= 0.14:
+		forward_travel += speed * delta
+		if speed >= 1.65 and forward_travel >= 0.16 and speed > velocity.slide(Vector3.UP).length() * 0.6:
+			var impulse := velocity.slide(Vector3.UP) * 1.25
+			impulse.y = clampf(velocity.y + speed * 0.42, 2.2, 8.0)
+			clear_gesture()
+			launch(impulse)
+			return
+	if cast_window <= 0: clear_gesture()
+
 var previous_tip := Vector3.ZERO
 var swing := Vector3.ZERO
 var float_velocity := Vector3.ZERO
@@ -40,6 +79,7 @@ func _init(owner):
 	game = owner
 
 func reset():
+	clear_gesture()
 	game.vr_trigger_pressed = false
 	swing = Vector3.ZERO
 	float_velocity = Vector3.ZERO
@@ -162,6 +202,7 @@ func _update_motion(hand: Vector3, delta: float):
 	previous_tip = tip
 	if game.state == "idle":
 		if not had_hand or delta <= 0 or delta >= 0.1 or v.length() > 25:
+			clear_gesture()
 			swing = Vector3.ZERO
 			float_velocity = Vector3.ZERO
 			game.bobber.global_position = game.rod_tip.global_position + Vector3.DOWN * 0.32
@@ -174,6 +215,7 @@ func _update_motion(hand: Vector3, delta: float):
 				var axis := offset.normalized()
 				float_velocity -= axis * maxf(0, (float_velocity - swing).dot(axis))
 			game.bobber.global_position = game.rod_tip.global_position + offset.limit_length(0.32)
+			gesture_cast(swing, delta)
 	elif game.state == "reeling":
 		# The hook position is the neutral centre of the water target. This lets
 		# the player guide the fish by moving the rod hand in both directions.
@@ -194,6 +236,7 @@ func hanging_float() -> void:
 		game._set_line_visible(true)
 
 func launch(velocity: Vector3) -> bool:
+	clear_gesture()
 	if not game.rod_mode or game.state != "idle" or not game.riding: return false
 	hanging_float()
 	var start: Vector3 = game.bobber.global_position

@@ -23,6 +23,17 @@ func run() -> void:
 	game._vr_fishing_system.toggle_rod()
 	var fishing = game._vr_fishing_system
 	var forward: Vector3 = (game.rod_tip.global_position - fishing.rod_controller().global_position).slide(Vector3.UP).normalized()
+	var direction: Vector3 = (-game.camera.global_basis.z).slide(Vector3.UP).normalized()
+	for i in 30: fishing.gesture_cast(direction * 4.0, 0.016)
+	check(game.state == "idle", "lifting or extending the rod alone cannot cast")
+	for i in 10: fishing.gesture_cast(-direction * 2.0, 0.016)
+	fishing.reset()
+	for i in 30: fishing.gesture_cast(direction * 4.0, 0.016)
+	check(game.state == "idle", "pause discards backswing")
+	for i in 10: fishing.gesture_cast(-direction * 2.0, 0.016)
+	for i in 3: fishing.gesture_cast(direction * 4.0, 0.016)
+	check(game.state == "casting" and game.vr_cast_velocity.dot(direction) > 0, "button-free cast")
+	game._end_attempt("")
 	var distances := []
 	for speed in [3.0, 8.0]:
 		game._update_vr_trigger(0.9)

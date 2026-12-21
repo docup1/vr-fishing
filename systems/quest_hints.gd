@@ -38,7 +38,7 @@ func actions() -> Array:
 		if game.state in ["bite","reeling"]:
 			return [["L" if hand == "R" else "R","grip","Зажать у катушки" if game.state == "bite" else "Держать и крутить"]]
 		if game.vr_trigger_pressed: return [[hand,"trigger","Отпусти на взмахе"]]
-		return [[hand,"trigger","Открыть скобу" if game.state == "idle" else "Вернуть"],[hand,"grip","Убрать"]]
+		return [[hand,"","Замах назад и вперёд"]]
 	for i in 2:
 		if not game.vr_holding_oar[i] and game._vr_fishing_system.can_pick_up(i,0.25):
 			return [["L" if i == 0 else "R","grip","Взять удочку"]]

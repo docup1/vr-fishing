@@ -17,7 +17,7 @@ func _draw():
 			var p := Vector2(x+(i%2)*230,39+floori(i/2.0)*118)
 			tile(p,222,left,entries[i])
 	tile(Vector2(10,284),454,true,["grip","Вёсла и удочка","Взять у рукояти"])
-	tile(Vector2(476,284),454,false,["trigger","Зажать для замаха","Отпустить во время взмаха"])
+	tile(Vector2(476,284),454,false,["","Заброс без кнопки","Замах назад и вперёд"])
 	draw_string(font,Vector2(0,429),"Задний курок убирает удочку. При поклёвке зажми его свободной рукой у катушки.",HORIZONTAL_ALIGNMENT_CENTER,940,18,INK)
 
 func tile(p: Vector2, width: float, left: bool, entry: Array):
