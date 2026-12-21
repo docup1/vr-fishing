@@ -177,7 +177,7 @@ func _bind_lake(water: MeshInstance3D):
 	layout.boat_spawn_yaw_degrees = game.boat_hull.rotation_degrees.y
 	layout.bed_position = game.get_node("Designer_bed").position
 	layout.book_position = game.get_node("Table/Book").global_position
-	layout.collection_anchor = game.get_node("Designer_chuchelnizy").position + Vector3(0,0.85,-0.1)
+	layout.collection_anchor = game.get_node("Designer_chuchelnizy").position + Vector3(0,0.23,-0.12)
 	layout.water_origin = water.position
 	layout.water_size = water.mesh.size
 	layout.world_id = "lake_v3"
@@ -359,13 +359,24 @@ func _refresh_collection() -> void:
 		game.collection_root.remove_child(child)
 		child.queue_free()
 	# A wall display replaces the old tanks, following the cabin's style.
+	# Centers of the six carved mounts, relative to the board center.
+	var mounts := [Vector2(-0.67,0), Vector2(-0.29,0.12), Vector2(0.29,0.12), Vector2(0.67,0), Vector2(-0.29,-0.12), Vector2(0.29,-0.12)]
+	var columns := maxi(3, ceili(sqrt(game.stored_fish.size() * 2.0)))
+	var rows := maxi(1, ceili(float(game.stored_fish.size()) / columns))
+	var spacing := minf(1.75 / columns, 0.46 / (rows * 0.5))
 	for index in range(game.stored_fish.size()):
 		var entry = game.stored_fish[index]
 		if not entry is Dictionary: continue
 		var plaque = Node3D.new()
-		plaque.position = game.world_definition.collection_anchor + Vector3(-2.8 + float(index % 6) * 1.05, -float(index / 6) * 0.5, 0)
+		var offset: Vector2
+		if game.stored_fish.size() <= mounts.size():
+			offset = mounts[index]
+			spacing = 0.54
+		else:
+			offset = Vector2(index % columns - (columns - 1) * 0.5, ((rows - 1) * 0.5 - floorf(float(index) / columns)) * 0.5) * spacing
+		plaque.position = game.world_definition.collection_anchor + Vector3(offset.x, offset.y, 0)
+		plaque.scale = Vector3.ONE * spacing
 		game.collection_root.add_child(plaque)
-		_box(plaque, Vector3.ZERO, Vector3(0.85, 0.32, 0.07), Color(0.42, 0.26, 0.14))
 		var fish = fish_copy(entry.get("name",""),plaque)
 		fish.position = Vector3(0, 0, -0.10)
 		fish.scale = Vector3.ONE * 0.32
