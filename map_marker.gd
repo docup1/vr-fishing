@@ -23,6 +23,9 @@ func explore() -> void:
 
 func revealed(index: int) -> bool:
 	var zone: Dictionary = game.ZONES[index]
+	if game.story_flags.get("map_zone_" + str(zone.id), false): return true
+	# Older saves recorded the night clue as a flag and free-form hints.
+	if zone.id == "moon" and game.story_flags.get("dobriki_clue", false): return true
 	for hint in game.map_hints:
 		if str(hint).to_lower().contains(str(zone.name).to_lower()): return true
 		if zone.id == "reeds" and str(hint).contains("камыш"): return true

@@ -33,6 +33,24 @@ func run():
 		game.attempts = 1
 		game._fishing_system.select_fish()
 		check(game.current_type == "boss" and game.current_fish == names[1] and game.current_dialogue_id == names[2], "caught boss identity " + zone.id)
+		game.current_zone = i
+		if zone.id in ["willow", "deep", "moon"]:
+			var start := 5 if zone.id == "willow" else 22
+			var end := 12 if zone.id == "willow" else 6
+			for sample in [[start * 60 - 1, false], [start * 60, true], [end * 60 - 1, true], [end * 60, false]]:
+				game.clock_minutes = sample[0]
+				check(game._fishing_system._fish_available(zone, "boss") == sample[1], "boss hours " + zone.id + " " + str(sample[0]))
+		if zone.id == "moon":
+			var friend: Dictionary = zone.duplicate()
+			friend.friend_hours = [22.0, 6.0]
+			friend.friend_requires = ["dobriki_clue"]
+			game.clock_minutes = 23 * 60
+			game.story_flags.erase("dobriki_clue")
+			check(not game._fishing_system._fish_available(friend, "friend"), "moon requires clue")
+			game.story_flags["dobriki_clue"] = true
+			for sample in [[1319, false], [1320, true], [359, true], [360, false]]:
+				game.clock_minutes = sample[0]
+				check(game._fishing_system._fish_available(friend, "friend") == sample[1], "moon hours " + str(sample[0]))
 	game._save_system.reset()
 	game.queue_free()
 	print("PASS: fish scene, models and boss dialogues" if failures == 0 else "FAIL: fish contract")
