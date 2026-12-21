@@ -1,6 +1,8 @@
 extends RefCounted
 
 var game
+var lid_label: Label3D
+var previous_view: Basis
 var loaded_fish: Node3D
 var lid_light: OmniLight3D
 var moving_fish: Node3D
@@ -22,12 +24,13 @@ func highlight_lid() -> void:
 		close_hand[i] = near
 		if near: lid_light.visible = true
 
-func show_contents() -> void:
+func show_contents(names: Array) -> void:
 	for child in loaded_fish.get_children(): child.queue_free()
-	for i in mini(9,game.pending_fish.size()):
-		var fish: Node3D = game._world_system.fish_copy(game.pending_fish[i].get("name",""),loaded_fish)
-		fish.scale = Vector3.ONE * 0.15
-		fish.position = Vector3((i%3-1)*0.14,0.06+floori(i/3.0)*0.05,0.13 if i%2 else 0.21)
+	for i in names.size():
+		var fish: Node3D = game._world_system.fish_copy(names[i], loaded_fish)
+		var bounds: AABB = game._world_system._asset_bounds(fish)
+		fish.scale *= 0.125 / maxf(bounds.size[bounds.get_longest_axis_index()], 0.001)
+		fish.position = Vector3((i%3-1)*0.145,0.12,0.10+floori(i/3.0)*0.14)
 
 func _init(owner): game = owner
 
@@ -140,6 +143,14 @@ func sleep_confirm() -> void:
 	game._save_game()
 
 func setup_box_panel() -> void:
+	lid_label = Label3D.new()
+	game.box_lid.add_child(lid_label)
+	lid_label.position = Vector3(0, -0.02, 0.18)
+	lid_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lid_label.font_size = 30
+	lid_label.pixel_size = 0.0012
+	lid_label.outline_size = 9
+	lid_label.hide()
 	loaded_fish = Node3D.new()
 	game.box_lid.get_parent().add_child(loaded_fish)
 	loaded_fish.position = game.box_lid.position - Vector3.UP*0.25
@@ -153,9 +164,16 @@ func toggle_catch_box() -> void:
 	game.box_open = not game.box_open
 	if game.box_open:
 		position_vr_ui()
-		show_contents()
+		if not game.vr_active:
+			previous_view = game.camera.basis
+			game.camera.look_at(game.box_lid.global_position)
+			game.rod.hide()
+	elif not game.vr_active:
+		game.camera.basis = previous_view
+		game.rod.show()
 	if is_instance_valid(moving_fish): moving_fish.queue_free()
-	game.box_panel.visible = game.box_open
+	lid_label.visible = game.box_open
+	loaded_fish.visible = game.box_open
 	game._update_ui()
 	if game.box_open:
 		game._vr_fishing_system.reset()
@@ -180,8 +198,8 @@ func update_box_panel() -> void:
 	game.box_page = posmod(game.box_page, page_count)
 	var page = names.slice(game.box_page * 5, game.box_page * 5 + 5)
 	var navigation = ("" if game.vr_active else "\n   ← / → — страницы") if page_count > 1 else ""
-	var close = "Поднеси руку к крышке" if game.vr_active else "C / Esc — закрыть"
-	game.box_panel.text = "   ЯЩИК С УЛОВОМ   %d / %d\n\n   Рыб: %d\n\n   %s%s\n   %s" % [game.box_page + 1, page_count, game.pending_fish.size(), "\n   ".join(page) if not page.is_empty() else "Пока пусто", navigation, close]
+	show_contents(groups.keys().slice(game.box_page * 5, game.box_page * 5 + 5))
+	lid_label.text = "Рыб: %d    ·    %d/%d\n%s%s" % [game.pending_fish.size(), game.box_page + 1, page_count, "\n".join(page) if not page.is_empty() else "Пока пусто", navigation]
 
 func change_box_page(direction: int) -> void:
 	if not game.box_open: return

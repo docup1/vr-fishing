@@ -275,7 +275,7 @@ func run_test() -> void:
 	game.left_controller.global_position = game.box_lid.to_global(Vector3(0,0.1,0.17))
 	game._on_vr_left_button("grip_click")
 	game._on_vr_left_button("by_button")
-	check(game.box_open and game.box_page == 1 and game.box_panel.text.contains("Вид 5"), "Y opens next catch box page")
+	check(game.box_open and game.box_page == 1 and game._interaction_ui.lid_label.text.contains("Вид 5"), "Y opens next catch box page")
 	game.left_controller.global_position = game.box_lid.to_global(Vector3(0,0.1,0.17))
 	game._on_vr_left_button("grip_click")
 	check(not game.box_open, "grip closes catch box")

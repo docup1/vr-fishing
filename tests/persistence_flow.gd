@@ -75,18 +75,18 @@ func run():
 	check(game.clock_minutes == 31.0 * 60.0 and game.energy == 100.0, "eight total hours restore full energy")
 	game.riding = true
 	game._toggle_catch_box()
-	check(game.box_open and game.box_panel.visible and game.box_panel.text.contains("Тест"), "catch box shows saved fish")
+	check(game.box_open and game._interaction_ui.lid_label.visible and game._interaction_ui.lid_label.text.contains("Тест"), "catch box shows saved fish")
 	game._toggle_catch_box()
-	check(not game.box_open and not game.box_panel.visible, "catch box closes")
+	check(not game.box_open and not game._interaction_ui.lid_label.visible, "catch box closes")
 	var original_catch: Array = game.pending_fish.duplicate(true)
 	for i in range(9): game.pending_fish.append({"name": "Вид %d" % i, "type": "other"})
 	game._toggle_catch_box()
-	check(game.box_panel.text.contains("Рыб: 10") and game.box_panel.text.contains("Вид 0"), "catch box counts all fish")
+	check(game._interaction_ui.lid_label.text.contains("Рыб: 10") and game._interaction_ui.lid_label.text.contains("Вид 0"), "catch box counts all fish")
 	var page_event := InputEventKey.new()
 	page_event.keycode = KEY_RIGHT
 	page_event.pressed = true
 	game._unhandled_input(page_event)
-	check(game.box_page == 1 and game.box_panel.text.contains("Вид 8"), "catch box shows remaining species on next page")
+	check(game.box_page == 1 and game._interaction_ui.lid_label.text.contains("Вид 8"), "catch box shows remaining species on next page")
 	var escape := InputEventKey.new()
 	escape.keycode = KEY_ESCAPE
 	escape.pressed = true
