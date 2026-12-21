@@ -71,6 +71,7 @@ func open(next_mode: String):
 	# Controllers continue moving while gameplay is paused. Discard old hand
 	# samples so resuming cannot turn that movement into a cast or hook.
 	game._vr_fishing_system.reset()
+	if game.vr_active and game.rod_mode: game._vr_system.recall_held = true
 	game.get_tree().paused = true
 	root.visible = true
 	game._ui_system.shade.visible = true

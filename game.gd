@@ -267,6 +267,12 @@ func _on_vr_right_button(action: String) -> void:
 
 func _on_vr_hand_released(action: String, index: int) -> void:
 	if action == "grip_click" and vr_reel_grip and vr_rod_hand != index:
+		if _menu_system.root.visible or map_open or book_open:
+			_vr_fishing_system.interrupt_reel()
+			return
+		if not vr_simulator and DisplayServer.get_name() != "headless" and not _vr_fishing_system.reel_controller().get_is_active():
+			_vr_fishing_system.interrupt_reel()
+			return
 		vr_reel_grip = false
 		if state == "reeling" and not _menu_system.root.visible: _end_attempt("Катушка отпущена. Рыба сорвалась.")
 

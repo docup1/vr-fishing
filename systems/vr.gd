@@ -168,7 +168,7 @@ func _update_vr_input(delta: float) -> void:
 		var rod_controller: XRController3D = game._vr_fishing_system.rod_controller()
 		if game.rod_mode and rod_controller.get_is_active():
 			_update_vr_trigger(rod_controller.get_float("trigger"))
-	if game.state == "reeling" and (not game.vr_reel_grip or (not game.vr_simulator and not game._vr_fishing_system.reel_controller().get_is_active())):
+	if game.state == "reeling" and not game.vr_reel_grip:
 		game._end_attempt("Катушка отпущена. Рыба сорвалась.")
 	if not game.map_open and not game.riding and game.state != "reeling" and not game.vr_simulator:
 		_turn_vr(game.right_controller.get_vector2("primary").x, delta)
@@ -223,7 +223,9 @@ func _toggle_hand_interaction(index: int, action: String) -> void:
 		game._toggle_catch_box()
 		return
 	if game.rod_mode:
-		if action == "grip_click" and game.state == "bite" and index != game.vr_rod_hand:
+		if action == "grip_click" and game.state == "reeling" and index != game.vr_rod_hand:
+			game._vr_fishing_system.interrupt_reel()
+		elif action == "grip_click" and game.state == "bite" and index != game.vr_rod_hand:
 			game._vr_fishing_system.begin_reel(index)
 		elif action == "grip_click" and index == game.vr_rod_hand and game.state != "dialogue":
 			if game.state != "idle": game._end_attempt("")

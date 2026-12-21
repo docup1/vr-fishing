@@ -46,6 +46,14 @@ var float_velocity := Vector3.ZERO
 var have_hand := false
 var reel_previous_angle := 0.0
 var reel_tracking := false
+var tracking_gap := false
+
+func interrupt_reel() -> void:
+	reel_tracking = false
+	reel_winding_sign = 0.0
+	game.vr_reel_active = false
+	game.vr_reel_rate = 0.0
+	tracking_gap = true
 var reel_accumulated := 0.0
 var reel_winding_sign := 0.0
 var aim_tip_origin := Vector3.ZERO
@@ -188,6 +196,7 @@ func update(delta: float):
 	var active_controller := rod_controller()
 	if not active_controller.get_is_active():
 		reset()
+		if game.state == "reeling": interrupt_reel()
 		return
 	var hand: Vector3 = game.xr_origin.to_local(active_controller.global_position)
 	_update_motion(hand, delta)
@@ -258,6 +267,7 @@ func begin_reel(index: int) -> bool:
 		return false
 	attach_hand_visual(index, handle)
 	game.vr_reel_grip = true
+	tracking_gap = false
 	aim_tip_origin = game.rod_tip.global_position - rod_controller().global_position
 	game._fishing_action()
 	aim_hand_origin = rod_controller().global_position
@@ -267,14 +277,18 @@ func begin_reel(index: int) -> bool:
 func _update_reel(delta: float):
 	var other_controller := reel_controller()
 	if not other_controller.get_is_active() or delta <= 0.0 or delta > 0.1:
-		reel_tracking = false
-		reel_winding_sign = 0.0
+		interrupt_reel()
 		return
 	var hand: Vector3 = game.rod.to_local(other_controller.global_position)
 	_update_reel_position(hand, delta)
 
 func _update_reel_position(hand: Vector3, delta: float):
-	if not game.vr_reel_grip or delta <= 0 or delta > 0.1: return
+	game.vr_reel_active = false
+	game.vr_reel_rate = 0.0
+	if not game.vr_reel_grip or delta <= 0 or delta > 0.1:
+		interrupt_reel()
+		return
+	tracking_gap = false
 	var offset: Vector3 = hand - game.reel_crank.position
 	var radius := Vector2(offset.y, offset.z).length()
 	if absf(offset.x) > 0.45 or radius < 0.035 or radius > game.tuning.reel_radius:

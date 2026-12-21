@@ -259,6 +259,15 @@ func run_test() -> void:
 	game._fishing_system._update_fishing_visuals()
 	game._update_ui()
 	check(not game.holding_zone.visible and not game.bar.visible and game.fish_wake.visible, "fish wake replaces radial progress")
+	game._menu_system.open("pause")
+	game._on_vr_hand_released("grip_click", 0)
+	game._menu_system.close()
+	check(game.state == "reeling" and game.vr_reel_grip, "menu release does not lose fish")
+	var reel = game._vr_fishing_system
+	reel._update_reel_position(game.reel_crank.position + Vector3.UP*0.1, 0.016)
+	reel._update_reel_position(Vector3.ZERO, 1.0)
+	reel._update_reel_position(game.reel_crank.position + Vector3.BACK*0.1, 0.016)
+	check(not game.vr_reel_active and game.vr_reel_rate == 0, "tracking gap starts with a fresh reel sample")
 	game._on_vr_hand_released("grip_click", 0)
 	check(game.state == "idle" and not game.vr_reel_grip, "releasing reel loses fish")
 	game.state = "dialogue"
