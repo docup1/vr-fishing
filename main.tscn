@@ -2798,6 +2798,7 @@ friend_name = "Рыба в кедах"
 friend_model = "курилка"
 boss_name = "Нюхалка"
 boss_model = "нюхалка"
+boss_dialogue = "boss_nyuhalka"
 dialogue = "kalyanniki"
 alternate = true
 
@@ -2968,6 +2969,7 @@ friend_name = "Безумный профессор"
 friend_model = "безумец"
 boss_name = "Философ Сомовски"
 boss_model = "som"
+boss_dialogue = "boss_somovski"
 dialogue = "veduny"
 alternate = true
 night_clue = true
@@ -3130,6 +3132,7 @@ friend_name = "Рукастик"
 friend_model = "рукастик"
 boss_name = "Многоротик"
 boss_model = "многоротик"
+boss_dialogue = "boss_mnogorotik"
 dialogue = "rybohkton"
 alternate = true
 night_clue = true
@@ -3254,6 +3257,7 @@ friend_name = "Кривая щучка"
 friend_model = "щучк"
 boss_name = "Лещ"
 boss_model = "лещик"
+boss_dialogue = "boss_leshch"
 dialogue = "normisy"
 alternate = true
 
@@ -3349,6 +3353,7 @@ friend_name = "Тренога"
 friend_model = "треножка"
 boss_name = "Ночник"
 boss_model = "зубастик"
+boss_dialogue = "boss_nochnik"
 dialogue = "glubokovodniki"
 
 [node name="FishingCenter" type="Marker3D" parent="Habitats/deep" unique_id=115581335]
@@ -3395,6 +3400,7 @@ friend_name = "Лунный ангел"
 friend_model = "луна"
 boss_name = "Плоский ангел"
 boss_model = "камбала"
+boss_dialogue = "boss_ploskiy_angel"
 dialogue = "dobriki"
 requires_night = true
 

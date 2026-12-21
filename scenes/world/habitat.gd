@@ -6,6 +6,7 @@ extends Node3D
 @export var friend_model: String
 @export var boss_name: String
 @export var boss_model: String
+@export var boss_dialogue: String
 @export var dialogue: String
 @export var alternate := false
 @export var night_clue := false

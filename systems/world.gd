@@ -207,6 +207,7 @@ func _bind_lake(water: MeshInstance3D):
 		zone.name = site.title
 		zone.friend = site.friend_name
 		zone.boss = site.boss_name
+		zone.boss_dialogue = site.boss_dialogue
 		zone.friend_pool = [site.friend_data()]
 		fish_models[site.friend_name] = site.friend_model
 		fish_models[site.boss_name] = site.boss_model

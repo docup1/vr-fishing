@@ -903,5 +903,125 @@
         ]
       }
     ]
+  },
+  "boss_nyuhalka": {
+    "start": "greeting",
+    "nodes": [
+      {
+        "id": "greeting",
+        "speaker": "{fish}",
+        "text": "В камышах я каждый след чую. А от тебя пахнет свежей наживкой, рыбак.",
+        "choices": [
+          {
+            "text": "Отпустить",
+            "outcome": "release"
+          },
+          {
+            "text": "В ящик",
+            "outcome": "keep"
+          }
+        ]
+      }
+    ]
+  },
+  "boss_somovski": {
+    "start": "greeting",
+    "nodes": [
+      {
+        "id": "greeting",
+        "speaker": "{fish}",
+        "text": "Скажи мне, рыбак, кому принадлежит старый пирс? Я полагаю, тому, кто умеет его защитить.",
+        "choices": [
+          {
+            "text": "Отпустить",
+            "outcome": "release"
+          },
+          {
+            "text": "В ящик",
+            "outcome": "keep"
+          }
+        ]
+      }
+    ]
+  },
+  "boss_mnogorotik": {
+    "start": "greeting",
+    "nodes": [
+      {
+        "id": "greeting",
+        "speaker": "{fish}",
+        "text": "Между корягами я знаю каждый проход. Отпусти меня, пока все мои рты молчат.",
+        "choices": [
+          {
+            "text": "Отпустить",
+            "outcome": "release"
+          },
+          {
+            "text": "В ящик",
+            "outcome": "keep"
+          }
+        ]
+      }
+    ]
+  },
+  "boss_leshch": {
+    "start": "greeting",
+    "nodes": [
+      {
+        "id": "greeting",
+        "speaker": "{fish}",
+        "text": "В Ивовой бухте тихо, пока я этого хочу. Ты сильно мешаешь моему уединению.",
+        "choices": [
+          {
+            "text": "Отпустить",
+            "outcome": "release"
+          },
+          {
+            "text": "В ящик",
+            "outcome": "keep"
+          }
+        ]
+      }
+    ]
+  },
+  "boss_nochnik": {
+    "start": "greeting",
+    "nodes": [
+      {
+        "id": "greeting",
+        "speaker": "{fish}",
+        "text": "В каменной глубине горит мой огонёк. До тебя сюда никто не доплывал без приглашения.",
+        "choices": [
+          {
+            "text": "Отпустить",
+            "outcome": "release"
+          },
+          {
+            "text": "В ящик",
+            "outcome": "keep"
+          }
+        ]
+      }
+    ]
+  },
+  "boss_ploskiy_angel": {
+    "start": "greeting",
+    "nodes": [
+      {
+        "id": "greeting",
+        "speaker": "{fish}",
+        "text": "Лунная отмель принадлежит тем, кто умеет ждать ночи. Запомни это, рыбак.",
+        "choices": [
+          {
+            "text": "Отпустить",
+            "outcome": "release"
+          },
+          {
+            "text": "В ящик",
+            "outcome": "keep"
+          }
+        ]
+      }
+    ]
   }
 }
