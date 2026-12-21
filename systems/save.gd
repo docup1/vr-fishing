@@ -163,6 +163,9 @@ func _load_game() -> bool:
 		game._vr_fishing_system.place_on_boat(false)
 		game._vr_fishing_system.reset()
 	game.riding = false if moved_world else bool(data.get("riding", false))
+	if not game.riding and not moved_world and _inside_cabin_object():
+		game.player.position = game.world_definition.player_spawn
+		game._show_message("Место занято. Вы перемещены к свободной точке дома.", 4)
 	game.boat_blocker.collision_layer = 0 if game.riding else 1
 	game.boat_velocity = Vector3.ZERO
 	game.boat_yaw_velocity = 0.0
@@ -213,3 +216,18 @@ func _migrate_zone_keys(values: Dictionary) -> Dictionary:
 			if not stable_id.is_empty(): key = stable_id
 		result[key] = values[old_key]
 	return result
+
+# Loading can run before the first physics tick. Use authored box transforms.
+func _inside_cabin_object() -> bool:
+	if not game._world_system.default_lake: return false
+	var capsule := game.player.find_children("*", "CollisionShape3D", false, false).front() as CollisionShape3D
+	if not capsule or not capsule.shape is CapsuleShape3D: return false
+	var radius: float = capsule.shape.radius
+	for key in ["Table", "Designer_bed", "Designer_chair", "Designer_house"]:
+		for collider in game.get_node(key).find_children("*", "CollisionShape3D", true, false):
+			if collider.disabled or not collider.shape is BoxShape3D: continue
+			var local: Vector3 = collider.to_local(capsule.global_position)
+			var half: Vector3 = collider.shape.size * 0.5
+			half.y += capsule.shape.height * 0.5 - radius
+			if local.distance_to(local.clamp(-half, half)) < radius - 0.001: return true
+	return false

@@ -12,6 +12,11 @@ func run():
 	await process_frame
 	game.energy = 42
 	game.clock_minutes = 711
+	game.player.position = Vector3(-2.2,0,20)
+	check(game._save_system._save_game() and game._save_system._load_game(), "load old desk position")
+	check(game.player.position == game.world_definition.player_spawn and game.energy == 42, "recover from desk without losing progress")
+	game.player.position = Vector3(0,0,18)
+	check(not game._save_system._inside_cabin_object(), "doorway stays usable")
 	game.riding = true
 	game.boat.position = Vector3(20,0,-30)
 	game.player.rotation.y = 0.8
