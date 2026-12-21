@@ -244,7 +244,6 @@ func _ready() -> void:
 		_remote_tuning = preload("res://systems/remote_tuning.gd").new(self)
 		add_child(_remote_tuning)
 	_setup_box_panel()
-	_setup_sleep_panel()
 	_settings_system.load_settings()
 	_update_ui()
 	_menu_system.build()
@@ -266,9 +265,6 @@ func _init_vr() -> void:
 
 func _build_world() -> void:
 	_world_system._build_world()
-
-func _make_controller(tracker_path: String) -> XRController3D:
-	return _vr_system._make_controller(tracker_path)
 
 func _on_vr_left_button(action: String) -> void:
 	_vr_system._on_vr_left_button(action)
@@ -331,9 +327,6 @@ func _build_ui() -> void:
 
 func _position_vr_ui() -> void:
 	_interaction_ui.position_vr_ui()
-
-func _setup_sleep_panel() -> void:
-	_interaction_ui.setup_sleep_panel()
 
 func _show_sleep() -> void:
 	_interaction_ui.show_sleep()

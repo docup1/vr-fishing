@@ -25,7 +25,7 @@ func highlight_lid() -> void:
 func show_contents() -> void:
 	for child in loaded_fish.get_children(): child.queue_free()
 	for i in mini(9,game.pending_fish.size()):
-		var fish: Node3D = game._world_system._make_downloaded_fish(loaded_fish)
+		var fish: Node3D = game._world_system.fish_copy(game.pending_fish[i].get("name",""),loaded_fish)
 		fish.scale = Vector3.ONE * 0.15
 		fish.position = Vector3((i%3-1)*0.14,0.06+floori(i/3.0)*0.05,0.13 if i%2 else 0.21)
 
@@ -35,16 +35,6 @@ func position_vr_ui() -> void:
 	if not is_instance_valid(game.vr_ui_screen) or not is_instance_valid(game.camera): return
 	# Camera-local placement stays stable through late OpenXR pose updates.
 	game.vr_ui_screen.transform = Transform3D(Basis.IDENTITY, Vector3(0, -0.07, -game.ui_distance))
-
-func setup_sleep_panel() -> void:
-	game.sleep_panel = Label.new()
-	game.sleep_panel.position = Vector2(325, 180)
-	game.sleep_panel.size = Vector2(630, 300)
-	game.sleep_panel.add_theme_font_size_override("font_size", 26)
-	game.sleep_panel.add_theme_color_override("font_color", Color(0.16, 0.18, 0.14))
-	game.sleep_panel.add_theme_stylebox_override("normal", game._ui_system._panel_style(Color(0.94, 0.89, 0.76, 0.98), Color(0.50, 0.40, 0.27), 12))
-	game.sleep_panel.visible = false
-	game.ui_root.add_child(game.sleep_panel)
 
 var alarm_ready := false
 
@@ -96,16 +86,6 @@ func setup_box_panel() -> void:
 	lid_light.omni_range = 0.48
 	lid_light.visible = false
 	game.box_lid.add_child(lid_light)
-	game.box_panel = Label.new()
-	game.box_panel.position = Vector2(325, 145)
-	game.box_panel.size = Vector2(630, 400)
-	game.box_panel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	game.box_panel.add_theme_font_size_override("font_size", 24)
-	game.box_panel.add_theme_color_override("font_color", Color(0.16, 0.18, 0.14))
-	game.box_panel.add_theme_stylebox_override("normal", game._ui_system._panel_style(Color(0.94, 0.89, 0.76, 0.98), Color(0.50, 0.40, 0.27), 12))
-	game.box_panel.visible = false
-	game.ui_root.add_child(game.box_panel)
-
 func toggle_catch_box() -> void:
 	if not game.riding or game.state != "idle" or game.book_open or game.map_open: return
 	game.box_open = not game.box_open

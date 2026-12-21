@@ -1,7 +1,7 @@
 extends RefCounted
 
 const SEATED_EYE_OFFSET := 0.55
-const VR_SEAT_OFFSET := Vector3(0, 0, -0.75)
+
 
 var game
 var shade: MeshInstance3D
@@ -211,7 +211,8 @@ func _update_boat_pose(delta: float) -> void:
 	for oar_name in ["LeftOar", "RightOar"]:
 		var oar = game.boat_hull.get_node(oar_name) as Node3D
 		if not game.vr_active:
-			oar.rotation.y = sin(game.water_time * 2.5) * 0.24 * stroke_strength
+			if not oar.has_meta("rest_basis"): oar.set_meta("rest_basis",oar.basis)
+			oar.basis = Basis(Vector3.UP,sin(game.water_time * 2.5) * 0.24 * stroke_strength) * oar.get_meta("rest_basis")
 	game.boat_wake.visible = game.boat_velocity.length() > 0.25
 	game.boat_wake.position = game.boat.position
 	game.boat_wake.position.y = game._water_height(game.boat.position.x, game.boat.position.z) + 0.08
@@ -223,7 +224,7 @@ func _update_boat_pose(delta: float) -> void:
 		var yaw_delta = angle_difference(game.vr_boat_last_yaw, game.boat_hull.rotation.y)
 		game.player.rotate_y(yaw_delta)
 		game.vr_boat_last_yaw = game.boat_hull.rotation.y
-		var seat = game.boat.position + Basis(Vector3.UP, game.boat_hull.rotation.y) * VR_SEAT_OFFSET
+		var seat = game.boat.position + Basis(Vector3.UP, game.boat_hull.rotation.y) * game.boat_hull.get_node("Seat").position.slide(Vector3.UP)
 		var tracked_head_offset = game.camera.global_position - game.player.global_position
 		var lean: Vector3 = tracked_head_offset - game.player.global_basis * game.vr_boat_head_offset
 		lean.y = 0.0
@@ -307,7 +308,7 @@ func _interact() -> void:
 			game.vr_boat_head_height = head_offset.y
 			game.vr_boat_head_offset = game.player.global_basis.inverse() * Vector3(head_offset.x, 0, head_offset.z)
 			game.vr_boat_last_yaw = game.boat_hull.rotation.y
-			var seat = game.boat.position + Basis(Vector3.UP, game.boat_hull.rotation.y) * VR_SEAT_OFFSET
+			var seat = game.boat.position + Basis(Vector3.UP, game.boat_hull.rotation.y) * game.boat_hull.get_node("Seat").position.slide(Vector3.UP)
 			game.player.position = seat - Vector3(head_offset.x, 0, head_offset.z)
 			game.player.position.y = _seated_eye_height() - game.vr_boat_head_height
 		else:

@@ -71,9 +71,9 @@ func place_on_boat(animated: bool) -> void:
 	if game.rod.get_parent() != game.boat_hull:
 		game.rod.reparent(game.boat_hull, true)
 	var alignment = game.world_definition.model_alignment
-	var target: Vector3 = alignment.rod_vr_stow_position
-	target.x = absf(target.x) if game.left_handed else -absf(target.x)
-	var rotation: Vector3 = alignment.rod_vr_stow_rotation_degrees * (PI / 180.0)
+	var target: Vector3 = game._world_system.authored_rod.origin
+	if game.left_handed: target.x *= -1
+	var rotation: Vector3 = game._world_system.authored_rod.basis.get_euler()
 	if animated:
 		drop_tween = game.create_tween().set_parallel()
 		drop_tween.tween_property(game.rod, "position", target, 0.35).set_trans(Tween.TRANS_CUBIC)

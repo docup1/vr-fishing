@@ -17,7 +17,7 @@ func run():
 	var first: Dictionary = game._fishing_system._choose_friend_from_pool(reeds)
 	game.story_flags[first.friend_story_flag] = true
 	game.attempts = 5 # Same parity in this zone after visiting a different one.
-	var second: Dictionary = game._fishing_system._choose_friend_from_pool(reeds)
+	var second: Dictionary = game._fishing_system._choose_friend_from_pool(game.ZONES[3])
 	check(first.friend_story_flag != second.friend_story_flag, "alternating zones cannot repeat one completed story forever")
 	game.story_flags.clear()
 	game.clock_minutes = 12.0 * 60.0
@@ -27,11 +27,11 @@ func run():
 	check(wise.friend_dialogue == "veduny", "missing night clue uses the wise fish dialogue that reveals it")
 	game.story_flags.clear()
 	var zone: Dictionary = game.ZONES[1]
-	var pool: Array = zone.friend_pool
-	var dobrik = zone.duplicate(true)
-	dobrik["friend"] = pool[2].name
-	dobrik["friend_hours"] = pool[2].hours
-	dobrik["friend_requires"] = pool[2].requires
+	var pool: Array = game.ZONES[5].friend_pool
+	var dobrik = game.ZONES[5].duplicate(true)
+	dobrik["friend"] = pool[0].name
+	dobrik["friend_hours"] = pool[0].hours
+	dobrik["friend_requires"] = pool[0].requires
 	game.clock_minutes = 23.0 * 60.0
 	check(not game._fishing_system._fish_available(dobrik, "friend"), "dobriki require a clue")
 	game._session_system._update_environment()
@@ -79,7 +79,7 @@ func run():
 	game.attempts = 3
 	check(game._fishing_system._choose_friend_from_pool(zone).friend_dialogue in ["veduny", "veduny_alt"], "wise fish return is reachable even when cast counter favours another fish")
 	game.riding = true
-	game.boat.position = Vector3(-33, 0, -12)
+	game.boat.position = Vector3(-24, 0, -51)
 	game.player.rotation.y = PI
 	game.attempts = 0
 	game._fishing_action()
@@ -90,10 +90,10 @@ func run():
 	story.choose(0)
 	check(game.story_flags.get("rescue_planned", false), "wise fish unlocks rescue")
 	game.clock_minutes = 23.0 * 60.0
-	check(not game._fishing_system._rescue_available(Vector3(-33, 0, -35)), "rescue waits until bosses are delivered home")
+	check(not game._fishing_system._rescue_available(Vector3(-24, 0, -119)), "rescue waits until bosses are delivered home")
 	for zone_id in game.world_definition.rescue_required_bosses:
 		game.caught_bosses[zone_id] = true
-	check(not game._fishing_system._rescue_available(Vector3(-33, 0, -35)), "final trip begins after returning home")
+	check(not game._fishing_system._rescue_available(Vector3(-24, 0, -119)), "final trip begins after returning home")
 	game.riding = true
 	game.boat.position = game.BOAT_MOORING
 	game.boat_velocity = Vector3.ZERO
@@ -102,7 +102,7 @@ func run():
 	game._session_system._update_environment()
 	check(game.beacon_lights[0].light_energy > 1.7, "night lights signal the final trip")
 	game.riding = true
-	game.boat.position = Vector3(-33, 0, -30)
+	game.boat.position = Vector3(-24, 0, -114)
 	game.player.rotation = Vector3.ZERO
 	game._fishing_action()
 	check(game.state == "casting" and game.current_type == "rescue", "night cast at rescue point finds the cage")

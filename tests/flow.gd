@@ -40,7 +40,8 @@ func run_flow() -> void:
 	game.map_open = true
 	game._update_ui()
 	check(game.map_image.visible and game.map_marker.visible, "map view and player marker appear")
-	check(game.map_viewport.render_target_update_mode == SubViewport.UPDATE_ALWAYS, "top-down camera renders while map is open")
+	game.map_marker.explore()
+	check(game.map_viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED and game.map_marker.explored.size() > 0 and not game.map_marker.revealed(0), "paper reveals visited area without showing fish before hints")
 	var marker_before: Vector2 = game.map_marker.marker_position()
 	game.player.position.x += 5.0
 	var marker_after: Vector2 = game.map_marker.marker_position()
@@ -100,7 +101,7 @@ func run_flow() -> void:
 	var moving_speed: float = game.boat_velocity.length()
 	game._advance_boat(0.1, Vector2.ZERO)
 	check(game.boat_velocity.length() > 0.0 and game.boat_velocity.length() < moving_speed, "boat coasts and slows without input")
-	game.boat.position = Vector3(0, 0, -10)
+	game.boat.position = Vector3(98, 0, 15)
 	game.player.rotation.y = PI # Face open water, away from the northern shore.
 	game._fishing_action()
 	check(game.state == "casting" and game.energy == 99.0, "cast starts flight and costs energy")
@@ -161,7 +162,7 @@ func run_flow() -> void:
 	game._sleep_confirm()
 	check(game.energy == 100.0, "sleep restores energy")
 	check(game.pixel_renderer != null and game.pixel_camera != null, "pixel renderer and its camera are active")
-	check(game._boat_blocked(Vector2(0, -18)), "central shore blocks the boat")
+	check(game._boat_blocked(Vector2(98, 7)), "central shore blocks the boat")
 	check(not game._boat_blocked(Vector2(22, -30)), "deeper water remains reachable around the shores")
 	check(game.campfire.is_playing(), "downloaded campfire effect is burning")
 	game.clock_minutes = 23 * 60
@@ -172,22 +173,22 @@ func run_flow() -> void:
 	check(game.scene_sky.sky_material == game.day_sky_material, "day sky is active at noon")
 	game.riding = true
 	game.boat_blocker.collision_layer = 0
-	game.boat.position = Vector3(-33, 0, -12)
+	game.boat.position = Vector3(-24, 0, -51)
 	game.attempts = 1
 	game._fishing_action()
-	check(game.state == "casting" and game.current_zone == 1 and game.current_fish == "Окунь Секач", "western area has its own boss")
+	check(game.state == "casting" and game.current_zone == 1 and game.current_fish == "Философ Сомовски", "western area has its own boss")
 	game.state = "dialogue"
 	game._choose_fish(false)
-	game.boat.position = Vector3(33, 0, -12)
+	game.boat.position = Vector3(192, 0, 25)
 	game.attempts = 1
 	game._fishing_action()
-	check(game.state == "casting" and game.current_zone == 2 and game.current_fish == "Щука Костяная", "eastern area has its own boss")
+	check(game.state == "casting" and game.current_zone == 2 and game.current_fish == "Многоротик", "eastern area has its own boss")
 	game.state = "dialogue"
 	game._choose_fish(false)
-	game.boat.position = Vector3(-33, 0, -12)
+	game.boat.position = Vector3(-24, 0, -51)
 	game.attempts = 0
 	game._fishing_action()
-	check(game.current_fish == "Ведун", "western area has its own friendly fish")
+	check(game.current_fish == "Безумный профессор", "western area has its own friendly fish")
 	game.state = "dialogue"
 	game._choose_dialogue(2)
 	var before_delivery: int = game.stored_fish.size()

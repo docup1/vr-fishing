@@ -189,6 +189,8 @@ func select_fish() -> void:
 		game.current_fish = "Рогатый Кузовок"
 		game.current_dialogue_id = "rescue_final"
 
+	game._world_system.display_species()
+
 func _rescue_available(point: Vector3) -> bool:
 	if not game.story_flags.get("rescue_ready", false) or game.story_flags.get("ending_complete", false): return false
 	if not _all_required_bosses_delivered(): return false

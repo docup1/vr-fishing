@@ -61,58 +61,6 @@ func _init_vr() -> void:
 	else:
 		print("OpenXR недоступен. Запуск в обычном режиме; проверьте подключение шлема и OpenXR runtime.")
 
-func _make_controller(tracker_path: String) -> XRController3D:
-	var controller = XRController3D.new()
-	controller.tracker = tracker_path
-	controller.pose = "grip"
-	game.xr_origin.add_child(controller)
-	var handle = MeshInstance3D.new()
-	var mesh = CapsuleMesh.new()
-	mesh.radius = 0.035
-	mesh.height = 0.18
-	handle.mesh = mesh
-	controller.add_child(handle)
-	handle.visible = false
-	var hand_side = "left" if tracker_path == "left_hand" else "right"
-	# These glove scenes are rigged for the controller grip and animate fingers
-	# from the separate trigger and squeeze axes.
-	var hand = (load("res://addons/godot-xr-tools/hands/scenes/lowpoly/%s_tac_glove_low.tscn" % hand_side) as PackedScene).instantiate() as Node3D
-	controller.add_child(hand)
-	game.hand_visuals.append(hand)
-	if tracker_path == "left_hand":
-		var watch = game._world_system._mesh_from_asset("res://GLB/Models/watch.glb")
-		watch.name = "WristWatch"
-		watch.position = game.world_definition.model_alignment.watch_position
-		watch.rotation_degrees = game.world_definition.model_alignment.watch_rotation_degrees
-		var skeleton := hand.find_child("Skeleton3D", true, false) as Skeleton3D
-		var wrist := BoneAttachment3D.new()
-		skeleton.add_child(wrist)
-		wrist.bone_name = "Wrist_L"
-		wrist.add_child(watch)
-		game.watch_label = Label3D.new()
-		game.watch_label.position = game.world_definition.model_alignment.watch_label_position
-		game.watch_label.rotation.x = -PI/2
-		game.watch_label.outline_size = 3
-		game.watch_label.font_size = 16
-		game.watch_label.pixel_size = 0.0005
-		game.watch_label.text = "08:00"
-		watch.add_child(game.watch_label)
-	var anchor = CharacterBody3D.new()
-	anchor.name = "PhysicalHandAnchor"
-	anchor.set_script(load("res://addons/vr_physics_adapter/hand_anchor.gd"))
-	anchor.controller = controller
-	anchor.collision_layer = 0
-	anchor.collision_mask = 1
-	var collision = CollisionShape3D.new()
-	var sphere = SphereShape3D.new()
-	sphere.radius = 0.08
-	collision.shape = sphere
-	anchor.add_child(collision)
-	game.add_child(anchor)
-	anchor.global_position = controller.global_position
-	game.vr_hand_anchors.append(anchor)
-	return controller
-
 func _on_vr_left_button(action: String) -> void:
 	if game.sleep_open: return
 	if game.book_open and action in ["ax_button", "by_button"]:
@@ -152,7 +100,7 @@ func _on_vr_left_button(action: String) -> void:
 		game._choose_dialogue(2)
 	elif action == "ax_button" and game.state == "idle" and not game.book_open and not game.map_open:
 		game._interact()
-	elif action == "by_button" and game.state == "idle":
+	elif action == "by_button" and game.state != "dialogue":
 		game.map_open = not game.map_open
 		if game.map_open:
 			game.map_page = 0
@@ -222,7 +170,7 @@ func _update_vr_input(delta: float) -> void:
 			_update_vr_trigger(rod_controller.get_float("trigger"))
 	if game.state == "reeling" and (not game.vr_reel_grip or (not game.vr_simulator and not game._vr_fishing_system.reel_controller().get_is_active())):
 		game._end_attempt("Катушка отпущена. Рыба сорвалась.")
-	if not game.riding and game.state != "reeling" and not game.vr_simulator:
+	if not game.map_open and not game.riding and game.state != "reeling" and not game.vr_simulator:
 		_turn_vr(game.right_controller.get_vector2("primary").x, delta)
 
 func _update_watch_input() -> void:
@@ -659,6 +607,7 @@ func shaft_blocked(oar: Node3D) -> bool:
 		for i in range(1, 9):
 			var point := oar.global_position.lerp(tip.global_position, i / 8.0)
 			if point.y > 0.30: continue
+			if not game._shore_system.is_inside_water(Vector2(point.x,point.z)): return true
 			for land in game.world_definition.walkable_areas:
 				if land.has_point(Vector2(point.x,point.z)): return true
 	return false

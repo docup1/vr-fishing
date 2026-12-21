@@ -1,0 +1,302 @@
+[
+  {
+    "source": "GLB/fish1.glb",
+    "target": "GLB/fish/fish1.glb",
+    "sha256": "ee121398157c9f3e60f46efc8ad08a0cc9820bc7d75854acd6ae99b60bffcd6e"
+  },
+  {
+    "source": "GLB/Fisher_Boat.glb",
+    "target": "GLB/boats_legacy/Fisher_Boat.glb",
+    "sha256": "6f3ad8b417070cd59e3159909049ea9544d166744e445c1aa44a58790e17d9a4"
+  },
+  {
+    "source": "GLB/Fisher_Boat_PolyPackBoats.png",
+    "target": "GLB/boats_legacy/Fisher_Boat_PolyPackBoats.png",
+    "sha256": "6cb592cee36da0054441cd195c48f3fc15acd8dabb30506d7bfeb5dcd34994fa"
+  },
+  {
+    "source": "GLB/Fishing_Rod.glb",
+    "target": "GLB/boats_legacy/Fishing_Rod.glb",
+    "sha256": "08920a4a89499b4b9bbdb1c00a5df20146529fdd0c6f1c18382931fc7d0fa646"
+  },
+  {
+    "source": "GLB/Fishing_Rod_PolyPackBoats.png",
+    "target": "GLB/boats_legacy/Fisher_Boat_PolyPackBoats.png",
+    "sha256": "6cb592cee36da0054441cd195c48f3fc15acd8dabb30506d7bfeb5dcd34994fa"
+  },
+  {
+    "source": "GLB/JetskiV1.glb",
+    "target": "GLB/boats_legacy/JetskiV1.glb",
+    "sha256": "37098bb41c7d1e1f551279a28a81008265399528537a5dcfdae0aa3dd5bb0edc"
+  },
+  {
+    "source": "GLB/JetskiV1_PolyPackBoats.png",
+    "target": "GLB/boats_legacy/Fisher_Boat_PolyPackBoats.png",
+    "sha256": "6cb592cee36da0054441cd195c48f3fc15acd8dabb30506d7bfeb5dcd34994fa"
+  },
+  {
+    "source": "GLB/KayakPaddle.glb",
+    "target": "GLB/boats_legacy/KayakPaddle.glb",
+    "sha256": "e4f808bf0bec2b66f0e73b5cab7bdea4629ff00591f415d1546bd61e870b7070"
+  },
+  {
+    "source": "GLB/KayakPaddle_PolyPackBoats.png",
+    "target": "GLB/boats_legacy/Fisher_Boat_PolyPackBoats.png",
+    "sha256": "6cb592cee36da0054441cd195c48f3fc15acd8dabb30506d7bfeb5dcd34994fa"
+  },
+  {
+    "source": "GLB/KayakV1.glb",
+    "target": "GLB/boats_legacy/KayakV1.glb",
+    "sha256": "265a14ad46ddc192ee349b321f9fa48926025f9fd6310ee67ec7e14f01540f59"
+  },
+  {
+    "source": "GLB/KayakV1_PolyPackBoats.png",
+    "target": "GLB/boats_legacy/Fisher_Boat_PolyPackBoats.png",
+    "sha256": "6cb592cee36da0054441cd195c48f3fc15acd8dabb30506d7bfeb5dcd34994fa"
+  },
+  {
+    "source": "GLB/KayakV2.glb",
+    "target": "GLB/boats_legacy/KayakV2.glb",
+    "sha256": "1b79707cdb03fde94f5f8b1184c9b6514fe31cc85624eb1974ee7e6ed6fee26c"
+  },
+  {
+    "source": "GLB/KayakV2_PolyPackBoats.png",
+    "target": "GLB/boats_legacy/Fisher_Boat_PolyPackBoats.png",
+    "sha256": "6cb592cee36da0054441cd195c48f3fc15acd8dabb30506d7bfeb5dcd34994fa"
+  },
+  {
+    "source": "GLB/Paddle.glb",
+    "target": "GLB/boats_legacy/Paddle.glb",
+    "sha256": "dfc985ed7f38126649ece2d42943ba766ba23a8a0b94f19ce037a8a3f007e8eb"
+  },
+  {
+    "source": "GLB/Paddle_PolyPackBoats.png",
+    "target": "GLB/boats_legacy/Fisher_Boat_PolyPackBoats.png",
+    "sha256": "6cb592cee36da0054441cd195c48f3fc15acd8dabb30506d7bfeb5dcd34994fa"
+  },
+  {
+    "source": "GLB/Scout_Boat.glb",
+    "target": "GLB/boats_legacy/Scout_Boat.glb",
+    "sha256": "9dc98328a4421a1e154d719cb4682be64fce3a6330e277885c45598845d51dc2"
+  },
+  {
+    "source": "GLB/Scout_Boat_PolyPackBoats.png",
+    "target": "GLB/boats_legacy/Fisher_Boat_PolyPackBoats.png",
+    "sha256": "6cb592cee36da0054441cd195c48f3fc15acd8dabb30506d7bfeb5dcd34994fa"
+  },
+  {
+    "source": "GLB/Speed_Boat.glb",
+    "target": "GLB/boats_legacy/Speed_Boat.glb",
+    "sha256": "fd5fa477013249127be05bee62c1d9df6f7200a700f174f6684b9a410b6e491b"
+  },
+  {
+    "source": "GLB/Speed_Boat_PolyPackBoats.png",
+    "target": "GLB/boats_legacy/Fisher_Boat_PolyPackBoats.png",
+    "sha256": "6cb592cee36da0054441cd195c48f3fc15acd8dabb30506d7bfeb5dcd34994fa"
+  },
+  {
+    "source": "GLB/Wood_BoatV1.glb",
+    "target": "GLB/boats_legacy/Wood_BoatV1.glb",
+    "sha256": "47899efacec475bced338516acb29b03f433587de4839ff99b0e17c6dbbfa1bc"
+  },
+  {
+    "source": "GLB/Wood_BoatV1_PolyPackBoats.png",
+    "target": "GLB/boats_legacy/Fisher_Boat_PolyPackBoats.png",
+    "sha256": "6cb592cee36da0054441cd195c48f3fc15acd8dabb30506d7bfeb5dcd34994fa"
+  },
+  {
+    "source": "GLB/Wood_BoatV2.glb",
+    "target": "GLB/boats_legacy/Wood_BoatV2.glb",
+    "sha256": "4930fd4ddc7b5e7505063038a89689233b45b39e1fd67e611e31db5af0450b3b"
+  },
+  {
+    "source": "GLB/Wood_BoatV2_PolyPackBoats.png",
+    "target": "GLB/boats_legacy/Fisher_Boat_PolyPackBoats.png",
+    "sha256": "6cb592cee36da0054441cd195c48f3fc15acd8dabb30506d7bfeb5dcd34994fa"
+  },
+  {
+    "source": "GLB/Models/adwawddwdwadwadwa.blend",
+    "target": "GLB/sources/adwawddwdwadwadwa.blend",
+    "sha256": "3a1f6ec4a6ae395a3b35abf3b6b14352457e6679da2ccbf9b71f2ddbe37a7382"
+  },
+  {
+    "source": "GLB/Models/bed.fbx",
+    "target": "GLB/house/bed.fbx",
+    "sha256": "76c10591f79cdbf06c3a43638494d9e6b6974e0384fed2e836e37b8e594a3ced"
+  },
+  {
+    "source": "GLB/Models/boat.glb",
+    "target": "GLB/boat/boat.glb",
+    "sha256": "017db411510ec46392fe44fcebfb04c784ce5394c7a1abe93bf47b7c3a5f22f0"
+  },
+  {
+    "source": "GLB/Models/box.glb",
+    "target": "GLB/boat/box.glb",
+    "sha256": "5b6eaf55a0246637440be6e4e4df8d9a329568db27d1d0a99edd79a632e333c4"
+  },
+  {
+    "source": "GLB/Models/chair.fbx",
+    "target": "GLB/house/chair.fbx",
+    "sha256": "62c56f5a360f537e74a2b88bed62c474d7c7a5d6bace59b989eb37df9da7b573"
+  },
+  {
+    "source": "GLB/Models/chuchelnizy.fbx",
+    "target": "GLB/house/chuchelnizy.fbx",
+    "sha256": "d6e4bb37cd5350581f92e9c2e1040702869b1559451a3c2e59452d242c13bae1"
+  },
+  {
+    "source": "GLB/Models/hand_l.glb",
+    "target": "GLB/player/hand_l.glb",
+    "sha256": "fa8f26dd1f17cab63ce3dc119d9f95fe560bf96353a69b2a30a62ba26deadaf9"
+  },
+  {
+    "source": "GLB/Models/hand_r.glb",
+    "target": "GLB/player/hand_r.glb",
+    "sha256": "d7e6c96395f842e349967ac1e81305b163e9b575c644e4a1a565f184df527fef"
+  },
+  {
+    "source": "GLB/Models/house.fbx",
+    "target": "GLB/house/house.fbx",
+    "sha256": "f2c60c10b0213e073ed4113f8500236f4aa4a2f08f99fc01daeb3f79a9267969"
+  },
+  {
+    "source": "GLB/Models/udochka.glb",
+    "target": "GLB/fishing/udochka.glb",
+    "sha256": "ca797d8b78360f53cff5e506396c0162b953c22aa91255a2b8b26a9d9d145161"
+  },
+  {
+    "source": "GLB/Models/veslo.glb",
+    "target": "GLB/boat/veslo.glb",
+    "sha256": "3f97f88617c374f0722c8c0f338376a583748e1b6d653e437d92e0dc739f9781"
+  },
+  {
+    "source": "GLB/Models/watch.glb",
+    "target": "GLB/player/watch.glb",
+    "sha256": "d7c44b628d7d7323e2c1d956d0ef79744ea2449e49c0e68cdf66af7d95258130"
+  },
+  {
+    "source": "GLB/Models/рыбы/безумец.blend",
+    "target": "GLB/sources/fish/безумец.blend",
+    "sha256": "3634f8e3c4719dd3d38db1c9f80612a11e195c7d2d2cb7040d0be12f5936d16d"
+  },
+  {
+    "source": "GLB/Models/рыбы/зубастик.blend",
+    "target": "GLB/sources/fish/зубастик.blend",
+    "sha256": "fd508a2affae4372f5a1670054dce7308678734637b86b096f6071aea80916bb"
+  },
+  {
+    "source": "GLB/Models/рыбы/камбала.blend",
+    "target": "GLB/sources/fish/камбала.blend",
+    "sha256": "c2f5eb767dd9c2a9b5fb951b7ffbe95804873be3071e89d423323df919689e31"
+  },
+  {
+    "source": "GLB/Models/рыбы/кузовок.blend",
+    "target": "GLB/sources/fish/кузовок.blend",
+    "sha256": "0f1244060df4a3955598ca597c2ba8c75eef61c4895eef036bd0bf19a8c833f9"
+  },
+  {
+    "source": "GLB/Models/рыбы/курилка.blend",
+    "target": "GLB/sources/fish/курилка.blend",
+    "sha256": "8ff528c4a7394c73950cb0046fc64cfe7a22127c2898f6c31154952bc7ca3491"
+  },
+  {
+    "source": "GLB/Models/рыбы/лещик.blend",
+    "target": "GLB/sources/fish/лещик.blend",
+    "sha256": "aa20fda28f4300a70b48458123ffb5a66961d346b314d7b6e7ca9cb10f7fa40e"
+  },
+  {
+    "source": "GLB/Models/рыбы/луна.blend",
+    "target": "GLB/sources/fish/луна.blend",
+    "sha256": "6dabdfc3220f7277b9ac4991a44db6daaa67c6c2db883af3de277d81094151eb"
+  },
+  {
+    "source": "GLB/Models/рыбы/многоротик.blend",
+    "target": "GLB/sources/fish/многоротик.blend",
+    "sha256": "c44d3ffcba06cae2ff96a3c165241af41f82c541db7f0267e8d2f26e8ffa7e99"
+  },
+  {
+    "source": "GLB/Models/рыбы/нюхалка.blend",
+    "target": "GLB/sources/fish/нюхалка.blend",
+    "sha256": "7220d83fe7a658567930211d5929cd36e0f84981e8a054811a3fcae7a18bd638"
+  },
+  {
+    "source": "GLB/Models/рыбы/рукастик.blend",
+    "target": "GLB/sources/fish/рукастик.blend",
+    "sha256": "10b6f34a5cca594b4c26de86f77b02f4f260e1037b937d4617e2ba5ef136943c"
+  },
+  {
+    "source": "GLB/Models/рыбы/треножка.blend",
+    "target": "GLB/sources/fish/треножка.blend",
+    "sha256": "87a0665c4fa83e7f8c0592274a488d737bb0bfefebe783e6bff327bd9e2aa168"
+  },
+  {
+    "source": "GLB/Models/рыбы/щучк.blend",
+    "target": "GLB/sources/fish/щучк.blend",
+    "sha256": "07c81c373361f3cf78a210a370751f99e047dd628c75913c4628bcebe0361b3e"
+  },
+  {
+    "source": "GLB/Models/рыбы/glb модели/som.glb",
+    "target": "GLB/fish/som.glb",
+    "sha256": "c8590db7fec0fd70c65cbf625b78836dabbb46795d72df1280ec42c715a74102"
+  },
+  {
+    "source": "GLB/Models/рыбы/glb модели/безумец.glb",
+    "target": "GLB/fish/безумец.glb",
+    "sha256": "3373fb6460aae956140085d1a6d9fbc70a69a1a23d7e98fb3bc4d866fd1df80f"
+  },
+  {
+    "source": "GLB/Models/рыбы/glb модели/зубастик.glb",
+    "target": "GLB/fish/зубастик.glb",
+    "sha256": "723b04e312a0de48981f25254f80ffeab3dc1032bf31482fa5f862e8a85a392c"
+  },
+  {
+    "source": "GLB/Models/рыбы/glb модели/камбала.glb",
+    "target": "GLB/fish/камбала.glb",
+    "sha256": "22a873e3ab14d12df729e9d137c3c07f714c6e3e1d2d0b491d5487871d448d40"
+  },
+  {
+    "source": "GLB/Models/рыбы/glb модели/кузовок.glb",
+    "target": "GLB/fish/кузовок.glb",
+    "sha256": "ef0349b26b32a02ea4e31ec4f91fa385cf4a84216348f5696033c569f1808f6a"
+  },
+  {
+    "source": "GLB/Models/рыбы/glb модели/курилка.glb",
+    "target": "GLB/fish/курилка.glb",
+    "sha256": "21b4b976ae68347e18abcb13efaea9204282dc2eb74ad61530d0acd5124ac716"
+  },
+  {
+    "source": "GLB/Models/рыбы/glb модели/лещик.glb",
+    "target": "GLB/fish/лещик.glb",
+    "sha256": "8b4b11102443451a1d925a4140f5789fecf187c64cfce911e14bb961ae167115"
+  },
+  {
+    "source": "GLB/Models/рыбы/glb модели/луна.glb",
+    "target": "GLB/fish/луна.glb",
+    "sha256": "66b042fdec15de5a5543bc5d07227abd59cead3e867ca36126b11a61ea79839f"
+  },
+  {
+    "source": "GLB/Models/рыбы/glb модели/многоротик.glb",
+    "target": "GLB/fish/многоротик.glb",
+    "sha256": "f0ee6d16ec331730e7f9053fc070a56ace85d7339b3151e8c1f2f5880a0d7a02"
+  },
+  {
+    "source": "GLB/Models/рыбы/glb модели/нюхалка.glb",
+    "target": "GLB/fish/нюхалка.glb",
+    "sha256": "d813cef83d3bc691f5a50cf5cdac407092cd7c44da9bc059c9dcf8694a4aabe9"
+  },
+  {
+    "source": "GLB/Models/рыбы/glb модели/рукастик.glb",
+    "target": "GLB/fish/рукастик.glb",
+    "sha256": "62dd1f6f1bd44fd21862c95c47f4aeb9c41f71dc6b594ac9d6ec7a2d539e0d2a"
+  },
+  {
+    "source": "GLB/Models/рыбы/glb модели/треножка.glb",
+    "target": "GLB/fish/треножка.glb",
+    "sha256": "468b111c6639cf6eacd75634bfda7951346515c6b53913789e2ecfa524a97d59"
+  },
+  {
+    "source": "GLB/Models/рыбы/glb модели/щучк.glb",
+    "target": "GLB/fish/щучк.glb",
+    "sha256": "fdfa08fb1450f66609ac868282ebc635a1e04a2f6928274b149669244704358f"
+  }
+]

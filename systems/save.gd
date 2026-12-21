@@ -19,6 +19,7 @@ func _save_game(automatic := false) -> bool:
 		return false
 	var data = {"version": SAVE_VERSION, "world_id": game.world_definition.world_id, "clock": game.clock_minutes, "energy": game.energy, "story": game.known_story, "boss": game.caught_boss, "boss_in_box": game.boss_in_box, "other": game.caught_other, "attempts": game.attempts, "story_zones": game.story_zones, "story_flags": game.story_flags, "journal_entries": game.journal_entries, "map_hints": game.map_hints, "caught_bosses": game.caught_bosses, "stored_fish": game.stored_fish, "pending_fish": game.pending_fish, "boat_position": [game.boat.position.x, game.boat.position.y, game.boat.position.z], "boat_yaw": game.boat_hull.rotation.y, "player_position": [game.player.position.x, game.player.position.y, game.player.position.z], "riding": game.riding}
 	var story = game._narrative_system
+	data["explored"] = game.map_marker.explored
 	data["species"] = story.species
 	data["transcripts"] = story.transcripts
 	if game.state == "dialogue":
@@ -172,6 +173,8 @@ func _load_game() -> bool:
 		game.vr_boat_head_offset = game.player.global_basis.inverse() * Vector3(offset.x, 0, offset.z)
 		game.vr_boat_last_yaw = game.boat_hull.rotation.y
 	var story = game._narrative_system
+	game.map_marker.explored = data.explored if not moved_world and data.get("explored") is Dictionary else {}
+	game.map_marker.last_cell = Vector2i(-100,-100)
 	story.species = data.species if data.get("species") is Dictionary else {}
 	story.transcripts = data.transcripts if data.get("transcripts") is Dictionary else {}
 	if not moved_world and data.get("catch") is Dictionary:

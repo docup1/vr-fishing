@@ -80,19 +80,19 @@ func run():
 	check(game.boat_velocity.length() < normal_speed, "heavier player reduces acceleration")
 	game.riding = true
 	check(game._shore_system.is_fishable_water(Vector3(22, 0, 20)), "open water beside the home island is fishable")
-	check(game._shore_system.is_inside_water(Vector2(0, 40)), "water behind the island remains navigable")
+	check(game._shore_system.is_inside_water(Vector2(0, 30)), "water behind the island remains navigable")
 	check(game._boat_blocked(Vector2(0, 20)) and not game._boat_blocked(Vector2(22, 20)), "boat cannot cross home island but can go around it")
-	game.boat.position = Vector3(20, 0, -30)
+	game.boat.position = Vector3(45, 0, -25)
 	game.player.rotation = Vector3.ZERO
 	game._fishing_action()
 	check(game.state == "casting" and game.current_zone == -1 and game.current_type == "other", "fish in open water outside story zones")
 	game._end_attempt("")
-	game.boat.position = Vector3(0, 0, -10)
+	game.boat.position = Vector3(98, 0, 15)
 	game.player.rotation = Vector3.ZERO
 	game._fishing_action()
 	check(game.state == "casting", "fish close to shore without using boat collision margin")
 	game._end_attempt("")
-	game.boat.position = Vector3(0, 0, -13)
+	game.boat.position = Vector3(98, 0, 12)
 	game.player.rotation = Vector3.ZERO
 	var energy: float = game.energy
 	game._fishing_action()

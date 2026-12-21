@@ -1,0 +1,915 @@
+{
+  "source": "GLB/Models/adwawddwdwadwadwa.blend",
+  "blender": "5.3.1",
+  "objects": [
+    {
+      "object": "Plane.001",
+      "collections": [
+        "Collection"
+      ],
+      "source_faces": 77,
+      "evaluated_triangles": 135,
+      "modifiers": [],
+      "dimensions_blender_xyz": [
+        0.3607,
+        1.3665,
+        0.3559
+      ],
+      "materials": [
+        "Material.009",
+        "Material.008"
+      ]
+    },
+    {
+      "object": "leves",
+      "collections": [
+        "Collection"
+      ],
+      "source_faces": 28,
+      "evaluated_triangles": 224,
+      "modifiers": [
+        "SUBSURF"
+      ],
+      "dimensions_blender_xyz": [
+        0.4185,
+        0.4608,
+        0.0935
+      ],
+      "materials": [
+        "Material.006"
+      ]
+    },
+    {
+      "object": "leves.001",
+      "collections": [
+        "Collection"
+      ],
+      "source_faces": 28,
+      "evaluated_triangles": 224,
+      "modifiers": [
+        "SUBSURF"
+      ],
+      "dimensions_blender_xyz": [
+        0.4119,
+        0.4728,
+        0.1261
+      ],
+      "materials": [
+        "Material.007"
+      ]
+    },
+    {
+      "object": "Cube.009",
+      "collections": [
+        "Collection"
+      ],
+      "source_faces": 1168,
+      "evaluated_triangles": 4104,
+      "modifiers": [
+        "BEVEL"
+      ],
+      "dimensions_blender_xyz": [
+        2.65,
+        4.0433,
+        2.3533
+      ],
+      "materials": [
+        "Material.010"
+      ]
+    },
+    {
+      "object": "Cube.010",
+      "collections": [
+        "Collection"
+      ],
+      "source_faces": 81,
+      "evaluated_triangles": 182,
+      "modifiers": [],
+      "dimensions_blender_xyz": [
+        0.3039,
+        0.3577,
+        2.0415
+      ],
+      "materials": [
+        "Material.010"
+      ]
+    },
+    {
+      "object": "Cube.011",
+      "collections": [
+        "Collection"
+      ],
+      "source_faces": 81,
+      "evaluated_triangles": 182,
+      "modifiers": [],
+      "dimensions_blender_xyz": [
+        0.3227,
+        0.3268,
+        2.0888
+      ],
+      "materials": [
+        "Material.010"
+      ]
+    },
+    {
+      "object": "Skiff • hull and fittings",
+      "collections": [
+        "Nerka | Lake equipment"
+      ],
+      "source_faces": 2390,
+      "evaluated_triangles": 2390,
+      "modifiers": [],
+      "dimensions_blender_xyz": [
+        3.5523,
+        1.4253,
+        0.736
+      ],
+      "materials": [
+        "Material.001",
+        "Material.002",
+        "Material.003",
+        "Material.004"
+      ]
+    },
+    {
+      "object": "Cube",
+      "collections": [
+        "trees"
+      ],
+      "source_faces": 0,
+      "evaluated_triangles": 4152,
+      "modifiers": [
+        "SKIN",
+        "SUBSURF"
+      ],
+      "dimensions_blender_xyz": [
+        1.6279,
+        0.7918,
+        11.1302
+      ],
+      "materials": [
+        "Material.005"
+      ]
+    },
+    {
+      "object": "Mball.003",
+      "collections": [
+        "trees"
+      ],
+      "source_faces": 311,
+      "evaluated_triangles": 512,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        3.6249,
+        3.5821,
+        4.7018
+      ],
+      "materials": []
+    },
+    {
+      "object": "Cube.001",
+      "collections": [
+        "trees"
+      ],
+      "source_faces": 5,
+      "evaluated_triangles": 10756,
+      "modifiers": [
+        "SKIN",
+        "SUBSURF"
+      ],
+      "dimensions_blender_xyz": [
+        1.6701,
+        2.3805,
+        10.4747
+      ],
+      "materials": [
+        "Material.005"
+      ]
+    },
+    {
+      "object": "Mball.001",
+      "collections": [
+        "trees"
+      ],
+      "source_faces": 311,
+      "evaluated_triangles": 512,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        3.4048,
+        3.5821,
+        4.7061
+      ],
+      "materials": []
+    },
+    {
+      "object": "Cube.002",
+      "collections": [
+        "trees"
+      ],
+      "source_faces": 0,
+      "evaluated_triangles": 5032,
+      "modifiers": [
+        "SKIN",
+        "SUBSURF"
+      ],
+      "dimensions_blender_xyz": [
+        1.5167,
+        2.1037,
+        9.7071
+      ],
+      "materials": [
+        "Material.005"
+      ]
+    },
+    {
+      "object": "Mball.002",
+      "collections": [
+        "trees"
+      ],
+      "source_faces": 311,
+      "evaluated_triangles": 512,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        3.4354,
+        3.5821,
+        4.7413
+      ],
+      "materials": []
+    },
+    {
+      "object": "Plane.002",
+      "collections": [
+        "trees"
+      ],
+      "source_faces": 2,
+      "evaluated_triangles": 4,
+      "modifiers": [],
+      "dimensions_blender_xyz": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "materials": [
+        "leaf"
+      ]
+    },
+    {
+      "object": "Cube.012",
+      "collections": [
+        "koryagi"
+      ],
+      "source_faces": 0,
+      "evaluated_triangles": 4920,
+      "modifiers": [
+        "SKIN",
+        "SUBSURF"
+      ],
+      "dimensions_blender_xyz": [
+        5.9462,
+        1.6906,
+        1.8329
+      ],
+      "materials": [
+        "Material.011"
+      ]
+    },
+    {
+      "object": "Cube.013",
+      "collections": [
+        "koryagi"
+      ],
+      "source_faces": 0,
+      "evaluated_triangles": 8544,
+      "modifiers": [
+        "SKIN",
+        "SUBSURF"
+      ],
+      "dimensions_blender_xyz": [
+        4.7494,
+        2.0874,
+        3.7752
+      ],
+      "materials": [
+        "Material.011"
+      ]
+    },
+    {
+      "object": "Cube.014",
+      "collections": [
+        "koryagi"
+      ],
+      "source_faces": 0,
+      "evaluated_triangles": 5666,
+      "modifiers": [
+        "SKIN",
+        "SUBSURF"
+      ],
+      "dimensions_blender_xyz": [
+        4.4963,
+        3.4842,
+        2.3617
+      ],
+      "materials": [
+        "Material.011"
+      ]
+    },
+    {
+      "object": "Cube.015",
+      "collections": [
+        "koryagi"
+      ],
+      "source_faces": 0,
+      "evaluated_triangles": 4988,
+      "modifiers": [
+        "SKIN",
+        "SUBSURF"
+      ],
+      "dimensions_blender_xyz": [
+        2.4461,
+        1.2386,
+        3.3135
+      ],
+      "materials": [
+        "Material.011"
+      ]
+    },
+    {
+      "object": "Cube.016",
+      "collections": [
+        "koryagi"
+      ],
+      "source_faces": 0,
+      "evaluated_triangles": 4644,
+      "modifiers": [
+        "SKIN",
+        "SUBSURF"
+      ],
+      "dimensions_blender_xyz": [
+        1.6038,
+        1.1994,
+        3.4585
+      ],
+      "materials": [
+        "Material.011"
+      ]
+    },
+    {
+      "object": "Cube.006",
+      "collections": [
+        "shrub"
+      ],
+      "source_faces": 0,
+      "evaluated_triangles": 3670,
+      "modifiers": [
+        "SKIN",
+        "SUBSURF"
+      ],
+      "dimensions_blender_xyz": [
+        0.7007,
+        0.861,
+        3.9484
+      ],
+      "materials": [
+        "Material.005"
+      ]
+    },
+    {
+      "object": "Cube.007",
+      "collections": [
+        "shrub"
+      ],
+      "source_faces": 0,
+      "evaluated_triangles": 5552,
+      "modifiers": [
+        "SKIN",
+        "SUBSURF"
+      ],
+      "dimensions_blender_xyz": [
+        1.5929,
+        2.9298,
+        3.1138
+      ],
+      "materials": [
+        "Material.005"
+      ]
+    },
+    {
+      "object": "Cube.008",
+      "collections": [
+        "shrub"
+      ],
+      "source_faces": 0,
+      "evaluated_triangles": 4316,
+      "modifiers": [
+        "SKIN",
+        "SUBSURF"
+      ],
+      "dimensions_blender_xyz": [
+        1.0163,
+        1.5344,
+        1.9488
+      ],
+      "materials": [
+        "Material.005"
+      ]
+    },
+    {
+      "object": "Mball.006",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 295,
+      "evaluated_triangles": 484,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        2.5327,
+        3.1042,
+        2.7075
+      ],
+      "materials": [
+        null
+      ]
+    },
+    {
+      "object": "Mball.004",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 295,
+      "evaluated_triangles": 484,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        2.1653,
+        2.0403,
+        2.0476
+      ],
+      "materials": [
+        null
+      ]
+    },
+    {
+      "object": "Mball.005",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 295,
+      "evaluated_triangles": 484,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        2.0388,
+        2.4988,
+        2.1796
+      ],
+      "materials": [
+        null
+      ]
+    },
+    {
+      "object": "Mball.007",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 295,
+      "evaluated_triangles": 484,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        2.0288,
+        2.0428,
+        2.1689
+      ],
+      "materials": [
+        null
+      ]
+    },
+    {
+      "object": "Mball.008",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 295,
+      "evaluated_triangles": 484,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        1.5156,
+        1.526,
+        1.6202
+      ],
+      "materials": [
+        null
+      ]
+    },
+    {
+      "object": "Mball.009",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 295,
+      "evaluated_triangles": 484,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        1.6332,
+        1.6444,
+        1.7459
+      ],
+      "materials": [
+        null
+      ]
+    },
+    {
+      "object": "Mball.010",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 295,
+      "evaluated_triangles": 484,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        2.0388,
+        2.4988,
+        2.1796
+      ],
+      "materials": [
+        null
+      ]
+    },
+    {
+      "object": "Mball.011",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 295,
+      "evaluated_triangles": 484,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        2.0288,
+        2.0428,
+        2.1689
+      ],
+      "materials": [
+        null
+      ]
+    },
+    {
+      "object": "Mball.012",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 295,
+      "evaluated_triangles": 484,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        1.5156,
+        1.526,
+        1.6202
+      ],
+      "materials": [
+        null
+      ]
+    },
+    {
+      "object": "Mball.013",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 295,
+      "evaluated_triangles": 484,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        1.6332,
+        1.6444,
+        1.7459
+      ],
+      "materials": [
+        null
+      ]
+    },
+    {
+      "object": "Mball.014",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 295,
+      "evaluated_triangles": 484,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        2.1438,
+        2.0249,
+        2.0297
+      ],
+      "materials": [
+        null
+      ]
+    },
+    {
+      "object": "Mball.015",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 295,
+      "evaluated_triangles": 484,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        1.4187,
+        1.6802,
+        1.5254
+      ],
+      "materials": [
+        null
+      ]
+    },
+    {
+      "object": "Mball.016",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 295,
+      "evaluated_triangles": 484,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        1.7257,
+        1.63,
+        1.6339
+      ],
+      "materials": [
+        null
+      ]
+    },
+    {
+      "object": "Mball.017",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 295,
+      "evaluated_triangles": 484,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        1.7128,
+        1.6178,
+        1.6217
+      ],
+      "materials": [
+        null
+      ]
+    },
+    {
+      "object": "Mball.018",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 295,
+      "evaluated_triangles": 484,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        1.4187,
+        1.6802,
+        1.5254
+      ],
+      "materials": [
+        null
+      ]
+    },
+    {
+      "object": "Mball.019",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 295,
+      "evaluated_triangles": 484,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        1.7257,
+        1.63,
+        1.6339
+      ],
+      "materials": [
+        null
+      ]
+    },
+    {
+      "object": "Cube.003",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 0,
+      "evaluated_triangles": 2372,
+      "modifiers": [
+        "SKIN",
+        "SUBSURF"
+      ],
+      "dimensions_blender_xyz": [
+        1.5893,
+        0.7495,
+        1.0032
+      ],
+      "materials": [
+        "Material.005"
+      ]
+    },
+    {
+      "object": "Cube.004",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 0,
+      "evaluated_triangles": 2372,
+      "modifiers": [
+        "SKIN",
+        "SUBSURF"
+      ],
+      "dimensions_blender_xyz": [
+        1.5893,
+        0.7495,
+        1.0032
+      ],
+      "materials": [
+        "Material.005"
+      ]
+    },
+    {
+      "object": "Cube.005",
+      "collections": [
+        "bushes"
+      ],
+      "source_faces": 0,
+      "evaluated_triangles": 2372,
+      "modifiers": [
+        "SKIN",
+        "SUBSURF"
+      ],
+      "dimensions_blender_xyz": [
+        1.5893,
+        0.7495,
+        1.0032
+      ],
+      "materials": [
+        "Material.005"
+      ]
+    },
+    {
+      "object": "Plane.003",
+      "collections": [
+        "fallenleaves"
+      ],
+      "source_faces": 16,
+      "evaluated_triangles": 32,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        2.3251,
+        2.3251,
+        0.0
+      ],
+      "materials": []
+    },
+    {
+      "object": "Plane.004",
+      "collections": [
+        "fallenleaves"
+      ],
+      "source_faces": 16,
+      "evaluated_triangles": 32,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        2.6082,
+        2.6082,
+        0.0
+      ],
+      "materials": []
+    },
+    {
+      "object": "Plane.005",
+      "collections": [
+        "fallenleaves"
+      ],
+      "source_faces": 16,
+      "evaluated_triangles": 32,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        1.6005,
+        1.6005,
+        0.0
+      ],
+      "materials": []
+    },
+    {
+      "object": "Cube.017",
+      "collections": [
+        "roccks"
+      ],
+      "source_faces": 26,
+      "evaluated_triangles": 82,
+      "modifiers": [],
+      "dimensions_blender_xyz": [
+        2.0,
+        1.4544,
+        1.859
+      ],
+      "materials": []
+    },
+    {
+      "object": "Cube.018",
+      "collections": [
+        "roccks"
+      ],
+      "source_faces": 24,
+      "evaluated_triangles": 80,
+      "modifiers": [],
+      "dimensions_blender_xyz": [
+        2.0,
+        2.0,
+        2.2801
+      ],
+      "materials": []
+    },
+    {
+      "object": "Cube.019",
+      "collections": [
+        "roccks"
+      ],
+      "source_faces": 25,
+      "evaluated_triangles": 68,
+      "modifiers": [],
+      "dimensions_blender_xyz": [
+        1.431,
+        1.431,
+        1.6469
+      ],
+      "materials": []
+    },
+    {
+      "object": "Cube.020",
+      "collections": [
+        "roccks"
+      ],
+      "source_faces": 6,
+      "evaluated_triangles": 12,
+      "modifiers": [],
+      "dimensions_blender_xyz": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "materials": []
+    },
+    {
+      "object": "Plane",
+      "collections": [
+        "kamishi"
+      ],
+      "source_faces": 1,
+      "evaluated_triangles": 10,
+      "modifiers": [
+        "PARTICLE_SYSTEM"
+      ],
+      "dimensions_blender_xyz": [
+        1.1005,
+        1.1005,
+        0.0
+      ],
+      "materials": []
+    }
+  ]
+}

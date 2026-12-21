@@ -207,7 +207,7 @@ func run_test() -> void:
 	var bow_direction: Vector3 = game.boat_hull.global_basis.z
 	bow_direction.y = 0
 	check(bow_direction.normalized().dot(game.boat_velocity.normalized()) > 0.8, "boat bow faces its direction of travel")
-	game.boat.position = Vector3(0, 0, -10)
+	game.boat.position = Vector3(98, 0, 15)
 	game._on_vr_left_button("ax_button")
 	check(not game.rod_mode, "X never picks up the rod")
 	game.right_controller.global_position = game.rod.global_position

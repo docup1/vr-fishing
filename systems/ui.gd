@@ -9,7 +9,8 @@ func _init(owner):
 	game = owner
 
 func _build_ui() -> void:
-	var layer = CanvasLayer.new()
+	var layer = game.get_node("HUD")
+	layer.visible = true
 	layer.layer = 2
 	if game.rokid_mode:
 		game.rokid_ui_viewport = SubViewport.new()
@@ -17,14 +18,14 @@ func _build_ui() -> void:
 		game.rokid_ui_viewport.transparent_bg = true
 		game.rokid_ui_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		game.add_child(game.rokid_ui_viewport)
-		game.rokid_ui_viewport.add_child(layer)
+		layer.reparent(game.rokid_ui_viewport)
 	elif game.vr_active and not game.vr_simulator:
 		game.vr_ui_viewport = SubViewport.new()
 		game.vr_ui_viewport.size = Vector2i(1280, 720)
 		game.vr_ui_viewport.transparent_bg = true
 		game.vr_ui_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		game.add_child(game.vr_ui_viewport)
-		game.vr_ui_viewport.add_child(layer)
+		layer.reparent(game.vr_ui_viewport)
 		var ui_screen = MeshInstance3D.new()
 		game.vr_ui_screen = ui_screen
 		var quad = QuadMesh.new()
@@ -40,98 +41,25 @@ func _build_ui() -> void:
 		ui_screen.material_override = material
 		ui_screen.position = Vector3(0, 1.45, -2.0)
 		game.camera.add_child(ui_screen)
-	else:
-		game.add_child(layer)
-	game.ui_root = Control.new()
-	game.ui_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	game.ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(game.ui_root)
+	game.ui_root = layer.get_node("Interface")
+	for key in "hud_background hud_title hud prompt_background prompt info_background info overlay_background overlay bar progress_title map_background map_title map_legend map_footer map_viewport map_image map_marker box_panel sleep_panel".split(" "):
+		game.set(key, game.ui_root.get_node(key))
 	if game.vr_active:
 		var hints = preload("res://systems/quest_hints.gd").new()
 		hints.game = game
 		game.ui_root.add_child(hints)
-	game.hud_background = _panel(Color(0.93, 0.87, 0.73, 0.96), Color(0.52, 0.42, 0.28, 0.9))
-	game.hud_title = _label(game.ui_root, Vector2.ZERO, 13)
-	game.hud_title.text = "Р Ы Б А Ц К И Й   Д Н Е В Н И К"
-	game.hud_title.add_theme_color_override("font_color", Color(0.40, 0.36, 0.25))
-	game.hud = _label(game.ui_root, Vector2.ZERO, 19)
-	game.hud.add_theme_color_override("font_color", Color(0.18, 0.22, 0.18))
-	game.prompt_background = _panel(Color(0.93, 0.87, 0.73, 0.96), Color(0.52, 0.42, 0.28, 0.8))
-	game.prompt = _label(game.ui_root, Vector2.ZERO, 18)
-	game.prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	game.prompt.add_theme_color_override("font_color", Color(0.18, 0.22, 0.18))
-	game.info_background = _panel(Color(0.95, 0.86, 0.65, 0.96), Color(0.60, 0.45, 0.28, 0.8))
-	game.info = _label(game.ui_root, Vector2.ZERO, 18)
-	game.info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	game.info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	game.info.add_theme_color_override("font_color", Color(0.24, 0.20, 0.15))
-	game.overlay_background = _panel(Color(0.91, 0.87, 0.74, 0.98), Color(0.57, 0.47, 0.31))
-	game.overlay = _label(game.ui_root, Vector2.ZERO, 21)
-	game.overlay.add_theme_color_override("font_color", Color(0.17, 0.20, 0.17))
-	game.overlay.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	game.overlay.visible = false
-	for index in range(3):
-		var button := Button.new()
-		button.visible = false
-		button.add_theme_font_size_override("font_size", 18)
-		button.add_theme_color_override("font_color", Color(0.16, 0.19, 0.16))
-		button.add_theme_stylebox_override("normal", _panel_style(Color(0.78, 0.82, 0.69), Color(0.42, 0.48, 0.35), 9))
-		button.add_theme_stylebox_override("hover", _panel_style(Color(0.93, 0.82, 0.58), Color(0.55, 0.42, 0.25), 9))
-		button.pressed.connect(game._choose_dialogue.bind(index))
-		game.ui_root.add_child(button)
+	for i in 3:
+		var button = game.ui_root.get_node("Answer"+str(i))
+		button.pressed.connect(game._choose_dialogue.bind(i))
 		game.dialogue_buttons.append(button)
-	game.bar = ProgressBar.new()
-	game.bar.show_percentage = false
-	game.bar.add_theme_stylebox_override("background", _panel_style(Color(0.04, 0.12, 0.12, 0.95), Color(0.66, 0.69, 0.54), 6))
-	game.bar.add_theme_stylebox_override("fill", _panel_style(Color(0.63, 0.77, 0.55), Color(0.63, 0.77, 0.55), 6))
-	game.bar.visible = false
-	game.ui_root.add_child(game.bar)
-	game.progress_title = _label(game.ui_root, Vector2.ZERO, 13)
-	game.progress_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	game.progress_title.text = "В Ы В А Ж И В А Н И Е"
-	game.progress_title.add_theme_color_override("font_color", Color(0.24, 0.25, 0.19))
-	_build_map()
-	_layout_ui()
-
-func _build_map() -> void:
-	game.map_background = _panel(Color(0.93, 0.87, 0.73, 0.98), Color(0.52, 0.42, 0.28))
-	game.map_title = _label(game.ui_root, Vector2.ZERO, 23)
-	game.map_title.text = "КАРТА ПРУДА"
-	game.map_title.add_theme_color_override("font_color", Color(0.18, 0.22, 0.18))
-	game.map_legend = _label(game.ui_root, Vector2.ZERO, 18)
-	game.map_legend.text = "ОРИЕНТИРЫ\n\n▲  Вы и направление взгляда\n\nКамышовая заводь — север\nСтарый причал — запад\nКоряжник — восток\nДом — у южного причала\n\nM — закрыть карту"
-	game.map_legend.add_theme_color_override("font_color", Color(0.23, 0.25, 0.20))
-	game.map_legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	game.map_footer = _label(game.ui_root, Vector2.ZERO, 16)
-	game.map_footer.text = "M  —  закрыть карту"
-	game.map_footer.add_theme_color_override("font_color", Color(0.38, 0.35, 0.26))
-	game.map_viewport = SubViewport.new()
-	game.map_viewport.size = Vector2i(640, 640)
-	game.map_viewport.own_world_3d = false
-	game.map_viewport.world_3d = game.get_viewport().world_3d
-	game.map_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	game.ui_root.add_child(game.map_viewport)
-	game.map_camera = Camera3D.new()
-	game.map_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	game.map_camera = game.map_viewport.get_node("map_camera")
 	game.map_camera.size = game.world_definition.map_extent
-	game.map_camera.position = Vector3(game.world_definition.map_center.x, 120, game.world_definition.map_center.y)
-	game.map_camera.far = 220.0
-	game.map_camera.rotation_degrees = Vector3(-90, 0, 0)
-	game.map_camera.current = true
-	game.map_viewport.add_child(game.map_camera)
-	game.map_image = TextureRect.new()
-	game.map_image.texture = game.map_viewport.get_texture()
-	game.map_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	game.map_image.stretch_mode = TextureRect.STRETCH_SCALE
-	game.map_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	game.ui_root.add_child(game.map_image)
-	game.map_marker = MapMarker.new()
+	game.map_camera.position = Vector3(game.world_definition.map_center.x,120,game.world_definition.map_center.y)
+	game.map_marker.game = game
 	game.map_marker.tracked_camera = game.camera
 	game.map_marker.map_camera = game.map_camera
-	for zone in game.ZONES:
-		if zone.get("center") is Vector2: game.map_marker.zone_centers.append(zone.center)
-	game.map_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	game.ui_root.add_child(game.map_marker)
+	for zone in game.ZONES: game.map_marker.zone_centers.append(zone.center)
+	_layout_ui()
 
 func _panel_style(color: Color, border: Color, radius: int = 10) -> StyleBoxFlat:
 	var style = StyleBoxFlat.new()
@@ -267,6 +195,7 @@ func _update_ui() -> void:
 	game.bar.visible = game.state == "reeling" and not game.vr_active
 	game.progress_title.visible = game.bar.visible
 	game.fish_display.visible = game.state == "dialogue"
+	if game.fish_display.visible: game._world_system.display_species()
 	game.fish_model.visible = game.current_type not in ["boss", "rescue"]
 	game.boss_model.visible = game.current_type == "boss"
 	game.rescue_cage.visible = game.current_type == "rescue"
@@ -283,11 +212,12 @@ func _update_ui() -> void:
 	game.map_footer.visible = game.map_open
 	game.map_image.visible = game.map_open
 	game.map_marker.visible = game.map_open
-	game.map_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if game.map_open else SubViewport.UPDATE_DISABLED
+	game.map_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if game.map_open:
 		game.map_marker.queue_redraw()
 		var names: Array[String] = []
-		for index in game.ZONES.size(): names.append("%d. %s" % [index + 1, str(game.ZONES[index].get("name", "Участок"))])
+		for index in game.ZONES.size():
+			if game.map_marker.revealed(index): names.append("%d. %s" % [index + 1, str(game.ZONES[index].get("name", "Участок"))])
 		var page_count = 1 + ceili(float(game.map_hints.size()) / 2.0)
 		game.map_page = clampi(game.map_page, 0, page_count - 1)
 		if game.map_page == 0:

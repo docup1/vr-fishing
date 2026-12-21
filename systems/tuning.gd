@@ -40,7 +40,8 @@ func initialize():
 	for key in SCHEMA: game.tuning[key] = SCHEMA[key][4]
 	game.tuning_defaults = game.tuning.duplicate()
 	load_profile()
-	apply_geometry()
+	# A saved debug profile must not reposition authored equipment on startup.
+	game.tuning.seat_height = game.boat_hull.get_node("Seat").position.y
 
 func setup_panel() -> void:
 	game.tuning_panel = Label.new()

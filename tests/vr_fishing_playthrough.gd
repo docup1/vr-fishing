@@ -17,7 +17,7 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	game.riding = true
-	game.boat.position = Vector3(20, 0, -30)
+	game.boat.position = Vector3(45, 0, -25)
 	game.player.position = game.boat.position + Vector3(0, 0.5, 0)
 	game.right_controller.global_position = game.rod.global_position
 	game._vr_fishing_system.toggle_rod()

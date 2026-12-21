@@ -19,28 +19,10 @@ func _init(owner):
 	game = owner
 
 func build():
-	root = PanelContainer.new()
-	root.position = Vector2(365, 105)
-	root.size = Vector2(550, 510)
-	root.add_theme_stylebox_override("panel", game._ui_system._panel_style(Color(0.94, 0.88, 0.74, 0.98), Color(0.48, 0.36, 0.23), 18))
-	game.ui_root.add_child(root)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 10)
-	root.add_child(column)
-	title = Label.new()
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 30)
-	title.add_theme_color_override("font_color", Color(0.20, 0.23, 0.18))
-	column.add_child(title)
-	status = Label.new()
-	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status.add_theme_font_size_override("font_size", 16)
-	status.add_theme_color_override("font_color", Color(0.28, 0.27, 0.21))
-	column.add_child(status)
-	controller_guide = load("res://systems/controller_guide.gd").new() as Control
-	controller_guide.visible = false
-	column.add_child(controller_guide)
+	root = game.ui_root.get_node("Menu")
+	title = root.get_node("Column/title")
+	status = root.get_node("Column/status")
+	controller_guide = root.get_node("Column/controller_guide")
 	root.visible = false
 
 func show_main():

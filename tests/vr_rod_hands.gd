@@ -17,7 +17,7 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	game.riding = true
-	game.boat.position = Vector3(20, 0, -30)
+	game.boat.position = Vector3(45, 0, -25)
 	check(game.rod.get_parent() == game.boat_hull and game.rod.visible and game.vr_rod_hand == -1, "rod rests on boat before pickup")
 	var grip: Vector3 = game.rod.global_position
 	for i in range(90): game._fishing_system._update_fishing_visuals()

@@ -26,11 +26,12 @@ func run():
 	check(game._save_system._load_game(), "load succeeds")
 	check(game.energy == 42 and game.clock_minutes == 711 and game.boat.position == Vector3(20,0,-30) and game.riding and game.pending_fish.size() == 1, "session state restored")
 	check(is_equal_approx(game.player.rotation.y, 0.8) and is_equal_approx(game.camera.rotation.x, -0.3), "desktop view direction restored")
+	var original_world = game.world_definition.world_id
 	game.world_definition.world_id = "new_designer_world"
 	check(game._save_system._load_game(), "old progress loads into a replacement world")
 	check(game.boat.position == game.world_definition.boat_spawn and game.player.position == game.world_definition.player_spawn and not game.riding, "replacement world uses safe spawn positions")
 	check(game.pending_fish.size() == 1 and game.energy == 42 and game.message.contains("Локация обновилась"), "replacement world retains progress and reports relocation")
-	game.world_definition.world_id = "prototype_lake_v1"
+	game.world_definition.world_id = original_world
 	check(game._save_system._load_game() and game.boat.position == Vector3(20,0,-30), "original layout still restores saved position")
 	game.vr_active = true
 	game.player.rotation.y = 0.2
@@ -92,31 +93,31 @@ func run():
 	game._unhandled_input(escape)
 	check(not game.box_open and not game._menu_system.root.visible, "Escape closes box without opening pause")
 	game.pending_fish = original_catch
-	game.boat.position = Vector3(-33,0,-12)
+	game.boat.position = Vector3(-24,0,-51)
 	game.boat_velocity = Vector3.ZERO
 	check(game._shore_system.landing_point() != null, "land on island")
-	for position in [Vector3(0,0,-14.5), Vector3(0,0,-24.5), Vector3(-18.5,0,-19), Vector3(18.5,0,-19), Vector3(-48,0,-18), Vector3(48,0,-18)]:
+	for position in [Vector3(98,0,12), Vector3(98,0,-7), Vector3(69.5,0,4), Vector3(186,0,-198.5), Vector3(-12,0,-184), Vector3(192,0,26.8)]:
 		game.boat.position = position
 		check(not game._boat_blocked(Vector2(position.x, position.z)), "boat can reach shore at %s" % position)
 		check(game._shore_system.landing_point() != null, "landing around shore at %s" % position)
-	for position in [Vector3(-18.5, 0, 17), Vector3(18.5, 0, 17), Vector3(10, 0, 26.5)]:
+	for position in [Vector3(-18.5, 0, 17), Vector3(18.5, 0, 17), Vector3(10, 0, 27.1)]:
 		game.boat.position = position
 		check(not game._boat_blocked(Vector2(position.x, position.z)) and game._shore_system.landing_point() != null, "safe landing around the home island at %s" % position)
-	game.boat.position = Vector3(0, 0, -14.5)
+	game.boat.position = Vector3(98, 0, 12)
 	var barrier := StaticBody3D.new()
 	var barrier_shape := CollisionShape3D.new()
 	var barrier_box := BoxShape3D.new()
 	barrier_box.size = Vector3(8.0, 2.0, 0.2)
 	barrier_shape.shape = barrier_box
-	barrier.position = Vector3(0, 0.9, -15.5)
+	barrier.position = Vector3(98, 0.9, 11)
 	barrier.add_child(barrier_shape)
 	game.add_child(barrier)
 	await physics_frame
 	check(game._shore_system.landing_point() == null, "landing cannot pass through a wall")
 	barrier_box.size = Vector3(0.12, 2.0, 0.2)
-	barrier.position.x = 0.23
+	barrier.position.x = 98.23
 	await physics_frame
-	check(not game._shore_system._landing_path_clear(game.boat.global_position, Vector3(0, 0, -17.2)), "landing path reserves body clearance beside obstacles")
+	check(not game._shore_system._landing_path_clear(game.boat.global_position, Vector3(98, 0, 9.0)), "landing path reserves body clearance beside obstacles")
 	barrier.queue_free()
 	await physics_frame
 	game.boat_velocity = Vector3(3,0,0)

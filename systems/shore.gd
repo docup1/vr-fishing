@@ -1,8 +1,22 @@
 extends RefCounted
 
 var game
+var islands: Array[PackedVector2Array] = []
+var landing_candidates: Array[Vector3] = []
+var banks: Array[PackedVector2Array] = []
 func _init(owner):
 	game = owner
+
+func add_island(outline: PackedVector2Array):
+	islands.append(outline)
+	for inset in Geometry2D.offset_polygon(outline, -0.5):
+		for i in inset.size():
+			var a: Vector2 = inset[i - 1]
+			var b: Vector2 = inset[i]
+			var count := maxi(1, ceili(a.distance_to(b) / 0.5))
+			for j in count:
+				var point := a.lerp(b, float(j) / count)
+				landing_candidates.append(Vector3(point.x, 0, point.y))
 
 func ground_height(point: Vector3) -> Variant:
 	if not game.world_definition.use_collision_landing: return null
@@ -16,6 +30,8 @@ func ground_height(point: Vector3) -> Variant:
 func is_walkable(point: Vector3) -> bool:
 	if game.world_definition.use_collision_landing:
 		return ground_height(point) != null
+	for island in islands:
+		if Geometry2D.is_point_in_polygon(Vector2(point.x, point.z), island): return true
 	for area in game.world_definition.walkable_areas:
 		if area.has_point(Vector2(point.x, point.z)):
 			return true
@@ -29,10 +45,10 @@ func landing_point() -> Variant:
 	var boat_pos: Vector3 = game.boat.global_position
 	var best: Variant = null
 	var best_distance := 3.4
+	var candidates: Array[Vector3] = landing_candidates.duplicate()
 	for area in game.world_definition.walkable_areas:
 		# Sample the entire perimeter and search nearby alternatives if an
 		# obstacle makes the nearest point unsafe.
-		var candidates: Array[Vector3] = []
 		var x0: float = area.position.x + 0.5
 		var x1: float = area.end.x - 0.5
 		var z0: float = area.position.y + 0.5
@@ -47,21 +63,21 @@ func landing_point() -> Variant:
 			var z = lerpf(z0, z1, float(i) / step_count_z)
 			candidates.append(Vector3(x0, 0.0, z))
 			candidates.append(Vector3(x1, 0.0, z))
-		for target in candidates:
-			var distance := Vector2(target.x - boat_pos.x, target.z - boat_pos.z).length()
-			if distance >= best_distance: continue
-			var shape := CapsuleShape3D.new()
-			shape.radius = 0.28
-			shape.height = 1.45
-			var query := PhysicsShapeQueryParameters3D.new()
-			query.shape = shape
-			query.transform = Transform3D(Basis.IDENTITY, target + Vector3(0, 1.025, 0))
-			query.collision_mask = 1
-			query.exclude = [game.player.get_rid(), game.boat_blocker.get_rid()]
-			if not game.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty(): continue
-			if not _landing_path_clear(boat_pos, target): continue
-			best = target
-			best_distance = distance
+	for target in candidates:
+		var distance := Vector2(target.x - boat_pos.x, target.z - boat_pos.z).length()
+		if distance >= best_distance: continue
+		var shape := CapsuleShape3D.new()
+		shape.radius = 0.28
+		shape.height = 1.45
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = shape
+		query.transform = Transform3D(Basis.IDENTITY, target + Vector3(0, 1.025, 0))
+		query.collision_mask = 1
+		query.exclude = [game.player.get_rid(), game.boat_blocker.get_rid()]
+		if not game.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty(): continue
+		if not _landing_path_clear(boat_pos, target): continue
+		best = target
+		best_distance = distance
 	return best
 
 func _collision_landing() -> Variant:
@@ -113,6 +129,8 @@ func _landing_path_clear(boat_pos: Vector3, target: Vector3) -> bool:
 
 func is_inside_water(location: Vector2) -> bool:
 	if not game.world_definition.water_bounds.has_point(location): return false
+	for bank in banks:
+		if Geometry2D.is_point_in_polygon(location, bank): return false
 	var polygons: Array = game.world_definition.water_polygons
 	if polygons.is_empty(): return true
 	for polygon in polygons:

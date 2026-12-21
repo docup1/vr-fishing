@@ -1,5 +1,64 @@
 extends Control
 
+var game
+var explored := {}
+var last_cell := Vector2i(-100,-100)
+const GRID := 48
+
+func explore() -> void:
+	var pos := tracked_camera.global_position
+	var center := Vector2(map_camera.position.x,map_camera.position.z)
+	var cell := Vector2i(((Vector2(pos.x,pos.z)-center)/map_camera.size+Vector2.ONE*0.5)*GRID)
+	if cell == last_cell: return
+	last_cell = cell
+	for x in range(-5,6):
+		for z in range(-5,6):
+			if x*x+z*z > 25: continue
+			var c := cell + Vector2i(x,z)
+			if c.x < 0 or c.y < 0 or c.x >= GRID or c.y >= GRID: continue
+			var id := str(c.y*GRID+c.x)
+			if explored.has(id): continue
+			var point := center + ((Vector2(c)+Vector2.ONE*0.5)/GRID-Vector2.ONE*0.5)*map_camera.size
+			explored[id] = game._shore_system.is_fishable_water(Vector3(point.x,0,point.y))
+
+func revealed(index: int) -> bool:
+	var zone: Dictionary = game.ZONES[index]
+	for hint in game.map_hints:
+		if str(hint).to_lower().contains(str(zone.name).to_lower()): return true
+		if zone.id == "reeds" and str(hint).contains("камыш"): return true
+		if zone.id == "deep" and str(hint).contains("глубоко"): return true
+	return false
+
+func paper() -> void:
+	draw_rect(Rect2(Vector2.ZERO,size),Color("e1cd9f"))
+	var step := size.x / GRID
+	for i in range(1,8):
+		var x := size.x*i/8
+		draw_line(Vector2(x,0),Vector2(x,size.y),Color("b49f7844"))
+		draw_line(Vector2(0,x),Vector2(size.x,x),Color("b49f7844"))
+	for id in explored:
+		var n := int(id)
+		var pos := Vector2(n%GRID,floori(n/float(GRID)))*step
+		var water := bool(explored[id])
+		var color := Color("78aaa4") if water else Color("afbb79")
+		draw_circle(pos + Vector2.ONE*step*0.5,step*0.77,color)
+		if n%5 == 0:
+			draw_line(pos+Vector2(1,step*0.5),pos+Vector2(step,step*0.44),Color("527e79") if water else Color("73824e"),1.1,true)
+	draw_rect(Rect2(Vector2.ZERO,size),Color("795940"),false,3)
+	var north := Vector2(size.x-32,40)
+	draw_circle(north,22,Color("f6e5bb"))
+	draw_arc(north,22,0,TAU,32,Color("694936"),1.5)
+	draw_colored_polygon(PackedVector2Array([north+Vector2(0,-18),north+Vector2(-6,4),north+Vector2(6,4)]),Color("993827"))
+	draw_string(ThemeDB.fallback_font,north+Vector2(-5,18),"С",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("543724"))
+	var boat: Vector3 = game.boat.global_position
+	if not game.riding:
+		var b := world_to_map(Vector2(boat.x,boat.z))
+		draw_rect(Rect2(b-Vector2(8,4),Vector2(16,8)),Color("764224"))
+	var home: Vector3 = game.world_definition.player_spawn
+	var h := world_to_map(Vector2(home.x,home.z))
+	draw_rect(Rect2(h-Vector2(5,5),Vector2(10,10)),Color("633924"))
+	draw_polyline(PackedVector2Array([h+Vector2(-8,-4),h+Vector2(0,-11),h+Vector2(8,-4)]),Color("633924"),3)
+
 var tracked_camera: Camera3D
 var map_camera: Camera3D
 var zone_centers: Array[Vector2] = []
@@ -17,7 +76,9 @@ func world_to_map(point: Vector2) -> Vector2:
 func _draw() -> void:
 	if tracked_camera == null or map_camera == null:
 		return
+	paper()
 	for index in zone_centers.size():
+		if not revealed(index): continue
 		var point := world_to_map(zone_centers[index])
 		draw_arc(point, 9.0, 0.0, TAU, 24, Color(0.98, 0.85, 0.53, 0.9), 2.0)
 		draw_string(ThemeDB.fallback_font, point + Vector2(-4, 5), str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.98, 0.9, 0.72))

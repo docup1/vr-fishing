@@ -10,6 +10,7 @@ func update(delta: float) -> void:
 		game._menu_system.update_vr_input()
 		return
 	game._boat_system.align_land_view()
+	game.map_marker.explore()
 	if game.vr_active: game._interaction_ui.highlight_lid()
 	if not game.sleep_open and not game.tuning_open and not game.book_open:
 		game.clock_minutes += delta * 1.6
@@ -46,7 +47,7 @@ func update(delta: float) -> void:
 	for i in range(game.reeds.size()):
 		game.reeds[i].rotation.z = 0.035 * sin(game.water_time * 0.9 + float(i) * 0.7)
 	if game.fish_display.visible:
-		game.fish_display.position.y = 0.45 + 0.035 * sin(game.water_time * 2.0)
+		game.fish_display.position.y = game._world_system.catch_height + 0.035 * sin(game.water_time * 2.0)
 		var active_fish = game.boss_model if game.current_type == "boss" else game.fish_model
 		active_fish.rotation.y = 0.08 * sin(game.water_time * 2.3)
 		active_fish.get_node("Tail").rotation.y = 0.38 * sin(game.water_time * 5.0)
@@ -130,6 +131,7 @@ func _update_fishing(delta: float) -> void:
 			if game.state == "reeling" and game.progress >= 1.0:
 				if game.vr_active:
 					game._vr_fishing_system.release_reel()
+				game.map_open = false
 				game.state = "dialogue"
 				game._narrative_system.catch_fish()
 				game._position_vr_ui()
