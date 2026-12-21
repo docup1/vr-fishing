@@ -158,8 +158,6 @@ func _refit() -> void:
 	if not is_instance_valid(root) or not root.visible: return
 	root.reset_size()
 	game._ui_system.fit_modal(root)
-	if mode == "main" and is_instance_valid(lake_view) and game.ui_root.size.x > 1000:
-		root.position.x = game.ui_root.size.x * 0.06
 
 func move_selection(step: int):
 	if buttons.is_empty(): return
