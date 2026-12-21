@@ -223,7 +223,7 @@ func _layout_ui() -> void:
 func _update_ui() -> void:
 	_layout_ui()
 	game._interaction_ui.sync_anchor()
-	shade.visible = game.book_open or game.map_open or game.sleep_open
+	shade.visible = not game.vr_active and (game.book_open or game.map_open or game.sleep_open)
 	var dialogue_open = game.state == "dialogue"
 	if not game.vr_active or game.vr_simulator:
 		if dialogue_open and not dialogue_mouse_active:
@@ -246,6 +246,8 @@ func _update_ui() -> void:
 			game.prompt.visible = true
 	if clear_view and not game.vr_active and Input.is_physical_key_pressed(KEY_T):
 		var minutes := posmod(int(game.clock_minutes), 1440)
+		game.prompt.add_theme_color_override("font_outline_color", INK)
+		game.prompt.add_theme_constant_override("outline_size", 6)
 		game.prompt.text = "%02d:%02d    ·    Энергия %d%%" % [minutes / 60, minutes % 60, ceili(game.energy)]
 		game.prompt.visible = true
 	if not game.vr_active: game.rod.visible = game.riding and (clear_view or game.state in ["casting","waiting","bite","reeling"])

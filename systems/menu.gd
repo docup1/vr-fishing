@@ -74,6 +74,7 @@ func open(next_mode: String):
 	game.get_tree().paused = true
 	root.visible = true
 	game._ui_system.shade.visible = true
+	if not game.vr_active: game.rod.hide()
 	game.fish_display.visible = false
 	game._position_vr_ui()
 	rebuild()

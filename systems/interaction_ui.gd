@@ -66,7 +66,17 @@ func position_vr_ui() -> void:
 	if anchor.get_parent() != parent: anchor.reparent(parent, false)
 	anchor.global_transform = game.camera.global_transform.orthonormalized()
 	if is_instance_valid(game.vr_ui_screen):
-		game.vr_ui_screen.position = Vector3(0, -0.07, -game.ui_distance)
+		var screen: MeshInstance3D = game.vr_ui_screen
+		var reading: bool = game.map_open or game.book_open
+		if game.sleep_open and is_instance_valid(game.watch_label):
+			# The watch face supplies both orientation and position.
+			if screen.get_parent() != game.watch_label: screen.reparent(game.watch_label, false)
+			screen.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.26), Vector3(0,0,0.008))
+			return
+		if screen.get_parent() != anchor: screen.reparent(anchor, false)
+		var distance: float = minf(game.ui_distance, 0.85) if reading else game.ui_distance
+		var scale_factor := 0.62 if reading else 1.0
+		screen.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * scale_factor), Vector3(0, -0.07, -distance))
 		var ratio: float = game.ui_distance / 2.0
 		game.fish_display.position.z = -game.ui_distance
 		game.fish_display.scale = Vector3.ONE * ratio
@@ -95,8 +105,9 @@ func update_sleep_panel() -> void:
 	if not is_instance_valid(game.sleep_panel): return
 	game.sleep_panel.visible = game.sleep_open
 	game._update_ui()
-	if is_instance_valid(game.watch_label) and game.sleep_open:
-		game.watch_label.text = "↑%02d:00" % game.wake_hour
+	if is_instance_valid(game.watch_label):
+		game.watch_label.text = "↑%02d:00" % game.wake_hour if game.sleep_open else ""
+		position_vr_ui()
 	game.sleep_panel.text = ""
 	game.sleep_panel.queue_redraw()
 
