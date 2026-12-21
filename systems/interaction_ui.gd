@@ -26,7 +26,9 @@ func highlight_lid() -> void:
 		if near: lid_light.visible = true
 
 func show_contents(names: Array) -> void:
-	for child in loaded_fish.get_children(): child.queue_free()
+	for child in loaded_fish.get_children():
+		loaded_fish.remove_child(child)
+		child.queue_free()
 	for i in names.size():
 		var fish: Node3D = game._world_system.fish_copy(names[i], loaded_fish)
 		var bounds: AABB = game._world_system._asset_bounds(fish)
