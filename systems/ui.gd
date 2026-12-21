@@ -196,6 +196,13 @@ func _update_ui() -> void:
 	for item in [game.hud, game.hud_title, game.hud_background, game.prompt, game.prompt_background, game.bar, game.progress_title]:
 		item.hide()
 	var clear_view: bool = game.state == "idle" and not (game.book_open or game.map_open or game.sleep_open or game.box_open or game.tuning_open)
+	if clear_view and not game.vr_active and game.message.is_empty():
+		var action: String = game._boat_system.nearby_action()
+		if not action.is_empty():
+			game.prompt.text = action + "   [E]"
+			game.prompt.add_theme_color_override("font_outline_color", INK)
+			game.prompt.add_theme_constant_override("outline_size", 6)
+			game.prompt.visible = true
 	game.info.text = game.message
 	game.info.visible = clear_view and not game.message.is_empty()
 	game.info_background.visible = false

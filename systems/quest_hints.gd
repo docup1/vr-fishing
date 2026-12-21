@@ -26,7 +26,9 @@ func actions() -> Array:
 		for i in game._narrative_system.choices().size():
 			list.append(["L" if i == 2 else "R",["A","B","X"][i],""])
 		return list
-	if not game.riding: return [["L","stick","Идти"],["L","X","Действие"],["L","Y","Карта"],["R","A","Книга"]]
+	if not game.riding:
+		var action: String = game._boat_system.nearby_action()
+		return [] if action.is_empty() else [["L","X",action]]
 	for i in 2:
 		if game._interaction_ui.near_lid(i): return [["L" if i == 0 else "R","grip","Открыть ящик"]]
 	if game.rod_mode:
@@ -38,7 +40,11 @@ func actions() -> Array:
 	for i in 2:
 		if not game.vr_holding_oar[i] and game._vr_fishing_system.can_pick_up(i,0.25):
 			return [["L" if i == 0 else "R","grip","Взять удочку"]]
-	return [["LR","grip","Отпустить весло" if true in game.vr_holding_oar else "Взять у рукояти"],["L","X","На берег"],["L","Y","Карта"]]
+	for i in 2:
+		var hand: Node3D = game.left_controller if i == 0 else game.right_controller
+		if not game.vr_holding_oar[i] and game._vr_system.nearest_handle(i, hand.global_position) >= 0:
+			return [["L" if i == 0 else "R","grip","Взять весло"]]
+	return []
 
 func _process(_delta):
 	var next := actions()

@@ -236,6 +236,13 @@ func _update_boat_pose(delta: float) -> void:
 		game.player.position = game.boat.position
 		game.player.position.y += game.tuning.seat_height + game.boat_hull.position.y
 
+func nearby_action() -> String:
+	if game.riding or game.state != "idle": return ""
+	if Vector2(game.player.position.x - game.boat.position.x, game.player.position.z - game.boat.position.z).length() < 3.5 and game._shore_system.can_reach_boat(): return "Сесть в лодку"
+	if game.player.position.distance_to(game.world_definition.book_position) < 2.5: return "Читать"
+	if game.player.position.distance_to(game.world_definition.bed_position) < 2.5: return "Отдохнуть"
+	return ""
+
 func _interact() -> void:
 	if game.riding:
 		if game.boat_velocity.length() > 0.6:
@@ -290,7 +297,7 @@ func _interact() -> void:
 			align_land_view()
 			game._show_message("Вы на острове. Подойдите к лодке, чтобы сесть обратно.", 4)
 			game._save_game()
-	elif Vector2(game.player.position.x - game.boat.position.x, game.player.position.z - game.boat.position.z).length() < 3.5 and game._shore_system.can_reach_boat():
+	elif nearby_action() == "Сесть в лодку":
 		game.riding = true
 		game.rod_mode = false
 		game.oar_auto_grab = [false, false]
@@ -314,11 +321,11 @@ func _interact() -> void:
 		else:
 			game.player.position = game.boat.position + Vector3(0, game.tuning.seat_height + game.boat_hull.position.y, 0)
 		game._show_message("Вёсла по бортам. Ящик за спиной." if game.vr_active else "Плыви к месту ловли или острову. M — карта, C — ящик.", 6)
-	elif game.player.position.distance_to(game.world_definition.book_position) < 2.5:
+	elif nearby_action() == "Читать":
 		game.book_open = true
 		game.book_page = 0
 		game._position_vr_ui()
-	elif game.player.position.distance_to(game.world_definition.bed_position) < 2.5:
+	elif nearby_action() == "Отдохнуть":
 		game._show_sleep()
 	else:
 		game._show_message("E: книга на столе, кровать или лодка у причала.", 4)
