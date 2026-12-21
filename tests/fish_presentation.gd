@@ -32,6 +32,16 @@ func run() -> void:
 		var bounds: AABB = world._asset_bounds(model)
 		check(bounds.get_center().length() < 0.01 and bounds.size.length() > 0.1, "centered model: " + model_id)
 		model.free()
+		game.current_fish = fish_name
+		world.display_species()
+		for slot in [game.fish_model, game.boss_model, game.swimming_fish]:
+			for visual in slot.get_children():
+				if not visual.has_meta("species"): continue
+				var heading: Vector3 = (visual.basis * native_head).normalized()
+				if slot == game.swimming_fish:
+					check(heading.dot(Vector3.RIGHT) > 0.999, "swimming direction: " + model_id)
+				else:
+					check(heading.dot(Vector3.BACK) > 0.3 and heading.dot(Vector3.RIGHT) > 0.3, "caught fish faces viewer: " + model_id)
 	var ordinary: Node3D = world.fish_copy("Прудовая рыбка", holder)
 	check((ordinary.get_child(0).basis * Vector3.BACK).normalized().dot(Vector3.RIGHT) > 0.999, "ordinary fish faces right")
 	ordinary.free()

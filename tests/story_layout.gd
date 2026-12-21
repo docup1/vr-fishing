@@ -7,12 +7,18 @@ func _initialize(): call_deferred("run")
 func check_layout(game, description: String) -> void:
 	var panel: Rect2 = game.overlay_background.get_global_rect()
 	var label: Rect2 = game.overlay.get_global_rect()
-	if label.position.y < panel.position.y or label.end.y > panel.end.y + 0.1:
+	var logical_screen: Rect2 = root.get_visible_rect()
+	var window_screen := Rect2(Vector2.ZERO, Vector2(root.size)).grow(1.0)
+	var window_transform: Transform2D = root.get_final_transform()
+	if label.position.y < panel.position.y or label.end.y > panel.end.y + 0.1 or label.position.x < panel.position.x or label.end.x > panel.end.x + 0.1:
 		failures += 1
 		push_error("Text outside paper panel: " + description)
-	if panel.position.y < 0 or panel.end.y > root.size.y + 0.1:
+	if not logical_screen.encloses(panel) or not window_screen.encloses(window_transform * panel):
 		failures += 1
 		push_error("Paper panel outside screen: " + description)
+	if not logical_screen.encloses(game.hud_background.get_global_rect()):
+		failures += 1
+		push_error("HUD outside screen: " + description)
 	if game.state == "dialogue":
 		var previous_end := panel.position.x
 		for button in game.dialogue_buttons:
@@ -28,9 +34,17 @@ func run():
 	game.save_path = "user://layout_test_%d.json" % Time.get_ticks_usec()
 	root.add_child(game)
 	await process_frame
-	for screen_size in [Vector2i(1280, 720), Vector2i(800, 600)]:
+	# Test both the project's scaled canvas and genuinely small logical viewports.
+	for dimensions in [
+		[Vector2i(1280, 720), Vector2i(1280, 720)],
+		[Vector2i(851, 540), Vector2i(1280, 720)],
+		[Vector2i(1024, 768), Vector2i(1280, 720)],
+		[Vector2i(1920, 1080), Vector2i(1280, 720)],
+		[Vector2i(800, 600), Vector2i(800, 600)],
+	]:
+		var screen_size: Vector2i = dimensions[0]
 		root.size = screen_size
-		root.content_scale_size = screen_size
+		root.content_scale_size = dimensions[1]
 		await process_frame
 		game.state = "dialogue"
 		game.book_open = false

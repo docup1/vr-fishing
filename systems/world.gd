@@ -230,6 +230,7 @@ func _bind_player():
 	game.rescue_cage = game.fish_display.get_node("RescueCage")
 	var captive := game.rescue_cage.get_node("кузовок") as Node3D
 	_align_fish_model(captive, "кузовок")
+	_face_caught_fish(captive, "кузовок")
 	if game.vr_active:
 		game.xr_origin = origin
 		game.camera = eyes
@@ -277,6 +278,11 @@ func _align_fish_model(model: Node3D, model_id: String) -> void:
 	# so its head points along +X, which is also the swimming direction.
 	model.basis = Basis(Vector3.RIGHT, pitch) * Basis(Vector3.UP, yaw) * model.basis
 
+func _face_caught_fish(model: Node3D, model_id: String) -> void:
+	var alignment = game.world_definition.model_alignment
+	var yaw := float(alignment.catch_yaw_overrides.get(model_id, alignment.catch_yaw_degrees))
+	model.rotate_y(deg_to_rad(yaw))
+
 var shown_fish := ""
 func display_species() -> void:
 	if shown_fish == game.current_fish: return
@@ -287,6 +293,8 @@ func display_species() -> void:
 			elif child is Node3D: child.visible = false
 		if not shown_fish.is_empty():
 			var model := fish_copy(shown_fish,slot)
+			if slot != game.swimming_fish:
+				_face_caught_fish(model, str(fish_models.get(shown_fish, "")))
 			model.set_meta("species",true)
 
 func _asset_bounds(node: Node, parent_transform: Transform3D = Transform3D.IDENTITY) -> AABB:

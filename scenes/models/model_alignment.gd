@@ -33,3 +33,6 @@ extends Resource
 }
 ## Some models were authored lying flat. Apply this after the yaw.
 @export var fish_pitch_overrides: Dictionary = {"камбала": 90.0}
+## Turn caught fish toward the viewer while keeping their swimming direction intact.
+@export var catch_yaw_degrees := -50.0
+@export var catch_yaw_overrides: Dictionary = {"безумец": -65.0, "камбала": -20.0}
