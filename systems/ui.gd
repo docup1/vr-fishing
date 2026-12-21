@@ -6,6 +6,7 @@ const INK := Color("102b35")
 const PAPER := Color("fff4d8")
 const GOLD := Color("ffd075")
 const MINT := Color("99dfca")
+var layout_key := []
 var visited: Dictionary = {}
 var journal_index: Label
 var last_page := -1
@@ -45,7 +46,7 @@ func _build_ui() -> void:
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		material.albedo_texture = game.vr_ui_viewport.get_texture()
-		material.no_depth_test = true
+		material.no_depth_test = false
 		material.render_priority = 120
 		ui_screen.material_override = material
 		ui_screen.position = Vector3(0, 1.45, -2.0)
@@ -94,23 +95,11 @@ func _skin() -> void:
 		var style := wood.get_stylebox("panel", "Panel").duplicate() as StyleBoxTexture
 		style.set_content_margin_all(24 if panel is PanelContainer else 16)
 		panel.add_theme_stylebox_override("panel" if panel is PanelContainer else "normal", style)
-	for label in [game.hud, game.prompt, game.info, game.overlay, game.map_legend, game.map_footer, game.sleep_panel, game.box_panel, game.ui_root.get_node("Menu/Column/status")]:
-		label.add_theme_color_override("font_color", PAPER)
-	for label in [game.hud_title, game.map_title, game.ui_root.get_node("Menu/Column/title")]:
-		label.add_theme_color_override("font_color", GOLD)
-	var page := StyleBoxFlat.new()
-	page.bg_color = Color("efdeb5")
-	page.border_color = Color("724328")
-	page.set_border_width_all(7)
-	page.set_corner_radius_all(10)
-	for panel in [game.overlay_background, game.map_background]:
-		panel.add_theme_stylebox_override("panel", page)
-	for label in [game.map_title, game.map_legend, game.map_footer]:
-		label.add_theme_color_override("font_color", INK)
-		label.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+	for label in [game.prompt, game.info]:
+		label.add_theme_constant_override("outline_size", 6)
+		label.add_theme_color_override("font_outline_color", INK)
 	journal_index = _label(game.overlay_background, Vector2(32,32), 19)
-	journal_index.add_theme_color_override("font_color", INK)
-	journal_index.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+	journal_index.theme_type_variation = &"LakePaperText"
 	game.overlay_background.draw.connect(_draw_binding)
 	speaker = _label(game.overlay, Vector2.ZERO, 22)
 	speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -181,6 +170,9 @@ func layout_modals() -> void:
 
 func _layout_ui() -> void:
 	var screen = Vector2(game.vr_ui_viewport.size) if is_instance_valid(game.vr_ui_viewport) else (Vector2(game.rokid_ui_viewport.size) if is_instance_valid(game.rokid_ui_viewport) else game.get_viewport().get_visible_rect().size)
+	var key := [screen, game.riding, game.state, game.book_open, game.book_page, game.map_open, game.vr_active, game.current_dialogue_id, game._narrative_system.current_node]
+	if key == layout_key: return
+	layout_key = key
 	var margin = 24.0
 	var small_screen = screen.x < 980.0 or screen.y < 560.0
 	var vr_boat_hud: bool = game.vr_active and game.riding
@@ -267,8 +259,6 @@ func _update_ui() -> void:
 		var action: String = game._boat_system.nearby_action()
 		if not action.is_empty():
 			game.prompt.text = action + "   [E]"
-			game.prompt.add_theme_color_override("font_outline_color", INK)
-			game.prompt.add_theme_constant_override("outline_size", 6)
 			var target: Vector3 = game.boat.global_position + Vector3.UP * 0.8
 			if action == "Читать": target = game.world_definition.book_position
 			elif action == "Отдохнуть": target = game.world_definition.bed_position + Vector3.UP * 0.55
@@ -280,8 +270,6 @@ func _update_ui() -> void:
 				game.prompt.visible = true
 	if clear_view and not game.vr_active and Input.is_physical_key_pressed(KEY_T):
 		var minutes := posmod(int(game.clock_minutes), 1440)
-		game.prompt.add_theme_color_override("font_outline_color", INK)
-		game.prompt.add_theme_constant_override("outline_size", 6)
 		game.prompt.position = game.prompt_background.position + Vector2(14,12)
 		game.prompt.text = "%02d:%02d    ·    Энергия %d%%" % [minutes / 60, minutes % 60, ceili(game.energy)]
 		game.prompt.visible = true
@@ -295,8 +283,6 @@ func _update_ui() -> void:
 	game.info.text = game.message
 	game.info.visible = clear_view and not game.message.is_empty()
 	game.info_background.visible = false
-	game.info.add_theme_color_override("font_outline_color", INK)
-	game.info.add_theme_constant_override("outline_size", 6)
 	game.info.modulate.a = clampf(game.message_time * 3.0, 0, 1)
 	if game.message.begins_with("✦"): game.info.modulate.a *= clampf((3.2-game.message_time)*3,0,1)
 	game.fish_display.visible = game.state == "dialogue"
@@ -307,9 +293,9 @@ func _update_ui() -> void:
 	game.overlay.visible = game.book_open or game.state == "dialogue"
 	game.overlay_background.visible = game.book_open
 	speaker.visible = dialogue_open
-	game.overlay.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if dialogue_open else HORIZONTAL_ALIGNMENT_LEFT
-	game.overlay.add_theme_color_override("font_outline_color", INK)
-	game.overlay.add_theme_constant_override("outline_size", 7 if dialogue_open else 0)
+	game.overlay.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if game.overlay.visible:
+		game.overlay.theme_type_variation = &"LakeSpeech" if dialogue_open else &"LakePaperText"
 	game.map_background.visible = game.map_open
 	game.map_title.visible = game.map_open
 	game.map_legend.visible = game.map_open
@@ -331,8 +317,6 @@ func _update_ui() -> void:
 			var first = (game.map_page - 1) * 2
 			game.map_legend.text = "ЗАМЕТКИ  %d / %d\n\n" % [game.map_page, page_count - 1] + "\n\n".join(game.map_hints.slice(first, first + 2))
 		game.map_footer.text = ("X — страницы  •  Y — закрыть карту" if game.vr_active else "← / → — страницы  •  M — закрыть карту") if page_count > 1 else ("Y — закрыть карту" if game.vr_active else "M — закрыть карту")
-	game.overlay.add_theme_color_override("font_color", INK if game.book_open else PAPER)
-	game.overlay.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
 	if game.book_open:
 		var pages: Array = game._narrative_system.ordered_journal_entries()
 		game.book_page = clampi(game.book_page, 0, maxi(0, pages.size()-1))

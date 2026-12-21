@@ -74,6 +74,7 @@ func open(next_mode: String):
 	if game.vr_active and game.rod_mode: game._vr_system.recall_held = true
 	game.get_tree().paused = true
 	root.visible = true
+	if is_instance_valid(game.vr_ui_screen): game.vr_ui_screen.material_override.no_depth_test = true
 	game._ui_system.shade.visible = true
 	if not game.vr_active: game.rod.hide()
 	game.fish_display.visible = false
@@ -82,6 +83,7 @@ func open(next_mode: String):
 
 func close():
 	game.get_tree().paused = false
+	if is_instance_valid(game.vr_ui_screen): game.vr_ui_screen.material_override.no_depth_test = false
 	game.camera.current = true
 	if root.visible and game.vr_active:
 		game._boat_system.align_land_view()

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://map_marker.gd" id="1_lw6my"]
 [ext_resource type="Script" path="res://systems/controller_guide.gd" id="2_t72xj"]
 
-[ext_resource type="Theme" path="res://addons/pixel_ui/themes/wood.tres" id="wood"]
+[ext_resource type="Theme" path="res://scenes/lake_theme.tres" id="wood"]
 
 [node name="Interface" type="Control" unique_id=726047036]
 theme = ExtResource("wood")
@@ -23,6 +23,7 @@ offset_bottom = 126.0
 mouse_filter = 2
 
 [node name="hud_title" type="Label" parent="." unique_id=1583369373]
+theme_type_variation = &"LakeGold"
 layout_mode = 0
 offset_left = 44.0
 offset_top = 37.0
@@ -75,6 +76,7 @@ horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="overlay_background" type="Panel" parent="." unique_id=748851583]
+theme_type_variation = &"LakePaper"
 layout_mode = 0
 offset_left = 210.0
 offset_top = 165.0
@@ -83,6 +85,7 @@ offset_bottom = 555.0
 mouse_filter = 2
 
 [node name="overlay" type="Label" parent="." unique_id=458515261]
+theme_type_variation = &"LakePaperText"
 visible = false
 layout_mode = 0
 offset_left = 242.0
@@ -127,6 +130,7 @@ text = "В Ы В А Ж И В А Н И Е"
 horizontal_alignment = 1
 
 [node name="map_background" type="Panel" parent="." unique_id=976781468]
+theme_type_variation = &"LakePaper"
 layout_mode = 0
 offset_left = 170.0
 offset_top = 30.0
@@ -135,6 +139,7 @@ offset_bottom = 690.0
 mouse_filter = 2
 
 [node name="map_title" type="Label" parent="." unique_id=970613734]
+theme_type_variation = &"LakePaperText"
 layout_mode = 0
 offset_left = 194.0
 offset_top = 46.0
@@ -144,6 +149,7 @@ theme_override_font_sizes/font_size = 23
 text = "КАРТА ПРУДА"
 
 [node name="map_legend" type="Label" parent="." unique_id=1940368649]
+theme_type_variation = &"LakePaperText"
 layout_mode = 0
 offset_left = 772.0
 offset_top = 92.0
@@ -163,6 +169,7 @@ M — закрыть карту"
 autowrap_mode = 3
 
 [node name="map_footer" type="Label" parent="." unique_id=759534919]
+theme_type_variation = &"LakePaperText"
 layout_mode = 0
 offset_left = 194.0
 offset_top = 655.0
@@ -232,6 +239,7 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="title" type="Label" parent="Menu/Column" unique_id=1688972095]
+theme_type_variation = &"LakeGold"
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 horizontal_alignment = 1
