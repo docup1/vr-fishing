@@ -114,7 +114,7 @@ func run_flow() -> void:
 	check(game.state == "bite", "bite follows the cast")
 	game._fishing_action()
 	check(game.state == "reeling", "hook the fish")
-	check(game.holding_zone.visible and game.fish_wake.visible, "water markers appear on hook")
+	check(not game.holding_zone.visible and game.fish_wake.visible, "wake without target ring on hook")
 	game.fish_time = 0.0
 	game.fishing_aim = Vector2.ZERO
 	game.aim_destination = Vector2.ZERO

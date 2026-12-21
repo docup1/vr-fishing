@@ -247,11 +247,7 @@ func run_test() -> void:
 	game.progress = 0.5
 	game._fishing_system._update_fishing_visuals()
 	game._update_ui()
-	check(game.holding_zone.visible and not game.bar.visible, "VR progress is shown on the water circle")
-	var filled := 0
-	for segment in game.vr_progress_segments:
-		if segment.visible: filled += 1
-	check(filled == 16, "half of the radial water progress marks are filled")
+	check(not game.holding_zone.visible and not game.bar.visible and game.fish_wake.visible, "fish wake replaces radial progress")
 	game._on_vr_hand_released("grip_click", 0)
 	check(game.state == "idle" and not game.vr_reel_grip, "releasing reel loses fish")
 	game.state = "dialogue"

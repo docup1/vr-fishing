@@ -42,6 +42,7 @@ func _advance_reeling(delta: float, reel_pressed: bool) -> void:
 		else:
 			game.progress -= delta * 0.10 * reel_rate
 	game.progress = clampf(game.progress, 0.0, 1.0)
+	game.fishing_center = starting_center.lerp(game.boat.global_position + game.fishing_forward * 2.2, game.progress)
 
 func _water_position(offset: Vector2) -> Vector3:
 	var point = game.fishing_center + game.fishing_right * offset.x + game.fishing_forward * offset.y
@@ -49,6 +50,8 @@ func _water_position(offset: Vector2) -> Vector3:
 	return point
 
 func _update_fishing_visuals() -> void:
+	if not game.vr_active:
+		game.rod.visible = game.riding and game.state != "dialogue"
 	if game.vr_active and game.rod_mode and game.state == "idle":
 		game._vr_fishing_system.hanging_float()
 		draw_line()
@@ -58,25 +61,18 @@ func _update_fishing_visuals() -> void:
 			game.rod.rotation = game.rod.rotation.lerp(Vector3.ZERO, 0.08)
 		return
 	if game.state == "reeling":
-		game.holding_zone.position = _water_position(game.fish_offset if game.vr_active else game.fishing_aim)
-		if game.vr_active:
-			game.holding_zone.visible = game.vr_reel_grip or game.vr_simulator
-			for index in range(game.vr_progress_segments.size()):
-				game.vr_progress_segments[index].visible = float(index) / float(game.vr_progress_segments.size()) < game.progress
+		game.holding_zone.visible = false
 		game.fish_wake.position = _water_position(game.fish_offset)
-		if game.vr_active: game.bobber.position = _water_position(game.fishing_aim)
+		game.bobber.position = _water_position(game.fishing_aim)
 		game.fish_wake.scale = Vector3.ONE * (1.0 + 0.12 * sin(game.fish_time * 4.0))
 		var swim_direction = game.fishing_right * game.fish_velocity.x + game.fishing_forward * game.fish_velocity.y
 		if swim_direction.length_squared() > 0.01:
 			game.swimming_fish.rotation.y = atan2(-swim_direction.z, swim_direction.x) + 0.10 * sin(game.fish_time * 8.0)
 		var in_zone = game.fishing_aim.distance_to(game.fish_offset) <= game.ZONE_RADIUS
-		game.zone_material.albedo_color = Color(0.25, 0.95, 0.55, 0.38) if in_zone else Color(0.25, 0.7, 1.0, 0.24)
-		game.zone_ring_material.albedo_color = Color(0.55, 1.0, 0.68) if in_zone else Color(0.54, 0.83, 1.0)
-		if not game.vr_active: game.bobber.position = game.fish_wake.position
-		game.bobber.position.y += 0.14
-		if game.vr_active and not in_zone: game.zone_ring_material.albedo_color = Color(1,0.22,0.12)
+		game.bobber.position.y += 0.06 if in_zone else 0.14
+		game.bobber.rotation.z = game.line_tension * sin(game.fish_time * 16.0) * 0.45
 	elif game.state == "bite":
-		game.bobber.position.y = game._water_height(game.bobber.position.x, game.bobber.position.z) + 0.13 + 0.08 * sin(game.bite_seconds * 18.0)
+		game.bobber.position.y = game._water_height(game.bobber.position.x, game.bobber.position.z) + 0.025 + 0.14 * sin(game.bite_seconds * 18.0)
 		game.bobber.rotation.z = 0.3 * sin(game.bite_seconds * 13.0)
 	elif game.state == "waiting":
 		game.bobber.position.y = game._water_height(game.bobber.position.x, game.bobber.position.z) + 0.16
@@ -126,7 +122,7 @@ func _fishing_action() -> void:
 		game.fish_offset = Vector2.ZERO
 		game.fish_velocity = Vector2.ZERO
 		game.line_tension = 0.0
-		game.holding_zone.visible = true
+		game.holding_zone.visible = false
 		game.fish_wake.visible = true
 		game._show_message("", 0)
 		return
@@ -164,7 +160,7 @@ func _fishing_action() -> void:
 	game.bobber.rotation = Vector3.ZERO
 	game.bobber.visible = true
 	game._set_line_visible(true)
-	game._show_message("Заброс...", 1)
+	game._show_message("", 0)
 
 func select_fish() -> void:
 	game.current_zone = _zone_at(game.fishing_center)

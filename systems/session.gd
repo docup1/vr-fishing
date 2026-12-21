@@ -94,7 +94,6 @@ func _update_fishing(delta: float) -> void:
 						game.bobber.global_position.y = water_y + 0.16
 						game.vr_ballistic_cast = false
 						game.state = "waiting"
-						game._show_message("Поплавок на воде. Жди поклёвки...", 5)
 				elif game.cast_elapsed > 3.0:
 					game._end_attempt("Поплавок не достиг воды.")
 			else:
@@ -104,7 +103,6 @@ func _update_fishing(delta: float) -> void:
 				game.bobber.global_position = game.cast_start.lerp(destination, t) + Vector3(0, 2.0 * 4.0 * t * (1.0 - t), 0)
 				if t >= 1.0:
 					game.state = "waiting"
-					game._show_message("Поплавок на воде. Жди поклёвки...", 5)
 		"waiting":
 			game.wait_seconds -= delta
 			if game.wait_seconds <= 0.0:
@@ -113,7 +111,6 @@ func _update_fishing(delta: float) -> void:
 				game._audio_system.play_bite()
 				if game.vr_active:
 					game._vr_system.hand_haptic(game.vr_rod_hand if game.vr_rod_hand in [0, 1] else 1, 0.65, 0.18)
-				game._show_message("ПОКЛЁВКА! Нажми F, чтобы подсечь!", 3.5)
 		"bite":
 			game.bite_seconds -= delta
 			if game.bite_seconds <= 0.0: game._end_attempt("Рыба сорвалась. Попробуй ещё раз.")
