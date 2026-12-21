@@ -253,7 +253,6 @@ func _ready() -> void:
 	_refresh_collection()
 	if (not vr_active or vr_simulator) and not _menu_system.root.visible:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	_show_message("Осмотрись в доме." if vr_active else "Осмотрись в доме. Таб — книга, E — взаимодействие.", 8.0)
 
 func _init_vr() -> void:
 	_vr_system._init_vr()

@@ -193,32 +193,20 @@ func _update_ui() -> void:
 			Input.mouse_mode = dialogue_previous_mouse_mode
 			dialogue_mouse_active = false
 	for button in game.dialogue_buttons: button.visible = false
-	var total_minutes = int(game.clock_minutes) % (24 * 60)
-	game.hud.text = "%02d:%02d     Энергия  %d%%\nИстории  %d/%d    Главари  %d/%d    Улов  %d" % [total_minutes / 60, total_minutes % 60, int(game.energy), game._story_count(), game._story_total(), game.caught_bosses.size(), game.ZONES.size(), game.pending_fish.size()]
-	if game.vr_active:
-		game.hud_background.size = Vector2(225, 64)
-		game.hud_title.text = ""
-		game.hud.position = game.hud_background.position + Vector2(18,14)
-		game.hud.size = Vector2(190,36)
-		game.hud.add_theme_font_size_override("font_size",24)
-		game.hud.text = "Энергия   %d%%" % ceili(game.energy)
-		game.hud.add_theme_color_override("font_color", Color("ff9887") if game.energy <= 10 else (GOLD if game.energy <= 30 else MINT))
+	for item in [game.hud, game.hud_title, game.hud_background, game.prompt, game.prompt_background, game.bar, game.progress_title]:
+		item.hide()
+	var clear_view: bool = game.state == "idle" and not (game.book_open or game.map_open or game.sleep_open or game.box_open or game.tuning_open)
 	game.info.text = game.message
-	game.info.visible = not game.message.is_empty() and game.state != "dialogue" and not game.book_open and not game.map_open
-	game.info_background.visible = game.info.visible
-	game.prompt.text = "WASD — движение   |   Мышь — обзор   |   E — действие   |   Tab — книга   |   M — карта"
-	game.bar.visible = game.state == "reeling" and not game.vr_active
-	game.progress_title.visible = game.bar.visible
+	game.info.visible = clear_view and not game.message.is_empty()
+	game.info_background.visible = false
+	game.info.add_theme_color_override("font_outline_color", INK)
+	game.info.add_theme_constant_override("outline_size", 6)
+	game.info.modulate.a = clampf(game.message_time * 3.0, 0, 1)
 	game.fish_display.visible = game.state == "dialogue"
 	if game.fish_display.visible: game._world_system.display_species()
 	game.fish_model.visible = game.current_type not in ["boss", "rescue"] or (game.current_type == "rescue" and game.story_flags.get("rescue_freed", false))
 	game.boss_model.visible = game.current_type == "boss"
 	game.rescue_cage.visible = game.current_type == "rescue" and not game.story_flags.get("rescue_freed", false)
-	game.prompt.visible = game.state != "dialogue" and not game.map_open and not game.book_open
-	game.prompt_background.visible = game.prompt.visible
-	game.hud.visible = not (game.map_open or game.book_open or dialogue_open)
-	game.hud_title.visible = game.hud.visible and not game.vr_active
-	game.hud_background.visible = game.hud.visible
 	game.overlay.visible = game.book_open or game.state == "dialogue"
 	game.overlay_background.visible = game.overlay.visible
 	game.map_background.visible = game.map_open
@@ -278,29 +266,9 @@ func _update_ui() -> void:
 				var button: Button = game.dialogue_buttons[index]
 				button.position = game.overlay_background.position + Vector2(32.0 + index * (width + gap), height - 64.0)
 				button.size = Vector2(width, 42.0)
-	if game.state == "reeling":
-		game.bar.value = game.progress * 100.0
-	if game.riding and game.state == "idle":
-		var zone_index = game._nearest_fishing_zone()
-		var location_name: String = game.ZONES[zone_index].name if zone_index >= 0 else "Озеро"
-		game.prompt.text = "%s   •   WASD — плыть   |   F — ловить   |   M — карта   |   E — выйти у берега" % location_name
-	elif game.state == "bite":
-		game.prompt.text = "ПОКЛЁВКА! Нажми F сейчас"
-	elif game.state == "casting":
-		game.prompt.text = "Заброс: леска летит к воде"
-	elif game.state == "reeling":
-		game.prompt.text = "Мышь — веди круг за рыбой на воде   |   Пробел — сматывать"
 	if game.vr_active:
-		game.prompt.visible = false
-		game.prompt_background.visible = false
 		game.map_footer.visible = false
 		if game.book_open: game.overlay.text = game.overlay.text.split("Tab —")[0]
-		if game.riding:
-			game.info_background.position.y = 126
-			game.info.position.y = 133
-		else:
-			game.info_background.position.y -= 36
-			game.info.position.y -= 36
 
 func _show_message(text: String, duration: float) -> void:
 	if game.vr_active:

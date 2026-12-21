@@ -91,6 +91,7 @@ func show_sleep() -> void:
 func update_sleep_panel() -> void:
 	if not is_instance_valid(game.sleep_panel): return
 	game.sleep_panel.visible = game.sleep_open
+	game._update_ui()
 	if is_instance_valid(game.watch_label) and game.sleep_open:
 		game.watch_label.text = "↑%02d:00" % game.wake_hour
 	if game.vr_active:
@@ -128,6 +129,7 @@ func toggle_catch_box() -> void:
 		show_contents()
 	if is_instance_valid(moving_fish): moving_fish.queue_free()
 	game.box_panel.visible = game.box_open
+	game._update_ui()
 	if game.box_open:
 		game._vr_fishing_system.reset()
 		game.box_page = 0
