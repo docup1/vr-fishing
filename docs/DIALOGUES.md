@@ -2,6 +2,10 @@
 
 Основные тексты находятся в [data/dialogues.json](../data/dialogues.json). Порядок шести глав и повторная встреча с профессором задаются в [data/story_config.json](../data/story_config.json). Авторские материалы сохранены в [профилях рыб](Профили%20рыб.md).
 
+Полные варианты реплик и вопросы игрока включены в диалоги. Краткий список в начале профилей служит конспектом. Фраза профессора о давнем намерении изменить пруд адаптирована из синопсиса.
+
+Ориентацию моделей можно настроить в ресурсе [model_alignment.tres](../scenes/models/model_alignment.tres). Поля Fish Yaw Overrides и Fish Pitch Overrides задают поправки по имени модели из FishModels.
+
 ## Где менять персонажей
 
 В [main.tscn](../main.tscn) раскройте Habitats и выберите участок. В инспекторе доступны Friend Name, Friend Model, Boss Name, Boss Model, Dialogue и Boss Dialogue. Модели берутся из FishModels. Имена моделей указываются без расширения. FishingCenter задаёт центр попадания поплавка, Radius задаёт радиус участка. Положение Rescue задаёт точку спасения, а Signal служит ночным ориентиром.

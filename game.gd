@@ -84,8 +84,6 @@ var scene_environment: Environment
 var scene_sky: Sky
 var day_sky_material: Material
 var night_sky_material: Material
-var pixel_renderer: Control
-var pixel_camera: Camera3D
 var rod_tip: Node3D
 var reel_crank: Node3D
 var reeds: Array[Node3D] = []
@@ -231,10 +229,6 @@ func _ready() -> void:
 		_init_vr()
 	_build_world()
 	_boat_system.align_land_view()
-	if vr_active:
-		_apply_vr_texture_filter(self)
-	elif not rokid_mode:
-		_setup_pixel_renderer()
 	_build_ui()
 	if rokid_mode:
 		_rokid_system = preload("res://systems/rokid_mode.gd").new(self)
@@ -307,12 +301,6 @@ func _movement_input() -> Vector2:
 
 func _movement_direction(v: Vector2) -> Vector3:
 	return _vr_system._movement_direction(v)
-
-func _apply_vr_texture_filter(node: Node) -> void:
-	_world_system._apply_vr_texture_filter(node)
-
-func _setup_pixel_renderer() -> void:
-	_world_system._setup_pixel_renderer()
 
 func _refresh_collection() -> void:
 	_world_system._refresh_collection()

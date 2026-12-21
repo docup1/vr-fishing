@@ -58,10 +58,6 @@ func update(delta: float) -> void:
 		game._move_boat(delta)
 	game._update_boat_pose(delta)
 	_update_environment()
-	if is_instance_valid(game.pixel_camera):
-		game.pixel_renderer.size = game.get_viewport().get_visible_rect().size
-		game.pixel_camera.global_transform = game.camera.global_transform
-		game.pixel_camera.fov = game.camera.fov
 	game._update_fishing_visuals()
 	game._update_ui()
 

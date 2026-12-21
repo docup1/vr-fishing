@@ -163,7 +163,7 @@ func run_flow() -> void:
 	game._show_sleep()
 	game._sleep_confirm()
 	check(game.energy == 100.0, "sleep restores energy")
-	check(game.pixel_renderer != null and game.pixel_camera != null, "pixel renderer and its camera are active")
+	check(game.find_child("PixelArtRenderer", true, false) == null, "desktop uses the native 3D viewport")
 	check(game._boat_blocked(Vector2(98, 7)), "central shore blocks the boat")
 	check(not game._boat_blocked(Vector2(22, -30)), "deeper water remains reachable around the shores")
 	check(game.campfire.is_playing(), "downloaded campfire effect is burning")

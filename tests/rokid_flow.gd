@@ -16,7 +16,7 @@ func run_flow() -> void:
 	root.add_child(game)
 	await process_frame
 	check(game.rokid_mode and not game.vr_active, "Rokid mode uses desktop mechanics")
-	check(game.pixel_renderer == null and game.rokid_ui_viewport != null, "stereo mode owns rendering and UI")
+	check(game.find_child("PixelArtRenderer", true, false) == null and game.rokid_ui_viewport != null, "stereo mode owns rendering and UI")
 	var stereo = game._rokid_system
 	check(stereo.eye_cameras.size() == 2 and stereo.eye_viewports.size() == 2, "two stereo cameras exist")
 	var sender := PacketPeerUDP.new()

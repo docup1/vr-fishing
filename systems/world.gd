@@ -346,44 +346,6 @@ func _make_downloaded_fish(parent: Node3D) -> Node3D:
 	fish.add_child(tail)
 	return fish
 
-func _apply_vr_texture_filter(node: Node) -> void:
-	# Keep texture edges sharp without sampling the XR screen buffer.
-	if node is MeshInstance3D:
-		var mesh_node = node as MeshInstance3D
-		if mesh_node.mesh:
-			for surface in range(mesh_node.mesh.get_surface_count()):
-				var material = mesh_node.get_active_material(surface) as BaseMaterial3D
-				if material and material.albedo_texture:
-					material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-	for child in node.get_children():
-		_apply_vr_texture_filter(child)
-
-func _setup_pixel_renderer() -> void:
-	# Keep the existing world and input in the main viewport; the addon renders
-	# the same 3D world through its own low-resolution camera. UI stays legible.
-	var layer = CanvasLayer.new()
-	layer.layer = 1
-	game.add_child(layer)
-	game.pixel_renderer = load("res://addons/pixel_art_renderer/scripts/pixel_art_renderer.gd").new()
-	game.pixel_renderer.name = "PixelArtRenderer"
-	layer.add_child(game.pixel_renderer)
-	game.pixel_renderer.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	game.pixel_renderer.position = Vector2.ZERO
-	game.pixel_renderer.size = game.get_viewport().get_visible_rect().size
-	game.pixel_renderer.virtual_width = 480
-	game.pixel_renderer.virtual_height = 270
-	game.pixel_renderer.target_fps = 60.0
-	game.pixel_renderer.color_levels = 18.0
-	game.pixel_renderer.dither_mode = 0
-	game.pixel_renderer.outline_enabled = false
-	var pixel_viewport = game.pixel_renderer.get_node("PixelSubViewport") as SubViewport
-	pixel_viewport.world_3d = game.get_viewport().world_3d
-	game.pixel_camera = Camera3D.new()
-	pixel_viewport.add_child(game.pixel_camera)
-	game.pixel_camera.current = true
-	game.pixel_camera.global_transform = game.camera.global_transform
-	game.pixel_camera.fov = game.camera.fov
-
 func _refresh_collection() -> void:
 	for child in game.collection_root.get_children():
 		game.collection_root.remove_child(child)

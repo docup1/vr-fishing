@@ -51,7 +51,7 @@ func run_test() -> void:
 		var imported_mesh := paddle.get_child(0) as Node3D
 		var blade_axis: Vector3 = (paddle.basis * imported_mesh.basis * Vector3.RIGHT).normalized()
 		check(blade_axis.dot(Vector3.DOWN) > 0.99, "%s imported blade points vertically down" % oar_name)
-	check(game.vr_ui_viewport != null and game.pixel_renderer == null, "stereo UI without mono pixel viewport")
+	check(game.vr_ui_viewport != null and game.find_child("PixelArtRenderer", true, false) == null, "stereo UI without pixel viewport")
 	game._position_vr_ui()
 	var to_head: Vector3 = (game.camera.global_position - game.vr_ui_screen.global_position).normalized()
 	check(game.vr_ui_screen.get_parent() == game.camera, "UI follows late headset poses")
@@ -61,14 +61,6 @@ func run_test() -> void:
 	var face: Vector3 = game.watch_label.global_position - watch.global_position
 	check(watch.position.length() < 0.02 and face.dot(watch.global_basis.y) > 0.039, "watch sits at the glove wrist instead of beyond it")
 	check(game.camera.get_node_or_null("VRPixelEffect") == null, "VR view is not covered by a screen-reading effect")
-	var test_mesh := MeshInstance3D.new()
-	test_mesh.mesh = BoxMesh.new()
-	var test_material := StandardMaterial3D.new()
-	test_material.albedo_texture = GradientTexture2D.new()
-	test_mesh.material_override = test_material
-	game._apply_vr_texture_filter(test_mesh)
-	check(test_material.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS, "VR textures use nearest filtering")
-	test_mesh.free()
 	game.camera.position = Vector3(0.3, 1.65, 0.2)
 	var head_before: Vector3 = game.camera.global_position
 	game._turn_vr(1.0, 0.25)

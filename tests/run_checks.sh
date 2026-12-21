@@ -10,8 +10,8 @@ project_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 log_file=$(mktemp "${TMPDIR:-/tmp}/boxfish-check.XXXXXXXX") || exit 1
 trap 'rm -f -- "$log_file"' EXIT HUP INT TERM
 failures=0
-for test in flow.gd vr_flow.gd simulator_flow.gd vr_fishing_playthrough.gd vr_rod_hands.gd tuning_flow.gd persistence_flow.gd vr_gestures.gd narrative_flow.gd model_contract.gd desktop_model_contract.gd model_alignment.gd world_flow.gd story_content.gd story_layout.gd boss_zones.gd gui_controller_guide.gd remote_tuning_flow.gd rokid_flow.gd; do
-    if [ "$test" = simulator_flow.gd ] || [ "$test" = gui_controller_guide.gd ] || [ "$test" = remote_tuning_flow.gd ]; then
+for test in story_playthrough.gd story_playthrough_vr.gd story_vr_layout.gd story_fish_contract.gd dialogue_lines.gd fish_presentation.gd lake_routes.gd flow.gd vr_flow.gd simulator_flow.gd vr_trip.gd vr_fishing_playthrough.gd vr_rod_hands.gd tuning_flow.gd persistence_flow.gd vr_gestures.gd narrative_flow.gd model_contract.gd desktop_model_contract.gd model_alignment.gd world_flow.gd story_content.gd story_layout.gd boss_zones.gd gui_controller_guide.gd remote_tuning_flow.gd rokid_flow.gd; do
+    if [ "$test" = story_vr_layout.gd ] || [ "$test" = story_playthrough_vr.gd ] || [ "$test" = simulator_flow.gd ] || [ "$test" = vr_trip.gd ] || [ "$test" = gui_controller_guide.gd ] || [ "$test" = remote_tuning_flow.gd ]; then
         "$godot" --headless --path "$project_root" --xr-mode off --script "res://tests/$test" -- --simulate-vr >"$log_file" 2>&1
     elif [ "$test" = rokid_flow.gd ]; then
         "$godot" --headless --path "$project_root" --xr-mode off --script "res://tests/$test" -- --rokid >"$log_file" 2>&1
