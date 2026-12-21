@@ -136,7 +136,9 @@ func run_flow() -> void:
 	check(game._narrative_system.deciding and game._narrative_system.node().text.is_empty(), "story hidden until release")
 	game._choose_dialogue(0)
 	check(game._narrative_system.promised_release, "release unlocks story")
-	game._choose_dialogue(1)
+	for step in 12:
+		if game.state != "dialogue": break
+		game._choose_dialogue(0)
 	check(game.known_story and game.state == "idle", "release friend to unlock story")
 	game._fishing_action()
 	game.state = "dialogue"
@@ -190,7 +192,8 @@ func run_flow() -> void:
 	game._fishing_action()
 	check(game.current_fish == "Безумный профессор", "western area has its own friendly fish")
 	game.state = "dialogue"
-	game._choose_dialogue(2)
+	game._narrative_system.catch_fish()
+	game._choose_dialogue(1)
 	var before_delivery: int = game.stored_fish.size()
 	game.boat.position = game.BOAT_MOORING
 	game._interact()

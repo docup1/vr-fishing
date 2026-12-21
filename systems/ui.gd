@@ -196,9 +196,9 @@ func _update_ui() -> void:
 	game.progress_title.visible = game.bar.visible
 	game.fish_display.visible = game.state == "dialogue"
 	if game.fish_display.visible: game._world_system.display_species()
-	game.fish_model.visible = game.current_type not in ["boss", "rescue"]
+	game.fish_model.visible = game.current_type not in ["boss", "rescue"] or (game.current_type == "rescue" and game.story_flags.get("rescue_freed", false))
 	game.boss_model.visible = game.current_type == "boss"
-	game.rescue_cage.visible = game.current_type == "rescue"
+	game.rescue_cage.visible = game.current_type == "rescue" and not game.story_flags.get("rescue_freed", false)
 	game.prompt.visible = game.state != "dialogue" and not game.map_open
 	game.prompt_background.visible = game.prompt.visible
 	game.hud.visible = not game.map_open

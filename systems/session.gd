@@ -146,7 +146,7 @@ func _update_environment() -> void:
 	game.sunlight.light_energy = lerpf(0.2, 1.2, daytime)
 	game.sunlight.light_color = Color(0.58, 0.66, 0.82).lerp(Color(1.0, 0.91, 0.77), daytime)
 	game.home_light.light_energy = lerpf(1.5, 0.35, daytime)
-	var rescue_signal = game.story_flags.get("rescue_ready", false) and not game.story_flags.get("ending_complete", false) and daytime < 0.05
+	var rescue_signal = game.story_flags.get("rescue_ready", false) and not game.story_flags.get("rescue_freed", false) and not game.story_flags.get("ending_complete", false) and daytime < 0.05
 	for beacon in game.beacon_lights:
 		beacon.light_energy = 1.8 + 0.65 * sin(game.water_time * 2.0) if rescue_signal else lerpf(1.4, 0.15, daytime)
 	var hour = fmod(game.clock_minutes, 1440.0) / 60.0

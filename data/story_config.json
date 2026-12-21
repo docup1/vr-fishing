@@ -1,13 +1,54 @@
 {
   "entries": [
-    {"dialogue": "normisy", "flag": "story_normisy"},
-    {"dialogue": "kalyanniki", "flag": "story_kalyanniki"},
-    {"dialogue": "glubokovodniki", "flag": "story_glubokovodniki"},
-    {"dialogue": "veduny", "flag": "story_veduny"},
-    {"dialogue": "dobriki", "flag": "story_dobriki"},
-    {"dialogue": "rybohkton", "flag": "story_rybohkton"}
+    {
+      "dialogue": "normisy",
+      "flag": "story_normisy"
+    },
+    {
+      "dialogue": "kalyanniki",
+      "flag": "story_kalyanniki"
+    },
+    {
+      "dialogue": "glubokovodniki",
+      "flag": "story_glubokovodniki"
+    },
+    {
+      "dialogue": "veduny",
+      "flag": "story_veduny"
+    },
+    {
+      "dialogue": "dobriki",
+      "flag": "story_dobriki"
+    },
+    {
+      "dialogue": "rybohkton",
+      "flag": "story_rybohkton"
+    }
   ],
   "return_encounter": "veduny",
-  "return_sources": ["veduny", "veduny_alt"],
-  "return_dialogue": "veduny_return"
+  "return_sources": [
+    "veduny",
+    "veduny_alt"
+  ],
+  "return_dialogue": "veduny_return",
+  "legacy_journal_texts": {
+    "story_normisy": [
+      "Рыбы в этом пруду живут очень долго, и кто-то из них ещё помнит про Рогатого Кузовка. Кто-то ещё общался с ним лично, кто-то только слышал рассказы. Но он — безусловная легенда этих мест."
+    ],
+    "story_kalyanniki": [
+      "Рогатый Кузовок смотрел на пруд не так, как это было привычно многим рыбам. Он не признавал границ, возведённых самопровозглашёнными правителями разных частей водоёма. Он мечтал о единстве."
+    ],
+    "story_glubokovodniki": [
+      "Кузовок помогал всем, кто в этом нуждался, и было неважно, из какой зоны пруда эти рыбы. Даже когда между главами зон разгорались конфликты, он отказывался принимать чью-то сторону."
+    ],
+    "story_veduny": [
+      "Главы зон были совсем не в восторге от действий Кузовка. Его вмешательство рушило их планы, а он отказывался выбрать кого-то одного ради защиты. Как его ни пытались подкупить — всё было тщетно."
+    ],
+    "story_dobriki": [
+      "Рогатый Кузовок был угрозой, и угрозу устранили. Его поймали, никто не знает, что с ним случилось. Но он оставил неизгладимый след на жителях пруда. Его последователи всё ещё плавают в этом водоёме."
+    ],
+    "story_rybohkton": [
+      "Те, кто ещё помнит Кузовка, уже давно потеряли надежду на светлое будущее здесь. Они прячутся в глубинах пруда, пытаясь скрыться от плохих вестей. Кто-то говорит, что пруд проклят."
+    ]
+  }
 }

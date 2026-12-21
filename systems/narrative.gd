@@ -176,6 +176,14 @@ func ordered_journal_entries() -> Array:
 	return result
 
 func reconcile_journal_ids() -> void:
+	# Match previous wording before reconciling the current text.
+	var legacy: Dictionary = story_config.get("legacy_journal_texts", {})
+	for id in legacy:
+		if game.journal_entry_ids.has(id): continue
+		for previous in legacy[id]:
+			if game.journal_entries.has(previous):
+				game.journal_entry_ids[id] = previous
+				break
 	# Map older text-only saves to stable IDs where the original text matches.
 	for dialogue in dialogues.values():
 		for effect in _journal_effects(dialogue):
@@ -246,7 +254,11 @@ func choose(index: int):
 	for effect in effects:
 		if not effect is Dictionary: continue
 		match str(effect.get("type", "")):
-			"flag": game.story_flags[str(effect.get("id", ""))] = true
+			"flag":
+				var flag := str(effect.get("id", ""))
+				if flag == "rescue_freed" and not game.story_flags.get(flag, false):
+					game._world_system.play_rescue_blessing()
+				game.story_flags[flag] = true
 			"journal":
 				var text = str(effect.get("text", "")).replace("{rescue_hint}", game.world_definition.rescue_hint)
 				var id = str(effect.get("id", ""))

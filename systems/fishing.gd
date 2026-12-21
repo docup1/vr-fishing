@@ -182,8 +182,17 @@ func select_fish() -> void:
 		game.current_fish = str(zone.get(kind, "Прудовая рыбка"))
 		game.current_type = kind
 		game.current_dialogue_id = str(zone.get(kind + "_dialogue", kind))
-		if game.current_dialogue_id in game._narrative_system.story_config.get("return_sources", []) and _has_all_story_entries():
-			game.current_dialogue_id = str(game._narrative_system.story_config.get("return_dialogue", game.current_dialogue_id))
+		if game.current_dialogue_id in game._narrative_system.story_config.get("return_sources", []):
+			if game.story_flags.get("ending_complete", false):
+				game.current_dialogue_id = "veduny_finished"
+			elif game.story_flags.get("rescue_ready", false):
+				game.current_dialogue_id = "veduny_ready"
+			elif game.story_flags.get("rescue_planned", false):
+				game.current_dialogue_id = "veduny_home" if _all_required_bosses_delivered() else "veduny_wait"
+			elif _has_all_story_entries():
+				game.current_dialogue_id = str(game._narrative_system.story_config.get("return_dialogue", "veduny_return"))
+			elif game.story_flags.get("story_veduny", false):
+				game.current_dialogue_id = "veduny_early"
 	if _rescue_available(game.fishing_center):
 		game.current_type = "rescue"
 		game.current_fish = "Рогатый Кузовок"
@@ -192,7 +201,7 @@ func select_fish() -> void:
 	game._world_system.display_species()
 
 func _rescue_available(point: Vector3) -> bool:
-	if not game.story_flags.get("rescue_ready", false) or game.story_flags.get("ending_complete", false): return false
+	if not game.story_flags.get("rescue_ready", false) or game.story_flags.get("ending_complete", false) or game.story_flags.get("rescue_freed", false): return false
 	if not _all_required_bosses_delivered(): return false
 	if Vector2(point.x, point.z).distance_to(game.world_definition.rescue_location) > game.world_definition.rescue_radius: return false
 	var hour = fposmod(game.clock_minutes / 60.0, 24.0)
@@ -296,12 +305,18 @@ func _end_attempt(text: String) -> void:
 
 func _choose_fish(release: bool) -> void:
 	if game.current_type == "rescue" and release:
-		game._world_system.play_rescue_blessing()
+		# Older saves can resume on the gratitude card before the cage was opened.
+		if not game.story_flags.get("rescue_freed", false):
+			game.story_flags["rescue_freed"] = true
+			game._world_system.play_rescue_blessing()
 		game._show_message("Кузовок свободен. Пруд снова обретает надежду.", 8)
 	elif game.current_type == "friend" and release:
 		game.story_zones[game._zone_id(game.current_zone)] = true
 		game.known_story = game.story_zones.has(game._zone_id(0))
-		game._show_message("Рыба рассказала часть истории Кузовка. Запись в книге.", 6)
+		if _has_all_story_entries() and not game.story_flags.get("rescue_planned", false):
+			game._show_message("Все истории собраны. Снова поймай профессора у Старого пирса.", 8)
+		else:
+			game._show_message("Рыба рассказала часть истории Кузовка. Запись в книге.", 6)
 	elif not release:
 		game._interaction_ui.store_animation()
 		game.pending_fish.append({"name": game.current_fish, "type": game.current_type, "zone": game.current_zone, "zone_id": game._zone_id(game.current_zone)})

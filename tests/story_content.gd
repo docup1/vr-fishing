@@ -5,6 +5,14 @@ func check(ok: bool, message: String):
 	if not ok:
 		failures += 1
 		push_error("FAILED: " + message)
+func finish_read(story):
+	for step in 12:
+		var options: Array = story.choices()
+		if options.is_empty(): return
+		var terminal: bool = not options[0].has("next")
+		story.choose(0)
+		if terminal: return
+
 func run():
 	var game = load("res://main.tscn").instantiate()
 	game.save_path = "user://six_stories_%d.json" % Time.get_ticks_usec()
@@ -40,7 +48,7 @@ func run():
 	game.current_zone = 1
 	game.state = "dialogue"
 	story.start("veduny_alt")
-	story.choose(1)
+	finish_read(story)
 	check(not game.story_flags.get("dobriki_clue", false), "wise fish variant without night clue does not reveal dobriki")
 	game.story_flags.clear()
 	game.journal_entries.clear()
@@ -51,16 +59,16 @@ func run():
 		game.current_zone = 0
 		game.state = "dialogue"
 		story.start(id)
-		story.choose(1)
+		finish_read(story)
 	check(game._story_count() == 6 and game.journal_entries.size() == 6, "six stories are recorded once")
 	var ordered: Array = story.ordered_journal_entries()
 	check(ordered[0] == game.journal_entries[0] and ordered[1] == game.journal_entries[2] and ordered[2] == game.journal_entries[4] and ordered[3] == game.journal_entries[1] and ordered[4] == game.journal_entries[5] and ordered[5] == game.journal_entries[3], "journal follows story chronology regardless of encounter order")
-	var edited_effect: Dictionary = story.dialogues.normisy.nodes[0].choices[1].effects[1]
+	var edited_effect: Dictionary = story.dialogues.normisy.nodes[-1].choices[0].effects[1]
 	var original_text: String = edited_effect.text
 	edited_effect.text = "Изменённый текст от автора"
 	game.state = "dialogue"
 	story.start("normisy")
-	story.choose(1)
+	finish_read(story)
 	check(game.journal_entries.size() == 6 and story.ordered_journal_entries()[0] == ordered[0], "stable journal ID preserves entry and order after text edit")
 	edited_effect.text = original_text
 	check(game.story_flags.get("dobriki_clue", false), "wise fish or chtonic fish provide the clue")
@@ -73,7 +81,7 @@ func run():
 	check(not game._fishing_system._fish_available(dobrik, "friend"), "dobriki are unavailable in daytime")
 	story.start("normisy")
 	game.state = "dialogue"
-	story.choose(1)
+	finish_read(story)
 	check(game.journal_entries.size() == 6, "repeated fish does not duplicate a journal entry")
 	check(game._fishing_system._has_all_story_entries(), "six stories unlock return to the wise fish")
 	game.attempts = 3
@@ -87,7 +95,7 @@ func run():
 	game._end_attempt("")
 	story.start("veduny_return")
 	game.state = "dialogue"
-	story.choose(0)
+	finish_read(story)
 	check(game.story_flags.get("rescue_planned", false), "wise fish unlocks rescue")
 	game.clock_minutes = 23.0 * 60.0
 	check(not game._fishing_system._rescue_available(Vector3(-24, 0, -119)), "rescue waits until bosses are delivered home")
@@ -108,7 +116,7 @@ func run():
 	check(game.state == "casting" and game.current_type == "rescue", "night cast at rescue point finds the cage")
 	game.state = "dialogue"
 	story.start("rescue_final")
-	story.choose(0)
+	finish_read(story)
 	check(game.story_flags.get("ending_complete", false), "releasing Kuzovok completes the story")
 	game.rescue_blessing_tween.custom_step(0.7)
 	check(game.rescue_blessing_light.light_energy > 1.0, "rescue creates a gradual light effect")

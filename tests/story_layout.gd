@@ -45,8 +45,14 @@ func run():
 		game.state = "idle"
 		game.book_open = true
 		for id in ["normisy", "veduny", "kalyanniki", "rybohkton", "glubokovodniki", "dobriki"]:
+			game.state = "dialogue"
+			game.current_type = "friend"
 			game._narrative_system.start(id)
-			game._narrative_system.choose(1)
+			for step in 12:
+				var options: Array = game._narrative_system.choices()
+				var terminal: bool = not options[0].has("next")
+				game._narrative_system.choose(0)
+				if terminal: break
 		for page in game.journal_entries.size():
 			game.book_page = page
 			game._ui_system._update_ui()
