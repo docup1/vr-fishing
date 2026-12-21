@@ -6,6 +6,7 @@ const INK := Color("102b35")
 const PAPER := Color("fff4d8")
 const GOLD := Color("ffd075")
 const MINT := Color("99dfca")
+var visited: Dictionary = {}
 var journal_index: Label
 var last_page := -1
 var speaker: Label
@@ -248,12 +249,19 @@ func _update_ui() -> void:
 		game.prompt.text = "%02d:%02d    ·    Энергия %d%%" % [minutes / 60, minutes % 60, ceili(game.energy)]
 		game.prompt.visible = true
 	if not game.vr_active: game.rod.visible = game.riding and (clear_view or game.state in ["casting","waiting","bite","reeling"])
+	if clear_view and game.riding and game.message.is_empty():
+		var zone: int = game._nearest_fishing_zone()
+		if zone >= 0 and not visited.has(zone):
+			visited[zone] = true
+			_show_message("✦   " + str(game.ZONES[zone].name) + "   ✦", 3.2)
+			game._audio_system.play_discovery()
 	game.info.text = game.message
 	game.info.visible = clear_view and not game.message.is_empty()
 	game.info_background.visible = false
 	game.info.add_theme_color_override("font_outline_color", INK)
 	game.info.add_theme_constant_override("outline_size", 6)
 	game.info.modulate.a = clampf(game.message_time * 3.0, 0, 1)
+	if game.message.begins_with("✦"): game.info.modulate.a *= clampf((3.2-game.message_time)*3,0,1)
 	game.fish_display.visible = game.state == "dialogue"
 	if game.fish_display.visible: game._world_system.display_species()
 	game.fish_model.visible = game.current_type not in ["boss", "rescue"] or (game.current_type == "rescue" and game.story_flags.get("rescue_freed", false))

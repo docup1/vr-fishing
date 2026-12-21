@@ -1,6 +1,7 @@
 extends RefCounted
 
 var game
+var discovery: AudioStreamPlayer
 var bite_player: AudioStreamPlayer
 
 func _init(owner):
@@ -11,8 +12,16 @@ func _init(owner):
 	bite_player.volume_db = -12.0
 	bite_player.stream = _make_bite_sound()
 	game.add_child(bite_player)
+	discovery = AudioStreamPlayer.new()
+	discovery.stream = _make_bite_sound(392.0, 587.33)
+	discovery.pitch_scale = 0.76
+	discovery.volume_db = -18
+	game.add_child(discovery)
 
-func _make_bite_sound() -> AudioStreamWAV:
+func play_discovery() -> void:
+	discovery.play()
+
+func _make_bite_sound(low := 510.0, high := 650.0) -> AudioStreamWAV:
 	# A short, soft two-note cue; no external asset is required for the prototype.
 	const SAMPLE_RATE := 22050
 	const NOTE_LENGTH := 0.12
@@ -22,7 +31,7 @@ func _make_bite_sound() -> AudioStreamWAV:
 	for i in count:
 		var time = float(i) / SAMPLE_RATE
 		var local_time = time if time < 0.15 else time - 0.15
-		var frequency = 510.0 if time < 0.15 else 650.0
+		var frequency = low if time < 0.15 else high
 		var envelope = sin(PI * local_time / NOTE_LENGTH) if local_time < NOTE_LENGTH else 0.0
 		var sample = sin(TAU * frequency * local_time) * maxf(0.0, envelope) * 0.6
 		samples.encode_s16(i * 2, int(sample * 32767.0))

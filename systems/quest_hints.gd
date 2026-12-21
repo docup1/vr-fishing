@@ -5,6 +5,7 @@ const SUN := Color("ffbf43")
 const SHELL := Color("fff7de")
 var game
 var cards := []
+var hint_time := 0.0
 var layout_key := Vector2.ZERO
 
 func _ready():
@@ -46,8 +47,12 @@ func actions() -> Array:
 			return [["L" if i == 0 else "R","grip","Взять весло"]]
 	return []
 
-func _process(_delta):
+func _process(delta):
 	var next := actions()
+	if next != cards: hint_time = 0.0
+	hint_time += delta
+	var temporary: bool = game.state == "idle" and not (game.book_open or game.map_open or game.sleep_open or game.box_open or game._menu_system.root.visible)
+	modulate.a = clampf((4.0 - hint_time)*3, 0, 1) if temporary else 1.0
 	if next != cards or layout_key != game.ui_root.size:
 		layout_key = game.ui_root.size
 		cards = next
