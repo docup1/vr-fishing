@@ -1,14 +1,9 @@
 [gd_scene format=4 uid="uid://jbvw4jpj6nj7"]
 
-[ext_resource type="PackedScene" path="res://scenes/interface.tscn" id="hud"]
-[ext_resource type="PackedScene" path="res://scenes/world/shoreline.tscn" id="coast_scene"]
-[ext_resource type="Script" path="res://scenes/world/habitat.gd" id="habitat"]
-
-[ext_resource type="Script" path="res://game.gd" id="1_0mywm"]
+[ext_resource type="Script" uid="uid://bybbwvjhu1jja" path="res://game.gd" id="1_0mywm"]
 [ext_resource type="PackedScene" path="res://scenes/world/prototype_world.tscn" id="2_7e16v"]
-[ext_resource type="Script" path="res://scenes/world/world_definition.gd" id="3_yn1fw"]
 [ext_resource type="Material" path="res://Materials/EA_Sky_Meadow.tres" id="4_cmecs"]
-[ext_resource type="Shader" path="res://water.gdshader" id="5_g4upq"]
+[ext_resource type="Shader" uid="uid://cdhtxchoaxvkx" path="res://water.gdshader" id="5_g4upq"]
 [ext_resource type="PackedScene" path="res://Prefabs/Trees/EM_Tree1a_PRE.prefab.scn" id="6_o67gh"]
 [ext_resource type="PackedScene" path="res://Prefabs/Trees/EM_Tree2a_PRE.prefab.scn" id="7_gvuoe"]
 [ext_resource type="PackedScene" path="res://Prefabs/Trees/EM_Tree3a_PRE.prefab.scn" id="8_ojket"]
@@ -19,65 +14,55 @@
 [ext_resource type="PackedScene" path="res://Prefabs/Grass/EA_M_Env_Grass_01a_PRE.prefab.scn" id="13_77jmf"]
 [ext_resource type="PackedScene" path="res://Prefabs/Bush/EA_M_Env_Bush_BerryDome_01a_PRE.prefab.scn" id="14_4xme7"]
 [ext_resource type="PackedScene" path="res://Prefabs/Bush/EA_M_Env_Bush_LeafClusterLarge_01ax_PRE.prefab.scn" id="15_adp82"]
-[ext_resource type="PackedScene" path="res://GLB/house/house.fbx" id="16_1iulx"]
-[ext_resource type="PackedScene" path="res://GLB/house/bed.fbx" id="17_ws50f"]
-[ext_resource type="PackedScene" path="res://GLB/house/chair.fbx" id="18_msg4q"]
-[ext_resource type="PackedScene" path="res://GLB/house/chuchelnizy.fbx" id="19_mxxcc"]
-[ext_resource type="PackedScene" path="res://GLB/boat/boat.glb" id="20_p1hvr"]
-[ext_resource type="PackedScene" path="res://GLB/boat/veslo.glb" id="21_nvb0p"]
-[ext_resource type="PackedScene" path="res://GLB/boat/box.glb" id="22_k8ont"]
-[ext_resource type="PackedScene" path="res://GLB/fishing/udochka.glb" id="23_vshqc"]
-[ext_resource type="PackedScene" path="res://GLB/fish/fish1.glb" id="24_c3m8j"]
-[ext_resource type="PackedScene" path="res://GLB/fish/кузовок.glb" id="25_6vmji"]
-[ext_resource type="PackedScene" path="res://addons/godot-xr-tools/hands/scenes/lowpoly/left_tac_glove_low.tscn" id="26_v2gva"]
-[ext_resource type="Script" path="res://addons/godot-xr-tools/hands/hand.gd" id="27_3wj0h"]
-[ext_resource type="AnimationNodeBlendTree" path="res://addons/godot-xr-tools/hands/animations/left/hand_blend_tree.tres" id="28_2o3kl"]
-[ext_resource type="Resource" path="res://addons/godot-xr-tools/hands/poses/pose_default_left.tres" id="29_gnlh3"]
-[ext_resource type="PackedScene" path="res://GLB/player/watch.glb" id="30_p7hol"]
-[ext_resource type="PackedScene" path="res://addons/godot-xr-tools/hands/scenes/lowpoly/right_tac_glove_low.tscn" id="31_6f2u1"]
-[ext_resource type="AnimationNodeBlendTree" path="res://addons/godot-xr-tools/hands/animations/right/hand_blend_tree.tres" id="32_p6qyw"]
-[ext_resource type="Resource" path="res://addons/godot-xr-tools/hands/poses/pose_default_right.tres" id="33_lluly"]
-[ext_resource type="Script" path="res://addons/vr_physics_adapter/hand_anchor.gd" id="34_uld4b"]
+[ext_resource type="PackedScene" uid="uid://evobbs30por1" path="res://GLB/house/house.fbx" id="16_1iulx"]
+[ext_resource type="PackedScene" uid="uid://doid04ueidk7v" path="res://GLB/house/bed.fbx" id="17_ws50f"]
+[ext_resource type="PackedScene" uid="uid://c72t2fltadw4x" path="res://GLB/house/chair.fbx" id="18_msg4q"]
+[ext_resource type="PackedScene" uid="uid://cw7a6ywnxvp4r" path="res://GLB/house/chuchelnizy.fbx" id="19_mxxcc"]
+[ext_resource type="PackedScene" uid="uid://dq503bv7kq77p" path="res://GLB/boat/boat.glb" id="20_p1hvr"]
+[ext_resource type="PackedScene" uid="uid://blrj0eq3npj8o" path="res://GLB/boat/veslo.glb" id="21_nvb0p"]
+[ext_resource type="PackedScene" uid="uid://c6t7tlfxguvk" path="res://GLB/boat/box.glb" id="22_k8ont"]
+[ext_resource type="PackedScene" uid="uid://d1a68k22loxqm" path="res://GLB/fishing/udochka.glb" id="23_vshqc"]
+[ext_resource type="PackedScene" uid="uid://cvc60cmvgvkm5" path="res://GLB/fish/fish1.glb" id="24_c3m8j"]
+[ext_resource type="PackedScene" uid="uid://cw1v38ttmcp5c" path="res://GLB/fish/кузовок.glb" id="25_6vmji"]
+[ext_resource type="PackedScene" uid="uid://bx1xdisoqo1f6" path="res://addons/godot-xr-tools/hands/scenes/lowpoly/left_tac_glove_low.tscn" id="26_v2gva"]
+[ext_resource type="PackedScene" uid="uid://dupgx5yxdfil8" path="res://GLB/player/watch.glb" id="30_p7hol"]
+[ext_resource type="PackedScene" uid="uid://chumpejwiub7f" path="res://addons/godot-xr-tools/hands/scenes/lowpoly/right_tac_glove_low.tscn" id="31_6f2u1"]
+[ext_resource type="Script" uid="uid://wuafgphsqx4c" path="res://addons/vr_physics_adapter/hand_anchor.gd" id="34_uld4b"]
 [ext_resource type="PackedScene" path="res://addons/pyrolux_fx/presets/3d/fire_campfire.tscn" id="35_kf8j1"]
-[ext_resource type="Script" path="res://addons/pyrolux_fx/nodes_3d/pyrolux_fire_3d.gd" id="36_whcfv"]
-[ext_resource type="PackedScene" path="res://GLB/nature/reeds/reeds.glb" id="37_ov287"]
-[ext_resource type="PackedScene" path="res://GLB/nature/bushes/bush0.glb" id="38_e6ql2"]
-[ext_resource type="PackedScene" path="res://GLB/nature/bushes/bush1.glb" id="39_fkc54"]
-[ext_resource type="PackedScene" path="res://GLB/nature/bushes/bush2.glb" id="40_blf11"]
-[ext_resource type="PackedScene" path="res://GLB/nature/shrub/shrub0.glb" id="41_vnod7"]
-[ext_resource type="PackedScene" path="res://GLB/nature/shrub/shrub1.glb" id="42_tbx4m"]
-[ext_resource type="PackedScene" path="res://GLB/nature/shrub/shrub2.glb" id="43_odi5x"]
-[ext_resource type="PackedScene" path="res://GLB/nature/leaves/leaves.glb" id="44_xmbn0"]
-[ext_resource type="PackedScene" path="res://GLB/nature/snags/snags0.glb" id="45_thg65"]
-[ext_resource type="PackedScene" path="res://GLB/nature/snags/snags1.glb" id="46_kejd3"]
-[ext_resource type="PackedScene" path="res://GLB/nature/snags/snags2.glb" id="47_0jhwx"]
-[ext_resource type="PackedScene" path="res://GLB/nature/snags/snags3.glb" id="48_l3qgy"]
-[ext_resource type="PackedScene" path="res://GLB/nature/snags/snags4.glb" id="49_v7nh8"]
-[ext_resource type="PackedScene" path="res://GLB/nature/rocks/rocks0.glb" id="50_3urrd"]
-[ext_resource type="PackedScene" path="res://GLB/nature/trees/tree0.glb" id="51_alp8y"]
-[ext_resource type="PackedScene" path="res://GLB/nature/rocks/rocks1.glb" id="52_351h2"]
-[ext_resource type="PackedScene" path="res://GLB/nature/rocks/rocks2.glb" id="53_vi1al"]
-[ext_resource type="PackedScene" path="res://GLB/nature/trees/tree2.glb" id="54_gy0vx"]
-[ext_resource type="PackedScene" path="res://GLB/nature/trees/tree1.glb" id="55_iucqd"]
-[ext_resource type="PackedScene" path="res://GLB/fish/som.glb" id="56_afjsu"]
-[ext_resource type="PackedScene" path="res://GLB/fish/безумец.glb" id="57_r3w7g"]
-[ext_resource type="PackedScene" path="res://GLB/fish/зубастик.glb" id="58_3uclv"]
-[ext_resource type="PackedScene" path="res://GLB/fish/камбала.glb" id="59_qfk71"]
-[ext_resource type="PackedScene" path="res://GLB/fish/курилка.glb" id="60_nyfts"]
-[ext_resource type="PackedScene" path="res://GLB/fish/лещик.glb" id="61_5jk4b"]
-[ext_resource type="PackedScene" path="res://GLB/fish/луна.glb" id="62_aqpp2"]
-[ext_resource type="PackedScene" path="res://GLB/fish/многоротик.glb" id="63_ncrbu"]
-[ext_resource type="PackedScene" path="res://GLB/fish/нюхалка.glb" id="64_ghlqv"]
-[ext_resource type="PackedScene" path="res://GLB/fish/рукастик.glb" id="65_hlttr"]
-[ext_resource type="PackedScene" path="res://GLB/fish/треножка.glb" id="66_kcdai"]
-[ext_resource type="PackedScene" path="res://GLB/fish/щучк.glb" id="67_16pae"]
-
-[sub_resource type="CylinderShape3D" id="trunk"]
-height = 2.4
-radius = 0.21
-
-[sub_resource type="SphereShape3D" id="rock"]
-radius = 0.71
+[ext_resource type="PackedScene" uid="uid://kdl7uojn3b6w" path="res://GLB/nature/reeds/reeds.glb" id="37_ov287"]
+[ext_resource type="PackedScene" uid="uid://cfptluekiv75x" path="res://GLB/nature/bushes/bush0.glb" id="38_e6ql2"]
+[ext_resource type="PackedScene" uid="uid://cx4ir1y65gnka" path="res://GLB/nature/bushes/bush1.glb" id="39_fkc54"]
+[ext_resource type="PackedScene" uid="uid://sou68vmtsrul" path="res://GLB/nature/bushes/bush2.glb" id="40_blf11"]
+[ext_resource type="PackedScene" uid="uid://qyuc5ppx3isp" path="res://GLB/nature/shrub/shrub0.glb" id="41_vnod7"]
+[ext_resource type="PackedScene" uid="uid://b872yq8pbtib2" path="res://GLB/nature/shrub/shrub1.glb" id="42_tbx4m"]
+[ext_resource type="PackedScene" uid="uid://udo05un1xdqv" path="res://GLB/nature/shrub/shrub2.glb" id="43_odi5x"]
+[ext_resource type="PackedScene" uid="uid://dematn0o57ase" path="res://GLB/nature/leaves/leaves.glb" id="44_xmbn0"]
+[ext_resource type="PackedScene" uid="uid://siaxms7aa2r6" path="res://GLB/nature/snags/snags0.glb" id="45_thg65"]
+[ext_resource type="PackedScene" uid="uid://dto0p043blre" path="res://GLB/nature/snags/snags1.glb" id="46_kejd3"]
+[ext_resource type="PackedScene" uid="uid://biv6y24iag0bt" path="res://GLB/nature/snags/snags2.glb" id="47_0jhwx"]
+[ext_resource type="PackedScene" uid="uid://dq8m8ygunyie4" path="res://GLB/nature/snags/snags3.glb" id="48_l3qgy"]
+[ext_resource type="PackedScene" uid="uid://d0f16webosrqf" path="res://GLB/nature/snags/snags4.glb" id="49_v7nh8"]
+[ext_resource type="PackedScene" uid="uid://ddaj7gdbnjjst" path="res://GLB/nature/rocks/rocks0.glb" id="50_3urrd"]
+[ext_resource type="PackedScene" uid="uid://dtk2apmh1oqgc" path="res://GLB/nature/trees/tree0.glb" id="51_alp8y"]
+[ext_resource type="PackedScene" uid="uid://4jhrraca8u1y" path="res://GLB/nature/rocks/rocks1.glb" id="52_351h2"]
+[ext_resource type="PackedScene" uid="uid://dvdi4s1nygys3" path="res://GLB/nature/rocks/rocks2.glb" id="53_vi1al"]
+[ext_resource type="PackedScene" uid="uid://dgypic3jrxrlp" path="res://GLB/nature/trees/tree2.glb" id="54_gy0vx"]
+[ext_resource type="PackedScene" uid="uid://reh0guk4j3xg" path="res://GLB/nature/trees/tree1.glb" id="55_iucqd"]
+[ext_resource type="PackedScene" uid="uid://dw6ujgmw67vd2" path="res://GLB/fish/som.glb" id="56_afjsu"]
+[ext_resource type="PackedScene" uid="uid://c14mys80itaaa" path="res://GLB/fish/безумец.glb" id="57_r3w7g"]
+[ext_resource type="PackedScene" uid="uid://biephpb4jsrgy" path="res://GLB/fish/зубастик.glb" id="58_3uclv"]
+[ext_resource type="PackedScene" uid="uid://dbwce8cps6ugg" path="res://GLB/fish/камбала.glb" id="59_qfk71"]
+[ext_resource type="PackedScene" uid="uid://ct5qvkjkq3l78" path="res://GLB/fish/курилка.glb" id="60_nyfts"]
+[ext_resource type="PackedScene" uid="uid://j1ypynqvj1dt" path="res://GLB/fish/лещик.glb" id="61_5jk4b"]
+[ext_resource type="PackedScene" uid="uid://piuu5sjodb2r" path="res://GLB/fish/луна.glb" id="62_aqpp2"]
+[ext_resource type="PackedScene" uid="uid://cojbkm0gx0go2" path="res://GLB/fish/многоротик.glb" id="63_ncrbu"]
+[ext_resource type="PackedScene" uid="uid://djo0fpwtshmfs" path="res://GLB/fish/нюхалка.glb" id="64_ghlqv"]
+[ext_resource type="PackedScene" uid="uid://gstrnl4nfx4j" path="res://GLB/fish/рукастик.glb" id="65_hlttr"]
+[ext_resource type="PackedScene" uid="uid://24muvl2t7a4e" path="res://GLB/fish/треножка.glb" id="66_kcdai"]
+[ext_resource type="PackedScene" uid="uid://csis7dlwrru6f" path="res://GLB/fish/щучк.glb" id="67_16pae"]
+[ext_resource type="PackedScene" path="res://scenes/world/shoreline.tscn" id="coast_scene"]
+[ext_resource type="Script" uid="uid://bs3fcy7sdq1uw" path="res://scenes/world/habitat.gd" id="habitat"]
+[ext_resource type="PackedScene" path="res://scenes/interface.tscn" id="hud"]
 
 [sub_resource type="Sky" id="Sky_f7cif"]
 sky_material = ExtResource("4_cmecs")
@@ -92,20 +77,20 @@ ambient_light_energy = 0.8
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_7lgem"]
 render_priority = 0
 shader = ExtResource("5_g4upq")
-shader_parameter/wave_time = null
-shader_parameter/deep_color = null
-shader_parameter/shallow_color = null
+shader_parameter/wave_time = 0.0
+shader_parameter/deep_color = Color(0.055, 0.24, 0.29, 1)
+shader_parameter/shallow_color = Color(0.18, 0.43, 0.43, 1)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ewt1x"]
 size = Vector2(320, 320)
 subdivide_width = 256
 subdivide_depth = 256
 
+[sub_resource type="StandardMaterial3D" id="Sand"]
+albedo_color = Color(0.75, 0.54, 0.27, 1)
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t4tl7"]
 albedo_color = Color(0.34, 0.46, 0.26, 1)
-
-[sub_resource type="StandardMaterial3D" id="Sand"]
-albedo_color = Color(0.75,0.54,0.27,1)
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_7o8sn"]
 height = 2.082262
@@ -460,12 +445,6 @@ size = Vector3(2.1, 3.4, 0.18)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_p8pph"]
 size = Vector3(2.1, 3.4, 0.18)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hr6xg"]
-albedo_color = Color(0.37, 0.23, 0.14, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_j4o3o"]
-size = Vector3(1.15, 0.914, 2.286)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_m0s2i"]
 size = Vector3(1.15, 0.914, 2.286)
@@ -1129,24 +1108,6 @@ bottom_radius = 0.006
 height = 1.0
 radial_segments = 6
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gcr3l"]
-cull_mode = 2
-vertex_color_use_as_albedo = true
-roughness = 0.8
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_7n2tx"]
-_surfaces = [{
-"aabb": AABB(-16, -0.08, -22, 32, 0.54967463, 5.73971),
-"attribute_data": PackedByteArray("VGY//1RmP/9UZj//VGY//1RmP/9UZj//VGY//1RmP/9UZj//VGY//1RmP/9UZj//VGY//1RmP/9UZj//VGY//1RmP/9UZj//VGY//1RmP/9UZj//VGY//1RmP/9UZj//VGY//1RmP/9UZj//VGY//1RmP/9UZj//VGY//1RmP/9UZj//VGY//1RmP/9UZj//VGY//2B1RP9gdUT/YHVE/2B1RP9gdUT/YHVE/2B1RP9gdUT/YHVE/2B1RP9gdUT/YHVE/2B1RP9gdUT/YHVE/2B1RP9gdUT/YHVE/2B1RP9gdUT/YHVE/2B1RP9gdUT/YHVE/2B1RP9gdUT/YHVE/2B1RP9gdUT/YHVE/2B1RP9gdUT/YHVE/2B1RP9gdUT/YHVE/2B1RP9RTDj/UUw4/1FMOP9RTDj/UUw4/1FMOP9RTDj/UUw4/1FMOP9RTDj/UUw4/1FMOP9RTDj/UUw4/1FMOP9RTDj/UUw4/1FMOP9RTDj/UUw4/1FMOP9RTDj/UUw4/1FMOP9RTDj/UUw4/1FMOP9RTDj/UUw4/1FMOP9RTDj/UUw4/1FMOP9RTDj/UUw4/1FMOP9RTDj/"),
-"format": 34359742479,
-"index_count": 432,
-"index_data": PackedByteArray("AAABACUAAQAmACUAAQACACYAAgAnACYAAgADACcAAwAoACcAAwAEACgABAApACgABAAFACkABQAqACkABQAGACoABgArACoABgAHACsABwAsACsABwAIACwACAAtACwACAAJAC0ACQAuAC0ACQAKAC4ACgAvAC4ACgALAC8ACwAwAC8ACwAMADAADAAxADAADAANADEADQAyADEADQAOADIADgAzADIADgAPADMADwA0ADMADwAQADQAEAA1ADQAEAARADUAEQA2ADUAEQASADYAEgA3ADYAEgATADcAEwA4ADcAEwAUADgAFAA5ADgAFAAVADkAFQA6ADkAFQAWADoAFgA7ADoAFgAXADsAFwA8ADsAFwAYADwAGAA9ADwAGAAZAD0AGQA+AD0AGQAaAD4AGgA/AD4AGgAbAD8AGwBAAD8AGwAcAEAAHABBAEAAHAAdAEEAHQBCAEEAHQAeAEIAHgBDAEIAHgAfAEMAHwBEAEMAHwAgAEQAIABFAEQAIAAhAEUAIQBGAEUAIQAiAEYAIgBHAEYAIgAjAEcAIwBIAEcAIwAkAEgAJABJAEgAJQAmAEoAJgBLAEoAJgAnAEsAJwBMAEsAJwAoAEwAKABNAEwAKAApAE0AKQBOAE0AKQAqAE4AKgBPAE4AKgArAE8AKwBQAE8AKwAsAFAALABRAFAALAAtAFEALQBSAFEALQAuAFIALgBTAFIALgAvAFMALwBUAFMALwAwAFQAMABVAFQAMAAxAFUAMQBWAFUAMQAyAFYAMgBXAFYAMgAzAFcAMwBYAFcAMwA0AFgANABZAFgANAA1AFkANQBaAFkANQA2AFoANgBbAFoANgA3AFsANwBcAFsANwA4AFwAOABdAFwAOAA5AF0AOQBeAF0AOQA6AF4AOgBfAF4AOgA7AF8AOwBgAF8AOwA8AGAAPABhAGAAPAA9AGEAPQBiAGEAPQA+AGIAPgBjAGIAPgA/AGMAPwBkAGMAPwBAAGQAQABlAGQAQABBAGUAQQBmAGUAQQBCAGYAQgBnAGYAQgBDAGcAQwBoAGcAQwBEAGgARABpAGgARABFAGkARQBqAGkARQBGAGoARgBrAGoARgBHAGsARwBsAGsARwBIAGwASABtAGwASABJAG0ASQBuAG0A"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 111,
-"vertex_data": PackedByteArray("AACAwQrXoz4AALDBHMdxwQrXoz4AALDBOY5jwQrXoz4AALDBVVVVwQrXoz4AALDBchxHwQrXoz4AALDBjuM4wQrXoz4AALDBq6oqwQrXoz4AALDBx3EcwQrXoz4AALDB5DgOwQrXoz4AALDBAAAAwQrXoz4AALDBOY7jwArXoz4AALDBchzHwArXoz4AALDBq6qqwArXoz4AALDB5DiOwArXoz4AALDBOY5jwArXoz4AALDBq6oqwArXoz4AALDBOY7jvwrXoz4AALDBOY5jvwrXoz4AALDBAAAAAArXoz4AALDBOY5jPwrXoz4AALDBOY7jPwrXoz4AALDBq6oqQArXoz4AALDBOY5jQArXoz4AALDB5DiOQArXoz4AALDBq6qqQArXoz4AALDBchzHQArXoz4AALDBOY7jQArXoz4AALDBAAAAQQrXoz4AALDB5DgOQQrXoz4AALDBx3EcQQrXoz4AALDBq6oqQQrXoz4AALDBjuM4QQrXoz4AALDBchxHQQrXoz4AALDBVVVVQQrXoz4AALDBOY5jQQrXoz4AALDBHMdxQQrXoz4AALDBAACAQQrXoz4AALDBAACAwZvTzz7JjJDBHMdxwT+pqD6thpDBOY5jwYallD7TpJDBVVVVwS2Voj52spHBchxHwRkqyD5dzJPBjuM4wRua6T4ku5XBq6oqwYAr7j7t6pXBx3EcwZJ90j5eB5TB5DgOwQMIqz6BapHBAAAAwWr4lD521o/BOY7jwOaeoD7G3o/BchzHwBBexT7DtZDBq6qqwMkJ6D5Ta5HB5DiOwOj+7j5CBZLBOY5jwGIY1T76JJPBq6oqwCd9rT6QxZTBOY7jv6t2lT7NwpXBOY5jv+fInj4O6ZTBAAAAAFyPwj5mZpLBOY5jP9FV5j6+44/BOY7jPw2o7z4ACo/Bq6oqQJGh1z49B5DBOY5jQFYGsD7Tp5HB5DiOQNAflj6Lx5LBq6qqQPAUnT56YZPBchzHQKjAvz4JF5TBOY7jQNJ/5D4H7pTBAAAAQU4m8D5X9pTB5DgOQbYW2j5MYpPBx3EcQSahsj5vxZDBq6oqQTnzlj7f4Y7BjuM4QZ2Emz6pEY/BchxHQZ/0vD5wAJHBVVVVQYyJ4j5XGpPBOY5jQTJ58D76J5TBHMdxQXl13D4gRpTBAACAQR1LtT4EQJTBAACAwQrXo738v4PBHMdxwQrXo73guYPBOY5jwQrXo70G2IPBVVVVwQrXo72p5YTBchxHwQrXo72Q/4bBjuM4wQrXo71X7ojBq6oqwQrXo70hHonBx3EcwQrXo72ROofB5DgOwQrXo720nYTBAAAAwQrXo72pCYPBOY7jwArXo735EYPBchzHwArXo7336IPBq6qqwArXo72GnoTB5DiOwArXo711OIXBOY5jwArXo70tWIbBq6oqwArXo73D+IfBOY7jvwrXo70A9ojBOY5jvwrXo71CHIjBAAAAAArXo72amYXBOY5jPwrXo73yFoPBOY7jPwrXo70zPYLBq6oqQArXo71wOoPBOY5jQArXo70G24TB5DiOQArXo72++oXBq6qqQArXo72tlIbBchzHQArXo709SofBOY7jQArXo706IYjBAAAAQQrXo72KKYjB5DgOQQrXo71/lYbBx3EcQQrXo72i+IPBq6oqQQrXo70TFYLBjuM4QQrXo73cRILBchxHQQrXo72jM4TBVVVVQQrXo72KTYbBOY5jQQrXo70tW4fBHMdxQQrXo71TeYfBAACAQQrXo703c4fB/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9/qerGGO69/3+p6sYY7r3/f6nqxhjuvf9/qerGGO69/3+p6sYY7r3/f6nqxhjuvf9/qerGGO69/3+p6sYY7r3/f6nqxhjuvf9/qerGGO69/3+p6sYY7r3/f6nqxhjuvf9/qerGGO69/3+p6sYY7r3/f6nqxhjuvf9/qerGGO69/3+p6sYY7r3/f6nqxhjuvf9/qerGGO69/3+p6sYY7r3/f6nqxhjuvf9/qerGGO69/3+p6sYY7r3/f6nqxhjuvf9/qerGGO69/3+p6sYY7r3/f6nqxhjuvf9/qerGGO69/3+p6sYY7r3/f6nqxhjuvf9/qerGGO69/3+p6sYY7r3/f6nqxhjuvf9/qerGGO69/3+p6sYY7r3/f6nqxhjuvf9/qerGGO69")
-}]
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vfo3i"]
 albedo_color = Color(0.31, 0.23, 0.14, 1)
 roughness = 0.8
@@ -1166,12 +1127,6 @@ emission_energy_multiplier = 1.5
 [sub_resource type="SphereMesh" id="SphereMesh_buugg"]
 radial_segments = 24
 rings = 12
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0qltg"]
-albedo_color = Color(0.28, 0.38, 0.22, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_dw1up"]
-size = Vector3(17, 0.5, 9)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_67dqq"]
 albedo_color = Color(0.4, 0.26, 0.15, 1)
@@ -1209,12 +1164,6 @@ bottom_radius = 0.13
 height = 1.7
 radial_segments = 12
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nes8c"]
-albedo_color = Color(0.28, 0.38, 0.22, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ssssf"]
-size = Vector3(17, 0.5, 9)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8tt2m"]
 albedo_color = Color(0.29, 0.22, 0.13, 1)
 roughness = 0.8
@@ -1244,6 +1193,13 @@ emission_energy_multiplier = 1.5
 [sub_resource type="SphereMesh" id="SphereMesh_tr462"]
 radial_segments = 24
 rings = 12
+
+[sub_resource type="SphereShape3D" id="rock"]
+radius = 0.71
+
+[sub_resource type="CylinderShape3D" id="trunk"]
+height = 2.4
+radius = 0.21
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jcfeb"]
 albedo_color = Color(0.31, 0.23, 0.14, 1)
@@ -1280,8 +1236,6 @@ height = 0.44
 script = ExtResource("1_0mywm")
 
 [node name="LakeSettings" parent="." unique_id=1214916545 instance=ExtResource("2_7e16v")]
-script = ExtResource("3_yn1fw")
-boat_spawn_yaw_degrees = 180.0
 rescue_hint = "глубокий участок к северу от Старого пирса, с 22:00 до 06:00"
 rescue_required_bosses = PackedStringArray("reeds", "pier", "snags", "willow", "deep", "moon")
 
@@ -1306,15 +1260,15 @@ mesh = SubResource("PlaneMesh_ewt1x")
 [node name="HomeIsland" type="Node3D" parent="." unique_id=549154796]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 17)
 
-[node name="Beach" type="CSGPolygon3D" parent="HomeIsland" groups=["lake_banks","landing_banks"]]
-transform = Transform3D(1,0,0,0,0,1,0,-1,0,0,0.105,0)
-polygon = PackedVector2Array(-16.747, 0.570, -16.274, 2.595, -15.838, 3.678, -14.757, 5.501, -13.865, 6.412, -11.772, 7.830, -10.651, 8.172, -8.761, 7.969, -7.773, 7.609, -6.153, 6.528, -5.241, 6.281, -3.621, 6.484, -2.880, 6.693, -1.867, 7.233, -1.108, 7.385, 0.580, 7.385, 1.435, 7.233, 2.785, 6.693, 3.735, 6.579, 5.760, 6.714, 6.900, 6.505, 8.925, 5.627, 10.065, 5.513, 12.090, 5.986, 13.154, 5.872, 14.909, 4.994, 15.669, 4.083, 16.614, 1.720, 16.804, 0.485, 16.534, -1.540, 16.610, -2.585, 17.150, -4.273, 16.922, -5.203, 15.572, -6.824, 14.736, -7.412, 13.116, -7.885, 12.280, -7.904, 10.930, -7.499, 9.980, -7.499, 7.955, -7.904, 6.815, -8.341, 4.790, -9.489, 3.365, -9.925, 0.327, -10.331, -1.249, -10.274, -3.815, -9.666, -4.954, -9.229, -6.440, -8.284, -7.332, -7.904, -9.020, -7.499, -10.236, -7.613, -12.869, -8.423, -14.046, -8.385, -15.599, -7.440, -16.150, -6.642, -16.555, -4.752, -16.536, -3.859, -16.063, -2.576, -16.101, -1.817, -16.709, -0.399)
+[node name="Beach" type="CSGPolygon3D" parent="HomeIsland" unique_id=858916249 groups=["lake_banks", "landing_banks"]]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.105, 0)
+polygon = PackedVector2Array(-16.747, 0.57, -16.274, 2.595, -15.838, 3.678, -14.757, 5.501, -13.865, 6.412, -11.772, 7.83, -10.651, 8.172, -8.761, 7.969, -7.773, 7.609, -6.153, 6.528, -5.241, 6.281, -3.621, 6.484, -2.88, 6.693, -1.867, 7.233, -1.108, 7.385, 0.58, 7.385, 1.435, 7.233, 2.785, 6.693, 3.735, 6.579, 5.76, 6.714, 6.9, 6.505, 8.925, 5.627, 10.065, 5.513, 12.09, 5.986, 13.154, 5.872, 14.909, 4.994, 15.669, 4.083, 16.614, 1.72, 16.804, 0.485, 16.534, -1.54, 16.61, -2.585, 17.15, -4.273, 16.922, -5.203, 15.572, -6.824, 14.736, -7.412, 13.116, -7.885, 12.28, -7.904, 10.93, -7.499, 9.98, -7.499, 7.955, -7.904, 6.815, -8.341, 4.79, -9.489, 3.365, -9.925, 0.327, -10.331, -1.249, -10.274, -3.815, -9.666, -4.954, -9.229, -6.44, -8.284, -7.332, -7.904, -9.02, -7.499, -10.236, -7.613, -12.869, -8.423, -14.046, -8.385, -15.599, -7.44, -16.15, -6.642, -16.555, -4.752, -16.536, -3.859, -16.063, -2.576, -16.101, -1.817, -16.709, -0.399)
 depth = 1.2
 material = SubResource("Sand")
 
-[node name="Grass" type="CSGPolygon3D" parent="HomeIsland"]
-transform = Transform3D(1,0,0,0,0,1,0,-1,0,0,0.25,0)
-polygon = PackedVector2Array(-15.874, 0.540, -15.426, 2.460, -15.012, 3.486, -13.988, 5.214, -13.142, 6.078, -11.158, 7.422, -10.096, 7.746, -8.304, 7.554, -7.368, 7.212, -5.832, 6.188, -4.968, 5.954, -3.432, 6.146, -2.730, 6.344, -1.770, 6.856, -1.050, 7.000, 0.550, 7.000, 1.360, 6.856, 2.640, 6.344, 3.540, 6.236, 5.460, 6.364, 6.540, 6.166, 8.460, 5.334, 9.540, 5.226, 11.460, 5.674, 12.468, 5.566, 14.132, 4.734, 14.852, 3.870, 15.748, 1.630, 15.928, 0.460, 15.672, -1.460, 15.744, -2.450, 16.256, -4.050, 16.040, -4.932, 14.760, -6.468, 13.968, -7.026, 12.432, -7.474, 11.640, -7.492, 10.360, -7.108, 9.460, -7.108, 7.540, -7.492, 6.460, -7.906, 4.540, -8.994, 3.190, -9.408, 0.310, -9.792, -1.184, -9.738, -3.616, -9.162, -4.696, -8.748, -6.104, -7.852, -6.950, -7.492, -8.550, -7.108, -9.702, -7.216, -12.198, -7.984, -13.314, -7.948, -14.786, -7.052, -15.308, -6.296, -15.692, -4.504, -15.674, -3.658, -15.226, -2.442, -15.262, -1.722, -15.838, -0.378)
+[node name="Grass" type="CSGPolygon3D" parent="HomeIsland" unique_id=1387588908]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.25, 0)
+polygon = PackedVector2Array(-15.874, 0.54, -15.426, 2.46, -15.012, 3.486, -13.988, 5.214, -13.142, 6.078, -11.158, 7.422, -10.096, 7.746, -8.304, 7.554, -7.368, 7.212, -5.832, 6.188, -4.968, 5.954, -3.432, 6.146, -2.73, 6.344, -1.77, 6.856, -1.05, 7, 0.55, 7, 1.36, 6.856, 2.64, 6.344, 3.54, 6.236, 5.46, 6.364, 6.54, 6.166, 8.46, 5.334, 9.54, 5.226, 11.46, 5.674, 12.468, 5.566, 14.132, 4.734, 14.852, 3.87, 15.748, 1.63, 15.928, 0.46, 15.672, -1.46, 15.744, -2.45, 16.256, -4.05, 16.04, -4.932, 14.76, -6.468, 13.968, -7.026, 12.432, -7.474, 11.64, -7.492, 10.36, -7.108, 9.46, -7.108, 7.54, -7.492, 6.46, -7.906, 4.54, -8.994, 3.19, -9.408, 0.31, -9.792, -1.184, -9.738, -3.616, -9.162, -4.696, -8.748, -6.104, -7.852, -6.95, -7.492, -8.55, -7.108, -9.702, -7.216, -12.198, -7.984, -13.314, -7.948, -14.786, -7.052, -15.308, -6.296, -15.692, -4.504, -15.674, -3.658, -15.226, -2.442, -15.262, -1.722, -15.838, -0.378)
 depth = 1.2
 material = SubResource("StandardMaterial3D_t4tl7")
 
@@ -1936,6 +1890,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 0.76, -2)
 [node name="CollisionShape3D_171" type="CollisionShape3D" parent="Pier/StaticBody3D_170" unique_id=1085793426]
 shape = SubResource("BoxShape3D_10na7")
 
+[node name="HomeExit" type="Marker3D" parent="Pier" unique_id=1026563362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, -4.2)
+
+[node name="Landing" type="Marker3D" parent="Pier" unique_id=773118726 groups=["landing"]]
+metadata/size = Vector2(3, 10)
+metadata/clearance = 2.0
+
 [node name="Foundation" type="MeshInstance3D" parent="." unique_id=1495511767]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 20)
 material_override = SubResource("StandardMaterial3D_rmnpn")
@@ -2395,9 +2356,6 @@ mesh = SubResource("CapsuleMesh_mjc4a")
 [node name="Glove" parent="Player/Origin/Left" unique_id=1216873145 instance=ExtResource("26_v2gva")]
 process_physics_priority = -70
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 20)
-script = ExtResource("27_3wj0h")
-hand_blend_tree = ExtResource("28_2o3kl")
-default_pose = ExtResource("29_gnlh3")
 
 [node name="Wrist" type="BoneAttachment3D" parent="Player/Origin/Left" unique_id=526169253]
 transform = Transform3D(1, -1.8307694e-05, 1.526405e-08, 1.5267688e-08, 0.0016677378, 0.99999857, -1.8307695e-05, -0.9999985, 0.001667738, 3.8642522e-08, -1.8697472e-05, 0.027175574)
@@ -2430,9 +2388,6 @@ mesh = SubResource("CapsuleMesh_tgbeu")
 [node name="Glove" parent="Player/Origin/Right" unique_id=2006246539 instance=ExtResource("31_6f2u1")]
 process_physics_priority = -70
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 20)
-script = ExtResource("27_3wj0h")
-hand_blend_tree = ExtResource("32_p6qyw")
-default_pose = ExtResource("33_lluly")
 
 [node name="DesktopCamera" type="Camera3D" parent="Player" unique_id=1539645373]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
@@ -2455,7 +2410,6 @@ shape = SubResource("SphereShape3D_hjwd0")
 
 [node name="Campfire" parent="." unique_id=556236545 instance=ExtResource("35_kf8j1")]
 transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, -3.8, 0.25, 13.2)
-script = ExtResource("36_whcfv")
 shape = 1
 size = Vector3(0.35, 0.1, 0.35)
 flame_height = 1.2
@@ -2802,8 +2756,8 @@ mesh = SubResource("CylinderMesh_yxcha")
 [node name="reeds" type="Node3D" parent="Habitats" unique_id=24627854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98, 0, 15)
 script = ExtResource("habitat")
-radius = 21.0
 title = "Камышовая заводь"
+radius = 21.0
 friend_name = "Рыба в кедах"
 friend_model = "курилка"
 boss_name = "Нюхалка"
@@ -2815,64 +2769,46 @@ alternate = true
 [node name="FishingCenter" type="Marker3D" parent="Habitats/reeds" unique_id=1595841947]
 
 [node name="ReedBank" type="Node3D" parent="Habitats/reeds" unique_id=586756747]
-transform = Transform3D(1,0,0,0,1,0,0,0,1,0, 0, -9.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.8)
 
-[node name="Beach" type="CSGPolygon3D" parent="Habitats/reeds/ReedBank" groups=["lake_banks","landing_banks"]]
-transform = Transform3D(1,0,0,0,0,1,0,-1,0,0,0.105,0)
-polygon = PackedVector2Array(-25.995, 0.760, -24.645, 3.460, -23.316, 4.410, -19.940, 5.085, -18.420, 5.845, -16.395, 7.870, -14.686, 8.250, -10.634, 7.575, -8.545, 7.955, -5.170, 9.980, -2.891, 10.360, 1.836, 9.685, 4.115, 8.925, 7.490, 6.900, 9.769, 6.520, 14.496, 7.195, 17.154, 6.815, 21.881, 4.790, 23.590, 3.460, 24.940, 0.760, 24.370, -0.760, 20.995, -3.460, 18.906, -4.030, 14.854, -3.355, 12.576, -3.545, 8.524, -4.895, 6.056, -5.047, 1.329, -4.237, -1.139, -4.180, -5.191, -4.788, -7.659, -4.636, -12.386, -3.488, -14.665, -3.355, -18.041, -4.030, -19.940, -3.840, -23.316, -2.490, -24.645, -1.730, -25.995, -0.380)
+[node name="Beach" type="CSGPolygon3D" parent="Habitats/reeds/ReedBank" unique_id=1739069559 groups=["lake_banks", "landing_banks"]]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.105, 0)
+polygon = PackedVector2Array(-25.995, 0.76, -24.645, 3.46, -23.316, 4.41, -19.94, 5.085, -18.42, 5.845, -16.395, 7.87, -14.686, 8.25, -10.634, 7.575, -8.545, 7.955, -5.17, 9.98, -2.891, 10.36, 1.836, 9.685, 4.115, 8.925, 7.49, 6.9, 9.769, 6.52, 14.496, 7.195, 17.154, 6.815, 21.881, 4.79, 23.59, 3.46, 24.94, 0.76, 24.37, -0.76, 20.995, -3.46, 18.906, -4.03, 14.854, -3.355, 12.576, -3.545, 8.524, -4.895, 6.056, -5.047, 1.329, -4.237, -1.139, -4.18, -5.191, -4.788, -7.659, -4.636, -12.386, -3.488, -14.665, -3.355, -18.041, -4.03, -19.94, -3.84, -23.316, -2.49, -24.645, -1.73, -25.995, -0.38)
 depth = 1.2
 material = SubResource("Sand")
 
-[node name="Grass" type="CSGPolygon3D" parent="Habitats/reeds/ReedBank"]
-transform = Transform3D(1,0,0,0,0,1,0,-1,0,0,0.25,0)
-polygon = PackedVector2Array(-24.640, 0.720, -23.360, 3.280, -22.100, 4.180, -18.900, 4.820, -17.460, 5.540, -15.540, 7.460, -13.920, 7.820, -10.080, 7.180, -8.100, 7.540, -4.900, 9.460, -2.740, 9.820, 1.740, 9.180, 3.900, 8.460, 7.100, 6.540, 9.260, 6.180, 13.740, 6.820, 16.260, 6.460, 20.740, 4.540, 22.360, 3.280, 23.640, 0.720, 23.100, -0.720, 19.900, -3.280, 17.920, -3.820, 14.080, -3.180, 11.920, -3.360, 8.080, -4.640, 5.740, -4.784, 1.260, -4.016, -1.080, -3.962, -4.920, -4.538, -7.260, -4.394, -11.740, -3.306, -13.900, -3.180, -17.100, -3.820, -18.900, -3.640, -22.100, -2.360, -23.360, -1.640, -24.640, -0.360)
+[node name="Grass" type="CSGPolygon3D" parent="Habitats/reeds/ReedBank" unique_id=977065260]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.25, 0)
+polygon = PackedVector2Array(-24.64, 0.72, -23.36, 3.28, -22.1, 4.18, -18.9, 4.82, -17.46, 5.54, -15.54, 7.46, -13.92, 7.82, -10.08, 7.18, -8.1, 7.54, -4.9, 9.46, -2.74, 9.82, 1.74, 9.18, 3.9, 8.46, 7.1, 6.54, 9.26, 6.18, 13.74, 6.82, 16.26, 6.46, 20.74, 4.54, 22.36, 3.28, 23.64, 0.72, 23.1, -0.72, 19.9, -3.28, 17.92, -3.82, 14.08, -3.18, 11.92, -3.36, 8.08, -4.64, 5.74, -4.784, 1.26, -4.016, -1.08, -3.962, -4.92, -4.538, -7.26, -4.394, -11.74, -3.306, -13.9, -3.18, -17.1, -3.82, -18.9, -3.64, -22.1, -2.36, -23.36, -1.64, -24.64, -0.36)
 depth = 1.2
 material = SubResource("StandardMaterial3D_t4tl7")
 
-[node name="Grove0" parent="Habitats/reeds/ReedBank" instance=ExtResource("51_alp8y")]
-position = Vector3(-20.45,0.22,-0.60)
-scale = Vector3(1.00,1.00,1.00)
-rotation = Vector3(0,0,0)
+[node name="Grove0" parent="Habitats/reeds/ReedBank" unique_id=60024193 instance=ExtResource("51_alp8y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.45, 0.22, -0.6)
 
-[node name="Grove1" parent="Habitats/reeds/ReedBank" instance=ExtResource("51_alp8y")]
-position = Vector3(-18.34,0.22,-3.47)
-scale = Vector3(0.88,0.88,0.88)
-rotation = Vector3(0,1,0)
+[node name="Grove1" parent="Habitats/reeds/ReedBank" unique_id=1327927419 instance=ExtResource("51_alp8y")]
+transform = Transform3D(0.475466, 0, 0.74049443, 0, 0.88, 0, -0.74049443, 0, 0.475466, -18.34, 0.22, -3.47)
 
-[node name="Grove2" parent="Habitats/reeds/ReedBank" instance=ExtResource("55_iucqd")]
-position = Vector3(-14.49,0.22,-4.60)
-scale = Vector3(0.94,0.94,0.94)
-rotation = Vector3(0,2,0)
+[node name="Grove2" parent="Habitats/reeds/ReedBank" unique_id=308463171 instance=ExtResource("55_iucqd")]
+transform = Transform3D(-0.39117804, 0, 0.85473955, 0, 0.94, 0, -0.85473955, 0, -0.39117804, -14.49, 0.22, -4.6)
 
-[node name="Grove3" parent="Habitats/reeds/ReedBank" instance=ExtResource("55_iucqd")]
-position = Vector3(-11.55,0.22,-6.49)
-scale = Vector3(0.73,0.73,0.73)
-rotation = Vector3(0,3,0)
+[node name="Grove3" parent="Habitats/reeds/ReedBank" unique_id=1596196775 instance=ExtResource("55_iucqd")]
+transform = Transform3D(-0.7226945, 0, 0.103017606, 0, 0.73, 0, -0.103017606, 0, -0.7226945, -11.55, 0.22, -6.49)
 
-[node name="Grove4" parent="Habitats/reeds/ReedBank" instance=ExtResource("51_alp8y")]
-position = Vector3(-6.72,0.22,-6.26)
-scale = Vector3(1.15,1.15,1.15)
-rotation = Vector3(0,4,0)
+[node name="Grove4" parent="Habitats/reeds/ReedBank" unique_id=2115737495 instance=ExtResource("51_alp8y")]
+transform = Transform3D(-0.75169015, 0, -0.8703229, 0, 1.15, 0, 0.8703229, 0, -0.75169015, -6.72, 0.22, -6.26)
 
-[node name="Grove7" parent="Habitats/reeds/ReedBank" instance=ExtResource("54_gy0vx")]
-position = Vector3(7.69,0.22,-5.13)
-scale = Vector3(0.83,0.83,0.83)
-rotation = Vector3(0,7,0)
+[node name="Grove7" parent="Habitats/reeds/ReedBank" unique_id=1296079655 instance=ExtResource("54_gy0vx")]
+transform = Transform3D(0.62573886, 0, 0.5452989, 0, 0.83, 0, -0.5452989, 0, 0.62573886, 7.69, 0.22, -5.13)
 
-[node name="Grove8" parent="Habitats/reeds/ReedBank" instance=ExtResource("51_alp8y")]
-position = Vector3(13.50,0.22,-5.36)
-scale = Vector3(0.80,0.80,0.80)
-rotation = Vector3(0,8,0)
+[node name="Grove8" parent="Habitats/reeds/ReedBank" unique_id=1791046478 instance=ExtResource("51_alp8y")]
+transform = Transform3D(-0.116400026, 0, 0.7914866, 0, 0.8, 0, -0.7914866, 0, -0.116400026, 13.5, 0.22, -5.36)
 
-[node name="Grove9" parent="Habitats/reeds/ReedBank" instance=ExtResource("55_iucqd")]
-position = Vector3(18.56,0.22,-2.72)
-scale = Vector3(0.94,0.94,0.94)
-rotation = Vector3(0,9,0)
+[node name="Grove9" parent="Habitats/reeds/ReedBank" unique_id=1434116444 instance=ExtResource("55_iucqd")]
+transform = Transform3D(-0.8564624, 0, 0.3873914, 0, 0.94, 0, -0.3873914, 0, -0.8564624, 18.56, 0.22, -2.72)
 
-[node name="Grove10" parent="Habitats/reeds/ReedBank" instance=ExtResource("55_iucqd")]
-position = Vector3(19.17,0.22,0.60)
-scale = Vector3(0.94,0.94,0.94)
-rotation = Vector3(0,10,0)
+[node name="Grove10" parent="Habitats/reeds/ReedBank" unique_id=442646336 instance=ExtResource("55_iucqd")]
+transform = Transform3D(-0.7887272, 0, -0.51137984, 0, 0.94, 0, 0.51137984, 0, -0.7887272, 19.17, 0.22, 0.6)
 
 [node name="MeshInstance3D_256" type="MeshInstance3D" parent="Habitats/reeds" unique_id=1352503690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -5)
@@ -2970,11 +2906,83 @@ transform = Transform3D(0.518492, 0, -0.150884, 0, 0.54, 0, 0.150884, 0, 0.51849
 [node name="Bush1_03" parent="Habitats/reeds" unique_id=1321344686 instance=ExtResource("39_fkc54")]
 transform = Transform3D(0.482497, 0, 0.420471, 0, 0.64, 0, -0.420471, 0, 0.482497, 12.5, 0.24, -9.74301)
 
+[node name="Node3D_40" parent="Habitats/reeds" unique_id=678731722 groups=["nature_assets"] instance=ExtResource("7_gvuoe")]
+transform = Transform3D(0.374914, 0, -0.41161, 0, 0.556761, 0, 0.41161, 0, 0.374914, -13.6719, 0.35, -9.9548)
+
+[node name="Node3D_41" parent="Habitats/reeds" unique_id=1970690939 groups=["nature_assets"] instance=ExtResource("8_ojket")]
+transform = Transform3D(0.3445, 0, 0.401754, 0, 0.529232, 0, -0.401754, 0, 0.3445, -10.2724, 0.35, -11.7509)
+
+[node name="Node3D_42" parent="Habitats/reeds" unique_id=35991780 groups=["nature_assets"] instance=ExtResource("6_o67gh")]
+transform = Transform3D(-0.611226, 0, 0.194929, 0, 0.641556, 0, -0.194929, 0, -0.611226, -7.18334, 0.35, -10.3297)
+
+[node name="Node3D_43" parent="Habitats/reeds" unique_id=810553441 groups=["nature_assets"] instance=ExtResource("7_gvuoe")]
+transform = Transform3D(0.562902, 0, 0.229547, 0, 0.607907, 0, -0.229547, 0, 0.562902, -3.20794, 0.35, -11.7508)
+
+[node name="Node3D_44" parent="Habitats/reeds" unique_id=1662067461 groups=["nature_assets"] instance=ExtResource("8_ojket")]
+transform = Transform3D(0.320853, 0, 0.533309, 0, 0.622387, 0, -0.533309, 0, 0.320853, 0.432601, 0.35, -9.8113)
+
+[node name="Node3D_45" parent="Habitats/reeds" unique_id=1827764981 groups=["nature_assets"] instance=ExtResource("6_o67gh")]
+transform = Transform3D(0.561932, 0, -0.244549, 0, 0.61284, 0, 0.244549, 0, 0.561932, 3.61715, 0.35, -11.0815)
+
+[node name="Node3D_46" parent="Habitats/reeds" unique_id=1109191093 groups=["nature_assets"] instance=ExtResource("7_gvuoe")]
+transform = Transform3D(0.212672, 0, 0.45266, 0, 0.50013, 0, -0.45266, 0, 0.212672, 7.33061, 0.35, -10.2502)
+
+[node name="Node3D_47" parent="Habitats/reeds" unique_id=911041233 groups=["nature_assets"] instance=ExtResource("8_ojket")]
+transform = Transform3D(-0.101516, 0, -0.563395, 0, 0.572468, 0, 0.563395, 0, -0.101516, 10.5099, 0.35, -9.9379)
+
+[node name="Node3D_48" parent="Habitats/reeds" unique_id=2066626557 groups=["nature_assets"] instance=ExtResource("6_o67gh")]
+transform = Transform3D(-0.427539, 0, -0.358256, 0, 0.557797, 0, 0.358256, 0, -0.427539, 14.4404, 0.35, -11.6592)
+
+[node name="EA_Env_Rock_01a_PRE" parent="Habitats/reeds" unique_id=1421782775 groups=["nature_assets"] instance=ExtResource("9_ssk61")]
+transform = Transform3D(-0.404963, 0, -0.441339, 0, 0.598978, 0, 0.441339, 0, -0.404963, -1.97852, 0.26, -8.8157)
+
+[node name="EA_Env_Rock_01b_PRE" parent="Habitats/reeds" unique_id=768956463 groups=["nature_assets"] instance=ExtResource("10_6kny7")]
+transform = Transform3D(0.333103, 0, -0.33109, 0, 0.469657, 0, 0.33109, 0, 0.333103, 13.1334, 0.26, -7.9052)
+
+[node name="EA_Env_Rock_01c_PRE" parent="Habitats/reeds" unique_id=1593632760 groups=["nature_assets"] instance=ExtResource("11_sydr0")]
+transform = Transform3D(-0.270537, 0, -0.23656, 0, 0.359376, 0, 0.23656, 0, -0.270537, -1.62142, 0.26, -9.0192)
+
+[node name="Node3D_49" parent="Habitats/reeds" unique_id=239538039 groups=["nature_assets"] instance=ExtResource("9_ssk61")]
+transform = Transform3D(-0.0933602, 0, -0.609622, 0, 0.61673, 0, 0.609622, 0, -0.0933602, 11.5868, 0.26, -8.812)
+
+[node name="Node3D_50" parent="Habitats/reeds" unique_id=365708363 groups=["nature_assets"] instance=ExtResource("10_6kny7")]
+transform = Transform3D(-0.114915, 0, -0.467767, 0, 0.481675, 0, 0.467767, 0, -0.114915, -10.1954, 0.26, -8.7013)
+
+[node name="Node3D_51" parent="Habitats/reeds" unique_id=82578169 groups=["nature_assets"] instance=ExtResource("11_sydr0")]
+transform = Transform3D(0.346876, 0, -0.310223, 0, 0.465361, 0, 0.310223, 0, 0.346876, -5.37762, 0.26, -8.545)
+
+[node name="Node3D_52" parent="Habitats/reeds" unique_id=2090691484 groups=["nature_assets"] instance=ExtResource("9_ssk61")]
+transform = Transform3D(0.114317, 0, -0.43715, 0, 0.45185, 0, 0.43715, 0, 0.114317, -2.70527, 0.26, -8.2574)
+
+[node name="Node3D_53" parent="Habitats/reeds" unique_id=1576572850 groups=["nature_assets"] instance=ExtResource("10_6kny7")]
+transform = Transform3D(-0.217705, 0, -0.598544, 0, 0.636907, 0, 0.598544, 0, -0.217705, -2.07902, 0.26, -8.3798)
+
+[node name="Node3D_54" parent="Habitats/reeds" unique_id=67188484 groups=["nature_assets"] instance=ExtResource("11_sydr0")]
+transform = Transform3D(-0.230517, 0, 0.587764, 0, 0.631352, 0, -0.587764, 0, -0.230517, 12.8676, 0.26, -8.1313)
+
+[node name="Node3D_55" parent="Habitats/reeds" unique_id=1467108660 groups=["nature_assets"] instance=ExtResource("9_ssk61")]
+transform = Transform3D(-0.194714, 0, 0.349715, 0, 0.400268, 0, -0.349715, 0, -0.194714, -7.77325, 0.26, -8.6687)
+
+[node name="Node3D_56" parent="Habitats/reeds" unique_id=547346447 groups=["nature_assets"] instance=ExtResource("10_6kny7")]
+transform = Transform3D(0.365342, 0, 0.490357, 0, 0.611494, 0, -0.490357, 0, 0.365342, 11.0537, 0.26, -8.5695)
+
+[node name="Node3D_57" parent="Habitats/reeds" unique_id=506510965 groups=["nature_assets"] instance=ExtResource("11_sydr0")]
+transform = Transform3D(0.0579391, 0, -0.623403, 0, 0.62609, 0, 0.623403, 0, 0.0579391, 2.39449, 0.26, -7.8259)
+
+[node name="Node3D_58" parent="Habitats/reeds" unique_id=1433303419 groups=["nature_assets"] instance=ExtResource("9_ssk61")]
+transform = Transform3D(0.214011, 0, -0.586558, 0, 0.624381, 0, 0.586558, 0, 0.214011, -6.40718, 0.26, -8.75)
+
+[node name="Node3D_59" parent="Habitats/reeds" unique_id=369021318 groups=["nature_assets"] instance=ExtResource("10_6kny7")]
+transform = Transform3D(0.549319, 0, 0.0664945, 0, 0.553329, 0, -0.0664945, 0, 0.549319, -13.9812, 0.26, -8.2803)
+
+[node name="Node3D_60" parent="Habitats/reeds" unique_id=794344450 groups=["nature_assets"] instance=ExtResource("11_sydr0")]
+transform = Transform3D(0.646175, 0, 0.0551817, 0, 0.648526, 0, -0.0551817, 0, 0.646175, 12.5749, 0.26, -7.6285)
+
 [node name="pier" type="Node3D" parent="Habitats" unique_id=688012113]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -47)
 script = ExtResource("habitat")
-radius = 21.0
 title = "Старый пирс"
+radius = 21.0
 friend_name = "Безумный профессор"
 friend_model = "безумец"
 boss_name = "Философ Сомовски"
@@ -2987,59 +2995,43 @@ night_clue = true
 [node name="FishingCenter" type="Marker3D" parent="Habitats/pier" unique_id=1628043302]
 
 [node name="OldLanding" type="Node3D" parent="Habitats/pier" unique_id=62599663]
-transform = Transform3D(1,0,0,0,1,0,0,0,1,-4, 0, -10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -10)
 
-[node name="Beach" type="CSGPolygon3D" parent="Habitats/pier/OldLanding" groups=["lake_banks","landing_banks"]]
-transform = Transform3D(1,0,0,0,0,1,0,-1,0,0,0.105,0)
-polygon = PackedVector2Array(-19.665, 4.304, -18.315, 8.356, -16.796, 9.875, -12.744, 11.225, -10.655, 11.035, -7.279, 9.010, -5.191, 8.630, -1.139, 9.305, 1.519, 10.065, 6.921, 12.090, 9.389, 11.900, 12.765, 9.200, 14.095, 7.680, 15.445, 4.980, 15.445, 3.460, 14.095, 0.760, 12.766, -0.950, 9.389, -4.325, 7.680, -5.085, 4.980, -4.410, 3.460, -4.315, 0.760, -4.653, -1.139, -4.842, -5.191, -5.180, -7.090, -4.895, -9.790, -3.545, -11.499, -3.355, -14.876, -4.030, -16.585, -2.891, -19.285, 1.836)
+[node name="Beach" type="CSGPolygon3D" parent="Habitats/pier/OldLanding" unique_id=1884202841 groups=["lake_banks", "landing_banks"]]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.105, 0)
+polygon = PackedVector2Array(-19.665, 4.304, -18.315, 8.356, -16.796, 9.875, -12.744, 11.225, -10.655, 11.035, -7.279, 9.01, -5.191, 8.63, -1.139, 9.305, 1.519, 10.065, 6.921, 12.09, 9.389, 11.9, 12.765, 9.2, 14.095, 7.68, 15.445, 4.98, 15.445, 3.46, 14.095, 0.76, 12.766, -0.95, 9.389, -4.325, 7.68, -5.085, 4.98, -4.41, 3.46, -4.315, 0.76, -4.653, -1.139, -4.842, -5.191, -5.18, -7.09, -4.895, -9.79, -3.545, -11.499, -3.355, -14.876, -4.03, -16.585, -2.891, -19.285, 1.836)
 depth = 1.2
 material = SubResource("Sand")
 
-[node name="Grass" type="CSGPolygon3D" parent="Habitats/pier/OldLanding"]
-transform = Transform3D(1,0,0,0,0,1,0,-1,0,0,0.25,0)
-polygon = PackedVector2Array(-18.640, 4.080, -17.360, 7.920, -15.920, 9.360, -12.080, 10.640, -10.100, 10.460, -6.900, 8.540, -4.920, 8.180, -1.080, 8.820, 1.440, 9.540, 6.560, 11.460, 8.900, 11.280, 12.100, 8.720, 13.360, 7.280, 14.640, 4.720, 14.640, 3.280, 13.360, 0.720, 12.100, -0.900, 8.900, -4.100, 7.280, -4.820, 4.720, -4.180, 3.280, -4.090, 0.720, -4.410, -1.080, -4.590, -4.920, -4.910, -6.720, -4.640, -9.280, -3.360, -10.900, -3.180, -14.100, -3.820, -15.720, -2.740, -18.280, 1.740)
+[node name="Grass" type="CSGPolygon3D" parent="Habitats/pier/OldLanding" unique_id=500553365]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.25, 0)
+polygon = PackedVector2Array(-18.64, 4.08, -17.36, 7.92, -15.92, 9.36, -12.08, 10.64, -10.1, 10.46, -6.9, 8.54, -4.92, 8.18, -1.08, 8.82, 1.44, 9.54, 6.56, 11.46, 8.9, 11.28, 12.1, 8.72, 13.36, 7.28, 14.64, 4.72, 14.64, 3.28, 13.36, 0.72, 12.1, -0.9, 8.9, -4.1, 7.28, -4.82, 4.72, -4.18, 3.28, -4.09, 0.72, -4.41, -1.08, -4.59, -4.92, -4.91, -6.72, -4.64, -9.28, -3.36, -10.9, -3.18, -14.1, -3.82, -15.72, -2.74, -18.28, 1.74)
 depth = 1.2
 material = SubResource("StandardMaterial3D_t4tl7")
 
-[node name="Grove0" parent="Habitats/pier/OldLanding" instance=ExtResource("55_iucqd")]
-position = Vector3(-15.47,0.22,-3.39)
-scale = Vector3(1.13,1.13,1.13)
-rotation = Vector3(0,0,0)
+[node name="Grove0" parent="Habitats/pier/OldLanding" unique_id=1746731307 instance=ExtResource("55_iucqd")]
+transform = Transform3D(1.13, 0, 0, 0, 1.13, 0, 0, 0, 1.13, -15.47, 0.22, -3.39)
 
-[node name="Grove1" parent="Habitats/pier/OldLanding" instance=ExtResource("51_alp8y")]
-position = Vector3(-13.21,0.22,-7.77)
-scale = Vector3(1.02,1.02,1.02)
-rotation = Vector3(0,1,0)
+[node name="Grove1" parent="Habitats/pier/OldLanding" unique_id=1722091027 instance=ExtResource("51_alp8y")]
+transform = Transform3D(0.5511083, 0, 0.8583004, 0, 1.02, 0, -0.8583004, 0, 0.5511083, -13.21, 0.22, -7.77)
 
-[node name="Grove2" parent="Habitats/pier/OldLanding" instance=ExtResource("55_iucqd")]
-position = Vector3(-8.38,0.22,-8.68)
-scale = Vector3(0.89,0.89,0.89)
-rotation = Vector3(0,2,0)
+[node name="Grove2" parent="Habitats/pier/OldLanding" unique_id=1767202475 instance=ExtResource("55_iucqd")]
+transform = Transform3D(-0.3703707, 0, 0.8092747, 0, 0.89, 0, -0.8092747, 0, -0.3703707, -8.38, 0.22, -8.68)
 
-[node name="Grove3" parent="Habitats/pier/OldLanding" instance=ExtResource("51_alp8y")]
-position = Vector3(-4.08,0.22,-6.79)
-scale = Vector3(1.04,1.04,1.04)
-rotation = Vector3(0,3,0)
+[node name="Grove3" parent="Habitats/pier/OldLanding" unique_id=527475620 instance=ExtResource("51_alp8y")]
+transform = Transform3D(-1.0295922, 0, 0.1467648, 0, 1.04, 0, -0.1467648, 0, -1.0295922, -4.08, 0.22, -6.79)
 
-[node name="Grove5" parent="Habitats/pier/OldLanding" instance=ExtResource("51_alp8y")]
-position = Vector3(7.39,0.22,-9.36)
-scale = Vector3(0.78,0.78,0.78)
-rotation = Vector3(0,5,0)
+[node name="Grove5" parent="Habitats/pier/OldLanding" unique_id=987613931 instance=ExtResource("51_alp8y")]
+transform = Transform3D(0.22125651, 0, -0.7479609, 0, 0.78, 0, 0.7479609, 0, 0.22125651, 7.39, 0.22, -9.36)
 
-[node name="Grove6" parent="Habitats/pier/OldLanding" instance=ExtResource("55_iucqd")]
-position = Vector3(11.09,0.22,-6.04)
-scale = Vector3(0.72,0.72,0.72)
-rotation = Vector3(0,6,0)
+[node name="Grove6" parent="Habitats/pier/OldLanding" unique_id=812963101 instance=ExtResource("55_iucqd")]
+transform = Transform3D(0.6913226, 0, -0.20117916, 0, 0.72, 0, 0.20117916, 0, 0.6913226, 11.09, 0.22, -6.04)
 
-[node name="Grove7" parent="Habitats/pier/OldLanding" instance=ExtResource("51_alp8y")]
-position = Vector3(12.15,0.22,-2.72)
-scale = Vector3(1.11,1.11,1.11)
-rotation = Vector3(0,7,0)
+[node name="Grove7" parent="Habitats/pier/OldLanding" unique_id=1183811444 instance=ExtResource("51_alp8y")]
+transform = Transform3D(0.8368315, 0, 0.72925514, 0, 1.11, 0, -0.72925514, 0, 0.8368315, 12.15, 0.22, -2.72)
 
-[node name="Grove8" parent="Habitats/pier/OldLanding" instance=ExtResource("54_gy0vx")]
-position = Vector3(10.04,0.22,0.75)
-scale = Vector3(0.94,0.94,0.94)
-rotation = Vector3(0,8,0)
+[node name="Grove8" parent="Habitats/pier/OldLanding" unique_id=799928955 instance=ExtResource("54_gy0vx")]
+transform = Transform3D(-0.13677002, 0, 0.9299967, 0, 0.94, 0, -0.9299967, 0, -0.13677002, 10.04, 0.22, 0.75)
 
 [node name="Node3D_258" parent="Habitats/pier" unique_id=1213544699 groups=["nature_assets"] instance=ExtResource("6_o67gh")]
 transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, -10, 0.2, -12)
@@ -3101,19 +3093,19 @@ transform = Transform3D(-0.643495, 0, 0.091728, 0, 0.65, 0, -0.091728, 0, -0.643
 transform = Transform3D(-0.424868, 0, -0.491922, 0, 0.65, 0, 0.491922, 0, -0.424868, 2.6, 0.15, -9.0568)
 
 [node name="Rushes_01" parent="Habitats/pier" unique_id=480474494 instance=ExtResource("37_ov287")]
-transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, -9.0, -0.16, -2.45)
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, -9, -0.16, -2.45)
 
 [node name="Rushes_02" parent="Habitats/pier" unique_id=87596939 instance=ExtResource("37_ov287")]
 transform = Transform3D(0.405227, 0, 0.631103, 0, 0.75, 0, -0.631103, 0, 0.405227, -7.75, -0.16, -2.9097)
 
 [node name="Rushes_03" parent="Habitats/pier" unique_id=1305644023 instance=ExtResource("37_ov287")]
-transform = Transform3D(-0.31211, 0, 0.681973, 0, 0.75, 0, -0.681973, 0, -0.31211, -6.5, -0.16, -3.8661499999999998)
+transform = Transform3D(-0.31211, 0, 0.681973, 0, 0.75, 0, -0.681973, 0, -0.31211, -6.5, -0.16, -3.86615)
 
 [node name="Rushes_04" parent="Habitats/pier" unique_id=656148237 instance=ExtResource("37_ov287")]
 transform = Transform3D(-0.742494, 0, 0.10584, 0, 0.75, 0, -0.10584, 0, -0.742494, -9.25, -0.16, -4.43999)
 
 [node name="Rushes_05" parent="Habitats/pier" unique_id=488403214 instance=ExtResource("37_ov287")]
-transform = Transform3D(-0.490233, 0, -0.567602, 0, 0.75, 0, 0.567602, 0, -0.490233, -8.0, -0.16, -4.1036399999999995)
+transform = Transform3D(-0.490233, 0, -0.567602, 0, 0.75, 0, 0.567602, 0, -0.490233, -8, -0.16, -4.10364)
 
 [node name="Rushes_06" parent="Habitats/pier" unique_id=850054422 instance=ExtResource("37_ov287")]
 transform = Transform3D(0.212747, 0, -0.719193, 0, 0.75, 0, 0.719193, 0, 0.212747, -6.75, -0.16, -3.16634)
@@ -3125,10 +3117,10 @@ transform = Transform3D(0.720128, 0, -0.209562, 0, 0.75, 0, 0.209562, 0, 0.72012
 transform = Transform3D(0.565427, 0, 0.49274, 0, 0.75, 0, -0.49274, 0, 0.565427, -0.25, -0.16, -2.6961)
 
 [node name="Rushes_09" parent="Habitats/pier" unique_id=1420779535 instance=ExtResource("37_ov287")]
-transform = Transform3D(-0.109125, 0, 0.742019, 0, 0.75, 0, -0.742019, 0, -0.109125, 1.0, -0.16, -3.5955)
+transform = Transform3D(-0.109125, 0, 0.742019, 0, 0.75, 0, -0.742019, 0, -0.109125, 1, -0.16, -3.5955)
 
 [node name="Rushes_10" parent="Habitats/pier" unique_id=485861386 instance=ExtResource("37_ov287")]
-transform = Transform3D(-0.683348, 0, 0.309089, 0, 0.75, 0, -0.309089, 0, -0.683348, 2.25, -0.16, -4.361129999999999)
+transform = Transform3D(-0.683348, 0, 0.309089, 0, 0.75, 0, -0.309089, 0, -0.683348, 2.25, -0.16, -4.36113)
 
 [node name="Rushes_11" parent="Habitats/pier" unique_id=611688199 instance=ExtResource("37_ov287")]
 transform = Transform3D(-0.629304, 0, -0.408016, 0, 0.75, 0, 0.408016, 0, -0.629304, 3.5, -0.16, -4.28907)
@@ -3136,8 +3128,8 @@ transform = Transform3D(-0.629304, 0, -0.408016, 0, 0.75, 0, 0.408016, 0, -0.629
 [node name="snags" type="Node3D" parent="Habitats" unique_id=1195005108]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 192, 0, 29)
 script = ExtResource("habitat")
-radius = 21.0
 title = "Коряжник"
+radius = 21.0
 friend_name = "Рукастик"
 friend_model = "рукастик"
 boss_name = "Многоротик"
@@ -3150,54 +3142,40 @@ night_clue = true
 [node name="FishingCenter" type="Marker3D" parent="Habitats/snags" unique_id=89867385]
 
 [node name="DriftBank" type="Node3D" parent="Habitats/snags" unique_id=2114496926]
-transform = Transform3D(1,0,0,0,1,0,0,0,1,4, 0, -10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -10)
 
-[node name="Beach" type="CSGPolygon3D" parent="Habitats/snags/DriftBank" groups=["lake_banks","landing_banks"]]
-transform = Transform3D(1,0,0,0,0,1,0,-1,0,0,0.105,0)
-polygon = PackedVector2Array(-18.041, 1.139, -14.665, 5.191, -12.576, 6.710, -8.524, 8.060, -6.815, 9.200, -4.790, 11.900, -2.891, 12.470, 1.836, 11.795, 4.304, 10.845, 8.356, 8.145, 10.255, 7.575, 12.955, 8.250, 14.665, 7.490, 18.041, 4.114, 18.610, 2.026, 17.260, -2.026, 16.120, -3.925, 13.420, -6.625, 11.331, -7.005, 6.604, -5.655, 4.325, -5.180, 0.949, -4.842, -0.950, -4.842, -4.325, -5.180, -6.035, -4.895, -8.735, -3.545, -10.444, -3.355, -13.820, -4.030, -15.530, -3.460, -18.230, -0.760)
+[node name="Beach" type="CSGPolygon3D" parent="Habitats/snags/DriftBank" unique_id=1463982585 groups=["lake_banks", "landing_banks"]]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.105, 0)
+polygon = PackedVector2Array(-18.041, 1.139, -14.665, 5.191, -12.576, 6.71, -8.524, 8.06, -6.815, 9.2, -4.79, 11.9, -2.891, 12.47, 1.836, 11.795, 4.304, 10.845, 8.356, 8.145, 10.255, 7.575, 12.955, 8.25, 14.665, 7.49, 18.041, 4.114, 18.61, 2.026, 17.26, -2.026, 16.12, -3.925, 13.42, -6.625, 11.331, -7.005, 6.604, -5.655, 4.325, -5.18, 0.949, -4.842, -0.95, -4.842, -4.325, -5.18, -6.035, -4.895, -8.735, -3.545, -10.444, -3.355, -13.82, -4.03, -15.53, -3.46, -18.23, -0.76)
 depth = 1.2
 material = SubResource("Sand")
 
-[node name="Grass" type="CSGPolygon3D" parent="Habitats/snags/DriftBank"]
-transform = Transform3D(1,0,0,0,0,1,0,-1,0,0,0.25,0)
-polygon = PackedVector2Array(-17.100, 1.080, -13.900, 4.920, -11.920, 6.360, -8.080, 7.640, -6.460, 8.720, -4.540, 11.280, -2.740, 11.820, 1.740, 11.180, 4.080, 10.280, 7.920, 7.720, 9.720, 7.180, 12.280, 7.820, 13.900, 7.100, 17.100, 3.900, 17.640, 1.920, 16.360, -1.920, 15.280, -3.720, 12.720, -6.280, 10.740, -6.640, 6.260, -5.360, 4.100, -4.910, 0.900, -4.590, -0.900, -4.590, -4.100, -4.910, -5.720, -4.640, -8.280, -3.360, -9.900, -3.180, -13.100, -3.820, -14.720, -3.280, -17.280, -0.720)
+[node name="Grass" type="CSGPolygon3D" parent="Habitats/snags/DriftBank" unique_id=1258258225]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.25, 0)
+polygon = PackedVector2Array(-17.1, 1.08, -13.9, 4.92, -11.92, 6.36, -8.08, 7.64, -6.46, 8.72, -4.54, 11.28, -2.74, 11.82, 1.74, 11.18, 4.08, 10.28, 7.92, 7.72, 9.72, 7.18, 12.28, 7.82, 13.9, 7.1, 17.1, 3.9, 17.64, 1.92, 16.36, -1.92, 15.28, -3.72, 12.72, -6.28, 10.74, -6.64, 6.26, -5.36, 4.1, -4.91, 0.9, -4.59, -0.9, -4.59, -4.1, -4.91, -5.72, -4.64, -8.28, -3.36, -9.9, -3.18, -13.1, -3.82, -14.72, -3.28, -17.28, -0.72)
 depth = 1.2
 material = SubResource("StandardMaterial3D_t4tl7")
 
-[node name="Grove0" parent="Habitats/snags/DriftBank" instance=ExtResource("55_iucqd")]
-position = Vector3(-14.19,0.22,-0.90)
-scale = Vector3(1.16,1.16,1.16)
-rotation = Vector3(0,0,0)
+[node name="Grove0" parent="Habitats/snags/DriftBank" unique_id=1016366564 instance=ExtResource("55_iucqd")]
+transform = Transform3D(1.16, 0, 0, 0, 1.16, 0, 0, 0, 1.16, -14.19, 0.22, -0.9)
 
-[node name="Grove1" parent="Habitats/snags/DriftBank" instance=ExtResource("54_gy0vx")]
-position = Vector3(-9.89,0.22,-5.28)
-scale = Vector3(1.06,1.06,1.06)
-rotation = Vector3(0,1,0)
+[node name="Grove1" parent="Habitats/snags/DriftBank" unique_id=368160572 instance=ExtResource("54_gy0vx")]
+transform = Transform3D(0.5727204, 0, 0.8919592, 0, 1.06, 0, -0.8919592, 0, 0.5727204, -9.89, 0.22, -5.28)
 
-[node name="Grove2" parent="Habitats/snags/DriftBank" instance=ExtResource("54_gy0vx")]
-position = Vector3(-5.36,0.22,-7.24)
-scale = Vector3(0.90,0.90,0.90)
-rotation = Vector3(0,2,0)
+[node name="Grove2" parent="Habitats/snags/DriftBank" unique_id=487178448 instance=ExtResource("54_gy0vx")]
+transform = Transform3D(-0.37453216, 0, 0.81836766, 0, 0.9, 0, -0.81836766, 0, -0.37453216, -5.36, 0.22, -7.24)
 
-[node name="Grove4" parent="Habitats/snags/DriftBank" instance=ExtResource("55_iucqd")]
-position = Vector3(3.39,0.22,-8.53)
-scale = Vector3(0.92,0.92,0.92)
-rotation = Vector3(0,4,0)
+[node name="Grove4" parent="Habitats/snags/DriftBank" unique_id=2042165251 instance=ExtResource("55_iucqd")]
+transform = Transform3D(-0.60135216, 0, -0.6962583, 0, 0.92, 0, 0.6962583, 0, -0.60135216, 3.39, 0.22, -8.53)
 
-[node name="Grove5" parent="Habitats/snags/DriftBank" instance=ExtResource("51_alp8y")]
-position = Vector3(8.07,0.22,-5.96)
-scale = Vector3(1.14,1.14,1.14)
-rotation = Vector3(0,5,0)
+[node name="Grove5" parent="Habitats/snags/DriftBank" unique_id=389316852 instance=ExtResource("51_alp8y")]
+transform = Transform3D(0.3233749, 0, -1.0931736, 0, 1.14, 0, 1.0931736, 0, 0.3233749, 8.07, 0.22, -5.96)
 
-[node name="Grove6" parent="Habitats/snags/DriftBank" instance=ExtResource("51_alp8y")]
-position = Vector3(11.54,0.22,-5.89)
-scale = Vector3(0.72,0.72,0.72)
-rotation = Vector3(0,6,0)
+[node name="Grove6" parent="Habitats/snags/DriftBank" unique_id=1258267429 instance=ExtResource("51_alp8y")]
+transform = Transform3D(0.6913226, 0, -0.20117916, 0, 0.72, 0, 0.20117916, 0, 0.6913226, 11.54, 0.22, -5.89)
 
-[node name="Grove7" parent="Habitats/snags/DriftBank" instance=ExtResource("54_gy0vx")]
-position = Vector3(14.64,0.22,-1.59)
-scale = Vector3(0.81,0.81,0.81)
-rotation = Vector3(0,7,0)
+[node name="Grove7" parent="Habitats/snags/DriftBank" unique_id=409099567 instance=ExtResource("54_gy0vx")]
+transform = Transform3D(0.61066085, 0, 0.53215915, 0, 0.81, 0, -0.53215915, 0, 0.61066085, 14.64, 0.22, -1.59)
 
 [node name="Node3D_270" parent="Habitats/snags" unique_id=818496075 groups=["nature_assets"] instance=ExtResource("6_o67gh")]
 transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, -2, 0.2, -12)
@@ -3261,8 +3239,8 @@ transform = Transform3D(-0.729026, 0, -0.396763, 0, 0.83, 0, 0.396763, 0, -0.729
 [node name="willow" type="Node3D" parent="Habitats" unique_id=1998600576]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 186, 0, -195)
 script = ExtResource("habitat")
-radius = 21.0
 title = "Ивовая бухта"
+radius = 21.0
 friend_name = "Кривая щучка"
 friend_model = "щучк"
 boss_name = "Лещ"
@@ -3276,14 +3254,32 @@ alternate = true
 [node name="Rocks0_01" parent="Habitats/willow" unique_id=1423789094 instance=ExtResource("50_3urrd")]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -10.4, -0.8, -7.75)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks0_01" unique_id=1348841540 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks0_01/Solid" unique_id=1127152645]
+shape = SubResource("rock")
+
 [node name="Tree0_01" parent="Habitats/willow" unique_id=1474994850 instance=ExtResource("51_alp8y")]
 transform = Transform3D(0.69, 0, 0, 0, 0.69, 0, 0, 0, 0.69, -10.4, 0.195, -7.75)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Tree0_01" unique_id=10181437 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Tree0_01/Solid" unique_id=2109959641]
+shape = SubResource("trunk")
 
 [node name="Leaves_01" parent="Habitats/willow" unique_id=1931607432 instance=ExtResource("44_xmbn0")]
 transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, -10.4, -0.04, -5.65)
 
 [node name="Rocks1_01" parent="Habitats/willow" unique_id=115129919 instance=ExtResource("52_351h2")]
 transform = Transform3D(-1.09036, 0, 0.998782, 0, 1.47866, 0, -0.998782, 0, -1.09036, -7.8, -0.8, -8.14074)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks1_01" unique_id=1623044287 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks1_01/Solid" unique_id=1774845093]
+shape = SubResource("rock")
 
 [node name="Bush1_01" parent="Habitats/willow" unique_id=1275262826 instance=ExtResource("39_fkc54")]
 transform = Transform3D(0.389018, 0, 0.605859, 0, 0.72, 0, -0.605859, 0, 0.389018, -7.8, 0.195, -8.14074)
@@ -3294,14 +3290,32 @@ transform = Transform3D(0.513287, 0, 0.799397, 0, 0.95, 0, -0.799397, 0, 0.51328
 [node name="Rocks2_01" parent="Habitats/willow" unique_id=158140458 instance=ExtResource("53_vi1al")]
 transform = Transform3D(0.132052, 0, -1.5034, 0, 1.50918, 0, 1.5034, 0, 0.132052, -5.2, -0.8, -8.95372)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks2_01" unique_id=1713583863 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks2_01/Solid" unique_id=242511062]
+shape = SubResource("rock")
+
 [node name="Tree2_01" parent="Habitats/willow" unique_id=3886124 instance=ExtResource("54_gy0vx")]
 transform = Transform3D(-0.145703, 0, 0.318368, 0, 0.350125, 0, -0.318368, 0, -0.145703, -5.2, 0.195, -8.95372)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Tree2_01" unique_id=865272124 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Tree2_01/Solid" unique_id=1188179211]
+shape = SubResource("trunk")
 
 [node name="Leaves_03" parent="Habitats/willow" unique_id=432782756 instance=ExtResource("44_xmbn0")]
 transform = Transform3D(-0.39534, 0, 0.863833, 0, 0.95, 0, -0.863833, 0, -0.39534, -5.2, -0.04, -6.85373)
 
 [node name="Rocks0_02" parent="Habitats/willow" unique_id=2061104816 instance=ExtResource("50_3urrd")]
 transform = Transform3D(0.707819, 0, 0.923436, 0, 1.1635, 0, -0.923436, 0, 0.707819, -2.6, -0.8, -9.44149)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks0_02" unique_id=1035405569 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks0_02/Solid" unique_id=24448181]
+shape = SubResource("rock")
 
 [node name="Bush0_01" parent="Habitats/willow" unique_id=2083963122 instance=ExtResource("38_e6ql2")]
 transform = Transform3D(-0.712795, 0, 0.101606, 0, 0.72, 0, -0.101606, 0, -0.712795, -2.6, 0.195, -9.44149)
@@ -3312,14 +3326,32 @@ transform = Transform3D(-0.940493, 0, 0.134064, 0, 0.95, 0, -0.134064, 0, -0.940
 [node name="Rocks1_02" parent="Habitats/willow" unique_id=618385605 instance=ExtResource("52_351h2")]
 transform = Transform3D(-0.74781, 0, -0.132391, 0, 0.759439, 0, 0.132391, 0, -0.74781, 0, -0.8, -9.1556)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks1_02" unique_id=635849917 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks1_02/Solid" unique_id=1615980997]
+shape = SubResource("rock")
+
 [node name="Tree1_01" parent="Habitats/willow" unique_id=923353239 instance=ExtResource("55_iucqd")]
 transform = Transform3D(-0.1916, 0, -0.221838, 0, 0.293126, 0, 0.221838, 0, -0.1916, 0, 0.195, -9.1556)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Tree1_01" unique_id=30453298 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Tree1_01/Solid" unique_id=223280202]
+shape = SubResource("trunk")
 
 [node name="Leaves_05" parent="Habitats/willow" unique_id=1329208711 instance=ExtResource("44_xmbn0")]
 transform = Transform3D(-0.620961, 0, -0.718962, 0, 0.95, 0, 0.718962, 0, -0.620961, 0, -0.04, -7.0556)
 
 [node name="Rocks2_02" parent="Habitats/willow" unique_id=786765430 instance=ExtResource("53_vi1al")]
 transform = Transform3D(0.564103, 0, -0.35869, 0, 0.668484, 0, 0.35869, 0, 0.564103, 2.6, -0.8, -8.35889)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks2_02" unique_id=866039851 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks2_02/Solid" unique_id=1421015998]
+shape = SubResource("rock")
 
 [node name="Bush2_01" parent="Habitats/willow" unique_id=651893552 instance=ExtResource("40_blf11")]
 transform = Transform3D(0.204237, 0, -0.690426, 0, 0.72, 0, 0.690426, 0, 0.204237, 2.6, 0.195, -8.35889)
@@ -3330,14 +3362,32 @@ transform = Transform3D(0.269479, 0, -0.910978, 0, 0.95, 0, 0.910978, 0, 0.26947
 [node name="Rocks0_03" parent="Habitats/willow" unique_id=899011249 instance=ExtResource("50_3urrd")]
 transform = Transform3D(-0.25313, 0, 0.940805, 0, 0.974263, 0, -0.940805, 0, -0.25313, 5.2, -0.8, -7.78386)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks0_03" unique_id=1455562514 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks0_03/Solid" unique_id=73122347]
+shape = SubResource("rock")
+
 [node name="Tree0_02" parent="Habitats/willow" unique_id=1119535981 instance=ExtResource("51_alp8y")]
 transform = Transform3D(0.653339, 0, -0.190126, 0, 0.680441, 0, 0.190126, 0, 0.653339, 5.2, 0.195, -7.78386)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Tree0_02" unique_id=1406434231 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Tree0_02/Solid" unique_id=234395294]
+shape = SubResource("trunk")
 
 [node name="Leaves_07" parent="Habitats/willow" unique_id=1946844209 instance=ExtResource("44_xmbn0")]
 transform = Transform3D(0.912162, 0, -0.265445, 0, 0.95, 0, 0.265445, 0, 0.912162, 5.2, -0.04, -5.68386)
 
 [node name="Rocks1_03" parent="Habitats/willow" unique_id=567599747 instance=ExtResource("52_351h2")]
 transform = Transform3D(-0.642944, 0, -1.23873, 0, 1.39564, 0, 1.23873, 0, -0.642944, 7.8, -0.8, -7.95918)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks1_03" unique_id=1333071526 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks1_03/Solid" unique_id=1050938295]
+shape = SubResource("rock")
 
 [node name="Bush1_02" parent="Habitats/willow" unique_id=1994332902 instance=ExtResource("39_fkc54")]
 transform = Transform3D(0.54281, 0, 0.47303, 0, 0.72, 0, -0.47303, 0, 0.54281, 7.8, 0.195, -7.95918)
@@ -3348,17 +3398,65 @@ transform = Transform3D(0.716207, 0, 0.624137, 0, 0.95, 0, -0.624137, 0, 0.71620
 [node name="Rocks2_03" parent="Habitats/willow" unique_id=866149758 instance=ExtResource("53_vi1al")]
 transform = Transform3D(1.45129, 0, 0.530495, 0, 1.54521, 0, -0.530495, 0, 1.45129, 10.4, -0.8, -8.72368)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks2_03" unique_id=1410235655 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks2_03/Solid" unique_id=317426428]
+shape = SubResource("rock")
+
 [node name="Tree2_02" parent="Habitats/willow" unique_id=1283203845 instance=ExtResource("54_gy0vx")]
 transform = Transform3D(-0.0603942, 0, 0.410663, 0, 0.41508, 0, -0.410663, 0, -0.0603942, 10.4, 0.195, -8.72368)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Tree2_02" unique_id=708927174 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Tree2_02/Solid" unique_id=107824967]
+shape = SubResource("trunk")
 
 [node name="Leaves_09" parent="Habitats/willow" unique_id=703343142 instance=ExtResource("44_xmbn0")]
 transform = Transform3D(-0.138225, 0, 0.93989, 0, 0.95, 0, -0.93989, 0, -0.138225, 10.4, -0.04, -6.62368)
 
+[node name="Land" type="Node3D" parent="Habitats/willow" unique_id=2024546427]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.3)
+
+[node name="Beach" type="CSGPolygon3D" parent="Habitats/willow/Land" unique_id=1894728550 groups=["lake_banks", "landing_banks"]]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.105, 0)
+polygon = PackedVector2Array(-20.72, -0.105, -19.37, 3.27, -17.471, 5.17, -12.069, 8.546, -9.031, 9.495, -3.629, 9.495, -0.591, 8.925, 4.811, 6.9, 7.469, 6.71, 11.521, 8.06, 13.609, 7.87, 16.986, 5.845, 18.884, 4.325, 22.261, 0.949, 22.45, -0.76, 19.75, -3.46, 17.661, -4.41, 12.934, -5.085, 10.655, -4.895, 7.279, -3.545, 5.191, -3.165, 1.139, -3.165, -0.95, -3.545, -4.325, -4.895, -6.224, -4.895, -9.601, -3.545, -11.499, -3.355, -14.876, -4.03, -16.774, -3.65, -20.151, -1.625)
+depth = 1.2
+material = SubResource("Sand")
+
+[node name="Grass" type="CSGPolygon3D" parent="Habitats/willow/Land" unique_id=1802464522]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.25, 0)
+polygon = PackedVector2Array(-19.64, -0.1, -18.36, 3.1, -16.56, 4.9, -11.44, 8.1, -8.56, 9, -3.44, 9, -0.56, 8.46, 4.56, 6.54, 7.08, 6.36, 10.92, 7.64, 12.9, 7.46, 16.1, 5.54, 17.9, 4.1, 21.1, 0.9, 21.28, -0.72, 18.72, -3.28, 16.74, -4.18, 12.26, -4.82, 10.1, -4.64, 6.9, -3.36, 4.92, -3, 1.08, -3, -0.9, -3.36, -4.1, -4.64, -5.9, -4.64, -9.1, -3.36, -10.9, -3.18, -14.1, -3.82, -15.9, -3.46, -19.1, -1.54)
+depth = 1.2
+material = SubResource("StandardMaterial3D_t4tl7")
+
+[node name="Grove0" parent="Habitats/willow/Land" unique_id=922492891 instance=ExtResource("51_alp8y")]
+transform = Transform3D(1.13, 0, 0, 0, 1.13, 0, 0, 0, 1.13, -16.3, 0.22, 0.08)
+
+[node name="Grove1" parent="Habitats/willow/Land" unique_id=743013486 instance=ExtResource("55_iucqd")]
+transform = Transform3D(0.5619143, 0, 0.87512976, 0, 1.04, 0, -0.87512976, 0, 0.5619143, -13.74, 0.22, -4.07)
+
+[node name="Grove2" parent="Habitats/willow/Land" unique_id=907913820 instance=ExtResource("51_alp8y")]
+transform = Transform3D(-0.43695417, 0, 0.9547622, 0, 1.05, 0, -0.9547622, 0, -0.43695417, -7.1, 0.22, -7.47)
+
+[node name="Grove4" parent="Habitats/willow/Land" unique_id=563250434 instance=ExtResource("54_gy0vx")]
+transform = Transform3D(-0.7712994, 0, -0.8930269, 0, 1.18, 0, 0.8930269, 0, -0.7712994, 5.88, 0.22, -5.28)
+
+[node name="Grove5" parent="Habitats/willow/Land" unique_id=126345595 instance=ExtResource("55_iucqd")]
+transform = Transform3D(0.27798897, 0, -0.93974584, 0, 0.98, 0, 0.93974584, 0, 0.27798897, 10.71, 0.22, -6.19)
+
+[node name="Grove6" parent="Habitats/willow/Land" unique_id=1109413255 instance=ExtResource("55_iucqd")]
+transform = Transform3D(0.98897535, 0, -0.28779796, 0, 1.03, 0, 0.28779796, 0, 0.98897535, 14.86, 0.22, -3.4)
+
+[node name="Grove7" parent="Habitats/willow/Land" unique_id=1738938363 instance=ExtResource("55_iucqd")]
+transform = Transform3D(0.84437054, 0, 0.735825, 0, 1.12, 0, -0.735825, 0, 0.84437054, 17.66, 0.22, 0.6)
+
 [node name="deep" type="Node3D" parent="Habitats" unique_id=1626123716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 138, 0, -125)
 script = ExtResource("habitat")
-radius = 21.0
 title = "Каменная глубина"
+radius = 21.0
 friend_name = "Тренога"
 friend_model = "треножка"
 boss_name = "Ночник"
@@ -3371,41 +3469,107 @@ dialogue = "glubokovodniki"
 [node name="Rocks0_01" parent="Habitats/deep" unique_id=1738166636 instance=ExtResource("50_3urrd")]
 transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, -7.94, -0.8, -8.02)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks0_01" unique_id=1438643049 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks0_01/Solid" unique_id=1328607538]
+shape = SubResource("rock")
+
 [node name="Rocks1_01" parent="Habitats/deep" unique_id=655261538 instance=ExtResource("52_351h2")]
 transform = Transform3D(-1.60653, 0, 1.47161, 0, 2.17866, 0, -1.47161, 0, -1.60653, -5.71, -0.8, -9.04)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks1_01" unique_id=584186550 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks1_01/Solid" unique_id=326363977]
+shape = SubResource("rock")
 
 [node name="Rocks2_01" parent="Habitats/deep" unique_id=2036573610 instance=ExtResource("53_vi1al")]
 transform = Transform3D(0.193302, 0, -2.20071, 0, 2.20918, 0, 2.20071, 0, 0.193302, -3.47, -0.8, -9.67)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks2_01" unique_id=2056708953 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks2_01/Solid" unique_id=1856711752]
+shape = SubResource("rock")
+
 [node name="Rocks0_02" parent="Habitats/deep" unique_id=1236474600 instance=ExtResource("50_3urrd")]
 transform = Transform3D(1.13367, 0, 1.479, 0, 1.8635, 0, -1.479, 0, 1.13367, -1.24, -0.8, -9.89)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks0_02" unique_id=342638278 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks0_02/Solid" unique_id=1610834082]
+shape = SubResource("rock")
+
 [node name="Rocks1_02" parent="Habitats/deep" unique_id=2117715845 instance=ExtResource("52_351h2")]
-transform = Transform3D(-1.43709, 0, -0.25442, 0, 1.45944, 0, 0.25442, 0, -1.43709, 1.00, -0.8, -9.70)
+transform = Transform3D(-1.43709, 0, -0.25442, 0, 1.45944, 0, 0.25442, 0, -1.43709, 1, -0.8, -9.7)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks1_02" unique_id=398160950 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks1_02/Solid" unique_id=436002164]
+shape = SubResource("rock")
 
 [node name="Rocks2_02" parent="Habitats/deep" unique_id=1262965151 instance=ExtResource("53_vi1al")]
 transform = Transform3D(1.1548, 0, -0.734291, 0, 1.36848, 0, 0.734291, 0, 1.1548, 3.24, -0.8, -9.11)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks2_02" unique_id=1632756181 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks2_02/Solid" unique_id=1694161693]
+shape = SubResource("rock")
+
 [node name="Rocks0_03" parent="Habitats/deep" unique_id=716094306 instance=ExtResource("50_3urrd")]
 transform = Transform3D(-0.435002, 0, 1.61677, 0, 1.67426, 0, -1.61677, 0, -0.435002, 5.47, -0.8, -8.11)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks0_03" unique_id=1519752697 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks0_03/Solid" unique_id=44566139]
+shape = SubResource("rock")
+
 [node name="Rocks1_03" parent="Habitats/deep" unique_id=2089932996 instance=ExtResource("52_351h2")]
-transform = Transform3D(-0.96542, 0, -1.86002, 0, 2.09564, 0, 1.86002, 0, -0.96542, 7.71, -0.8, -6.70)
+transform = Transform3D(-0.96542, 0, -1.86002, 0, 2.09564, 0, 1.86002, 0, -0.96542, 7.71, -0.8, -6.7)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks1_03" unique_id=760831094 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks1_03/Solid" unique_id=89394842]
+shape = SubResource("rock")
 
 [node name="Rocks2_03" parent="Habitats/deep" unique_id=1734394887 instance=ExtResource("53_vi1al")]
-transform = Transform3D(2.10875, 0, 0.770816, 0, 2.24521, 0, -0.770816, 0, 2.10875, 9.94, -0.8, -4.90)
+transform = Transform3D(2.10875, 0, 0.770816, 0, 2.24521, 0, -0.770816, 0, 2.10875, 9.94, -0.8, -4.9)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks2_03" unique_id=19301675 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks2_03/Solid" unique_id=1460285181]
+shape = SubResource("rock")
 
 [node name="Rocks1_04" parent="Habitats/deep" unique_id=794710905 instance=ExtResource("52_351h2")]
 transform = Transform3D(1.2427, 0, -1.93538, 0, 2.3, 0, 1.93538, 0, 1.2427, -7, -1.4, -5)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks1_04" unique_id=564771108 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks1_04/Solid" unique_id=2085008693]
+shape = SubResource("rock")
+
 [node name="Rocks1_05" parent="Habitats/deep" unique_id=1571344566 instance=ExtResource("52_351h2")]
 transform = Transform3D(1.2427, 0, 1.93538, 0, 2.3, 0, -1.93538, 0, 1.2427, 7, -1.4, -5)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks1_05" unique_id=1037054815 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks1_05/Solid" unique_id=1406522617]
+shape = SubResource("rock")
 
 [node name="moon" type="Node3D" parent="Habitats" unique_id=439274179]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -181)
 script = ExtResource("habitat")
-radius = 21.0
 title = "Лунная отмель"
+radius = 21.0
 friend_name = "Лунный ангел"
 friend_model = "луна"
 boss_name = "Плоский ангел"
@@ -3436,11 +3600,29 @@ omni_range = 7.0
 [node name="Rocks0_01" parent="Habitats/moon" unique_id=663920054 instance=ExtResource("50_3urrd")]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -10.4, -0.8, -7.75)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks0_01" unique_id=1809045618 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks0_01/Solid" unique_id=4526738]
+shape = SubResource("rock")
+
 [node name="Tree0_01" parent="Habitats/moon" unique_id=525036485 instance=ExtResource("51_alp8y")]
 transform = Transform3D(0.69, 0, 0, 0, 0.69, 0, 0, 0, 0.69, -10.4, 0.195, -7.75)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Tree0_01" unique_id=1423722566 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Tree0_01/Solid" unique_id=223038362]
+shape = SubResource("trunk")
+
 [node name="Rocks1_01" parent="Habitats/moon" unique_id=418759865 instance=ExtResource("52_351h2")]
 transform = Transform3D(-1.09036, 0, 0.998782, 0, 1.47866, 0, -0.998782, 0, -1.09036, -7.8, -0.8, -8.14074)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks1_01" unique_id=88954572 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks1_01/Solid" unique_id=903057374]
+shape = SubResource("rock")
 
 [node name="Bush1_01" parent="Habitats/moon" unique_id=825999210 instance=ExtResource("39_fkc54")]
 transform = Transform3D(0.389018, 0, 0.605859, 0, 0.72, 0, -0.605859, 0, 0.389018, -7.8, 0.195, -8.14074)
@@ -3448,11 +3630,29 @@ transform = Transform3D(0.389018, 0, 0.605859, 0, 0.72, 0, -0.605859, 0, 0.38901
 [node name="Rocks2_01" parent="Habitats/moon" unique_id=1044666379 instance=ExtResource("53_vi1al")]
 transform = Transform3D(0.132052, 0, -1.5034, 0, 1.50918, 0, 1.5034, 0, 0.132052, -5.2, -0.8, -8.95372)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks2_01" unique_id=655791536 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks2_01/Solid" unique_id=2053929711]
+shape = SubResource("rock")
+
 [node name="Tree2_01" parent="Habitats/moon" unique_id=559867796 instance=ExtResource("54_gy0vx")]
 transform = Transform3D(-0.145703, 0, 0.318368, 0, 0.350125, 0, -0.318368, 0, -0.145703, -5.2, 0.195, -8.95372)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Tree2_01" unique_id=1449738198 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Tree2_01/Solid" unique_id=220083073]
+shape = SubResource("trunk")
+
 [node name="Rocks0_02" parent="Habitats/moon" unique_id=1138281504 instance=ExtResource("50_3urrd")]
 transform = Transform3D(0.707819, 0, 0.923436, 0, 1.1635, 0, -0.923436, 0, 0.707819, -2.6, -0.8, -9.44149)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks0_02" unique_id=1886412504 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks0_02/Solid" unique_id=1989683807]
+shape = SubResource("rock")
 
 [node name="Bush0_01" parent="Habitats/moon" unique_id=1911947188 instance=ExtResource("38_e6ql2")]
 transform = Transform3D(-0.712795, 0, 0.101606, 0, 0.72, 0, -0.101606, 0, -0.712795, -2.6, 0.195, -9.44149)
@@ -3460,11 +3660,29 @@ transform = Transform3D(-0.712795, 0, 0.101606, 0, 0.72, 0, -0.101606, 0, -0.712
 [node name="Rocks1_02" parent="Habitats/moon" unique_id=62695390 instance=ExtResource("52_351h2")]
 transform = Transform3D(-0.74781, 0, -0.132391, 0, 0.759439, 0, 0.132391, 0, -0.74781, 0, -0.8, -9.1556)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks1_02" unique_id=541529918 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks1_02/Solid" unique_id=914525368]
+shape = SubResource("rock")
+
 [node name="Tree1_01" parent="Habitats/moon" unique_id=1882257104 instance=ExtResource("55_iucqd")]
 transform = Transform3D(-0.1916, 0, -0.221838, 0, 0.293126, 0, 0.221838, 0, -0.1916, 0, 0.195, -9.1556)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Tree1_01" unique_id=1864618512 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Tree1_01/Solid" unique_id=864874779]
+shape = SubResource("trunk")
+
 [node name="Rocks2_02" parent="Habitats/moon" unique_id=2073545462 instance=ExtResource("53_vi1al")]
 transform = Transform3D(0.564103, 0, -0.35869, 0, 0.668484, 0, 0.35869, 0, 0.564103, 2.6, -0.8, -8.35889)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks2_02" unique_id=84547102 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks2_02/Solid" unique_id=431238812]
+shape = SubResource("rock")
 
 [node name="Bush2_01" parent="Habitats/moon" unique_id=832196731 instance=ExtResource("40_blf11")]
 transform = Transform3D(0.204237, 0, -0.690426, 0, 0.72, 0, 0.690426, 0, 0.204237, 2.6, 0.195, -8.35889)
@@ -3472,11 +3690,29 @@ transform = Transform3D(0.204237, 0, -0.690426, 0, 0.72, 0, 0.690426, 0, 0.20423
 [node name="Rocks0_03" parent="Habitats/moon" unique_id=398784901 instance=ExtResource("50_3urrd")]
 transform = Transform3D(-0.25313, 0, 0.940805, 0, 0.974263, 0, -0.940805, 0, -0.25313, 5.2, -0.8, -7.78386)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks0_03" unique_id=358689803 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks0_03/Solid" unique_id=169194091]
+shape = SubResource("rock")
+
 [node name="Tree0_02" parent="Habitats/moon" unique_id=622745887 instance=ExtResource("51_alp8y")]
 transform = Transform3D(0.653339, 0, -0.190126, 0, 0.680441, 0, 0.190126, 0, 0.653339, 5.2, 0.195, -7.78386)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Tree0_02" unique_id=1579976350 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Tree0_02/Solid" unique_id=574684596]
+shape = SubResource("trunk")
+
 [node name="Rocks1_03" parent="Habitats/moon" unique_id=686804534 instance=ExtResource("52_351h2")]
 transform = Transform3D(-0.642944, 0, -1.23873, 0, 1.39564, 0, 1.23873, 0, -0.642944, 7.8, -0.8, -7.95918)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks1_03" unique_id=1260067341 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks1_03/Solid" unique_id=1005958156]
+shape = SubResource("rock")
 
 [node name="Bush1_02" parent="Habitats/moon" unique_id=1184718604 instance=ExtResource("39_fkc54")]
 transform = Transform3D(0.54281, 0, 0.47303, 0, 0.72, 0, -0.47303, 0, 0.54281, 7.8, 0.195, -7.95918)
@@ -3484,26 +3720,74 @@ transform = Transform3D(0.54281, 0, 0.47303, 0, 0.72, 0, -0.47303, 0, 0.54281, 7
 [node name="Rocks2_03" parent="Habitats/moon" unique_id=51174175 instance=ExtResource("53_vi1al")]
 transform = Transform3D(1.45129, 0, 0.530495, 0, 1.54521, 0, -0.530495, 0, 1.45129, 10.4, -0.8, -8.72368)
 
+[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks2_03" unique_id=1077616036 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks2_03/Solid" unique_id=1906927262]
+shape = SubResource("rock")
+
 [node name="Tree2_02" parent="Habitats/moon" unique_id=2013196160 instance=ExtResource("54_gy0vx")]
 transform = Transform3D(-0.0603942, 0, 0.410663, 0, 0.41508, 0, -0.410663, 0, -0.0603942, 10.4, 0.195, -8.72368)
+
+[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Tree2_02" unique_id=425173864 groups=["lake_solids"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Tree2_02/Solid" unique_id=1679828124]
+shape = SubResource("trunk")
+
+[node name="Land" type="Node3D" parent="Habitats/moon" unique_id=1589437907]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.3)
+
+[node name="Beach" type="CSGPolygon3D" parent="Habitats/moon/Land" unique_id=1009945396 groups=["lake_banks", "landing_banks"]]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.105, 0)
+polygon = PackedVector2Array(-21.585, 1.329, -19.56, 6.056, -17.471, 7.765, -12.069, 9.115, -9.411, 8.925, -5.359, 6.9, -2.701, 7.09, 2.701, 9.79, 5.739, 10.36, 11.141, 9.685, 13.989, 8.735, 18.716, 6.035, 20.425, 4.325, 21.775, 0.949, 21.395, -0.76, 18.695, -3.46, 16.796, -4.03, 12.744, -3.355, 10.466, -3.488, 6.414, -4.636, 4.325, -4.636, 0.949, -3.488, -1.139, -3.355, -5.191, -4.03, -7.469, -4.41, -11.521, -5.085, -13.609, -4.895, -16.986, -3.545, -18.695, -2.595, -21.395, -0.57)
+depth = 1.2
+material = SubResource("Sand")
+
+[node name="Grass" type="CSGPolygon3D" parent="Habitats/moon/Land" unique_id=901075638]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.25, 0)
+polygon = PackedVector2Array(-20.46, 1.26, -18.54, 5.74, -16.56, 7.36, -11.44, 8.64, -8.92, 8.46, -5.08, 6.54, -2.56, 6.72, 2.56, 9.28, 5.44, 9.82, 10.56, 9.18, 13.26, 8.28, 17.74, 5.72, 19.36, 4.1, 20.64, 0.9, 20.28, -0.72, 17.72, -3.28, 15.92, -3.82, 12.08, -3.18, 9.92, -3.306, 6.08, -4.394, 4.1, -4.394, 0.9, -3.306, -1.08, -3.18, -4.92, -3.82, -7.08, -4.18, -10.92, -4.82, -12.9, -4.64, -16.1, -3.36, -17.72, -2.46, -20.28, -0.54)
+depth = 1.2
+material = SubResource("StandardMaterial3D_t4tl7")
+
+[node name="Grove0" parent="Habitats/moon/Land" unique_id=1466005358 instance=ExtResource("55_iucqd")]
+transform = Transform3D(0.92, 0, 0, 0, 0.92, 0, 0, 0, 0.92, -16.98, 0.22, -1.05)
+
+[node name="Grove1" parent="Habitats/moon/Land" unique_id=969298507 instance=ExtResource("55_iucqd")]
+transform = Transform3D(0.6105416, 0, 0.95086217, 0, 1.13, 0, -0.95086217, 0, 0.6105416, -13.74, 0.22, -6.11)
+
+[node name="Grove2" parent="Habitats/moon/Land" unique_id=718557176 instance=ExtResource("54_gy0vx")]
+transform = Transform3D(-0.3953395, 0, 0.86383253, 0, 0.95, 0, -0.86383253, 0, -0.3953395, -7.4, 0.22, -7.02)
+
+[node name="Grove4" parent="Habitats/moon/Land" unique_id=63183236 instance=ExtResource("54_gy0vx")]
+transform = Transform3D(-0.6471072, 0, -0.7492345, 0, 0.99, 0, 0.7492345, 0, -0.6471072, 4.52, 0.22, -8.15)
+
+[node name="Grove5" parent="Habitats/moon/Land" unique_id=1929224146 instance=ExtResource("55_iucqd")]
+transform = Transform3D(0.2808256, 0, -0.94933504, 0, 0.99, 0, 0.94933504, 0, 0.2808256, 11.01, 0.22, -6.87)
+
+[node name="Grove6" parent="Habitats/moon/Land" unique_id=2104291290 instance=ExtResource("55_iucqd")]
+transform = Transform3D(0.7873396, 0, -0.2291207, 0, 0.82, 0, 0.2291207, 0, 0.7873396, 16.07, 0.22, -3.4)
+
+[node name="Grove7" parent="Habitats/moon/Land" unique_id=1207040335 instance=ExtResource("54_gy0vx")]
+transform = Transform3D(0.78405833, 0, 0.68326604, 0, 1.04, 0, -0.68326604, 0, 0.78405833, 16.83, 0.22, 0.6)
 
 [node name="Rescue" type="Marker3D" parent="Habitats" unique_id=687869385]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -119)
 
-[node name="Signal" type="Node3D" parent="Habitats/Rescue"]
-position = Vector3(0, 0.8, 0)
+[node name="Signal" type="Node3D" parent="Habitats/Rescue" unique_id=2061930470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 visible = false
 
-[node name="Light" type="OmniLight3D" parent="Habitats/Rescue/Signal"]
+[node name="Light" type="OmniLight3D" parent="Habitats/Rescue/Signal" unique_id=397006959]
 light_color = Color(0.55, 0.83, 1, 1)
 light_energy = 2.0
 omni_range = 14.0
 
-[node name="Glow" type="MeshInstance3D" parent="Habitats/Rescue/Signal"]
-mesh = SubResource("RescueSignalMesh")
+[node name="Glow" type="MeshInstance3D" parent="Habitats/Rescue/Signal" unique_id=497399098]
 cast_shadow = 0
+mesh = SubResource("RescueSignalMesh")
 
-[node name="Shoreline" parent="." instance=ExtResource("coast_scene")]
+[node name="Shoreline" parent="." unique_id=1889489473 instance=ExtResource("coast_scene")]
 
 [node name="FishModels" type="Node3D" parent="." unique_id=41816304]
 visible = false
@@ -3586,429 +3870,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.35, 1.3, 1)
 [node name="щучк" parent="FishModels/щучк" unique_id=777191202 instance=ExtResource("67_16pae")]
 transform = Transform3D(0.0815981, 0, 0, 0, 0.0815981, 0, 0, 0, 0.0815981, -0.0043039, -0.961176, 1.59358)
 
-[node name="Land" type="Node3D" parent="Habitats/moon"]
-transform = Transform3D(1,0,0,0,1,0,0,0,1,0,0,-9.3)
-
-[node name="Beach" type="CSGPolygon3D" parent="Habitats/moon/Land" groups=["lake_banks","landing_banks"]]
-transform = Transform3D(1,0,0,0,0,1,0,-1,0,0,0.105,0)
-polygon = PackedVector2Array(-21.585, 1.329, -19.560, 6.056, -17.471, 7.765, -12.069, 9.115, -9.411, 8.925, -5.359, 6.900, -2.701, 7.090, 2.701, 9.790, 5.739, 10.360, 11.141, 9.685, 13.989, 8.735, 18.716, 6.035, 20.425, 4.325, 21.775, 0.949, 21.395, -0.760, 18.695, -3.460, 16.796, -4.030, 12.744, -3.355, 10.466, -3.488, 6.414, -4.636, 4.325, -4.636, 0.949, -3.488, -1.139, -3.355, -5.191, -4.030, -7.469, -4.410, -11.521, -5.085, -13.609, -4.895, -16.986, -3.545, -18.695, -2.595, -21.395, -0.570)
-depth = 1.2
-material = SubResource("Sand")
-
-[node name="Grass" type="CSGPolygon3D" parent="Habitats/moon/Land"]
-transform = Transform3D(1,0,0,0,0,1,0,-1,0,0,0.25,0)
-polygon = PackedVector2Array(-20.460, 1.260, -18.540, 5.740, -16.560, 7.360, -11.440, 8.640, -8.920, 8.460, -5.080, 6.540, -2.560, 6.720, 2.560, 9.280, 5.440, 9.820, 10.560, 9.180, 13.260, 8.280, 17.740, 5.720, 19.360, 4.100, 20.640, 0.900, 20.280, -0.720, 17.720, -3.280, 15.920, -3.820, 12.080, -3.180, 9.920, -3.306, 6.080, -4.394, 4.100, -4.394, 0.900, -3.306, -1.080, -3.180, -4.920, -3.820, -7.080, -4.180, -10.920, -4.820, -12.900, -4.640, -16.100, -3.360, -17.720, -2.460, -20.280, -0.540)
-depth = 1.2
-material = SubResource("StandardMaterial3D_t4tl7")
-
-[node name="Grove0" parent="Habitats/moon/Land" instance=ExtResource("55_iucqd")]
-position = Vector3(-16.98,0.22,-1.05)
-scale = Vector3(0.92,0.92,0.92)
-rotation = Vector3(0,0,0)
-
-[node name="Grove1" parent="Habitats/moon/Land" instance=ExtResource("55_iucqd")]
-position = Vector3(-13.74,0.22,-6.11)
-scale = Vector3(1.13,1.13,1.13)
-rotation = Vector3(0,1,0)
-
-[node name="Grove2" parent="Habitats/moon/Land" instance=ExtResource("54_gy0vx")]
-position = Vector3(-7.40,0.22,-7.02)
-scale = Vector3(0.95,0.95,0.95)
-rotation = Vector3(0,2,0)
-
-[node name="Grove4" parent="Habitats/moon/Land" instance=ExtResource("54_gy0vx")]
-position = Vector3(4.52,0.22,-8.15)
-scale = Vector3(0.99,0.99,0.99)
-rotation = Vector3(0,4,0)
-
-[node name="Grove5" parent="Habitats/moon/Land" instance=ExtResource("55_iucqd")]
-position = Vector3(11.01,0.22,-6.87)
-scale = Vector3(0.99,0.99,0.99)
-rotation = Vector3(0,5,0)
-
-[node name="Grove6" parent="Habitats/moon/Land" instance=ExtResource("55_iucqd")]
-position = Vector3(16.07,0.22,-3.40)
-scale = Vector3(0.82,0.82,0.82)
-rotation = Vector3(0,6,0)
-
-[node name="Grove7" parent="Habitats/moon/Land" instance=ExtResource("54_gy0vx")]
-position = Vector3(16.83,0.22,0.60)
-scale = Vector3(1.04,1.04,1.04)
-rotation = Vector3(0,7,0)
-
-[node name="Land" type="Node3D" parent="Habitats/willow"]
-transform = Transform3D(1,0,0,0,1,0,0,0,1,0,0,-9.3)
-
-[node name="Beach" type="CSGPolygon3D" parent="Habitats/willow/Land" groups=["lake_banks","landing_banks"]]
-transform = Transform3D(1,0,0,0,0,1,0,-1,0,0,0.105,0)
-polygon = PackedVector2Array(-20.720, -0.105, -19.370, 3.270, -17.471, 5.170, -12.069, 8.546, -9.031, 9.495, -3.629, 9.495, -0.591, 8.925, 4.811, 6.900, 7.469, 6.710, 11.521, 8.060, 13.609, 7.870, 16.986, 5.845, 18.884, 4.325, 22.261, 0.949, 22.450, -0.760, 19.750, -3.460, 17.661, -4.410, 12.934, -5.085, 10.655, -4.895, 7.279, -3.545, 5.191, -3.165, 1.139, -3.165, -0.950, -3.545, -4.325, -4.895, -6.224, -4.895, -9.601, -3.545, -11.499, -3.355, -14.876, -4.030, -16.774, -3.650, -20.151, -1.625)
-depth = 1.2
-material = SubResource("Sand")
-
-[node name="Grass" type="CSGPolygon3D" parent="Habitats/willow/Land"]
-transform = Transform3D(1,0,0,0,0,1,0,-1,0,0,0.25,0)
-polygon = PackedVector2Array(-19.640, -0.100, -18.360, 3.100, -16.560, 4.900, -11.440, 8.100, -8.560, 9.000, -3.440, 9.000, -0.560, 8.460, 4.560, 6.540, 7.080, 6.360, 10.920, 7.640, 12.900, 7.460, 16.100, 5.540, 17.900, 4.100, 21.100, 0.900, 21.280, -0.720, 18.720, -3.280, 16.740, -4.180, 12.260, -4.820, 10.100, -4.640, 6.900, -3.360, 4.920, -3.000, 1.080, -3.000, -0.900, -3.360, -4.100, -4.640, -5.900, -4.640, -9.100, -3.360, -10.900, -3.180, -14.100, -3.820, -15.900, -3.460, -19.100, -1.540)
-depth = 1.2
-material = SubResource("StandardMaterial3D_t4tl7")
-
-[node name="Grove0" parent="Habitats/willow/Land" instance=ExtResource("51_alp8y")]
-position = Vector3(-16.30,0.22,0.08)
-scale = Vector3(1.13,1.13,1.13)
-rotation = Vector3(0,0,0)
-
-[node name="Grove1" parent="Habitats/willow/Land" instance=ExtResource("55_iucqd")]
-position = Vector3(-13.74,0.22,-4.07)
-scale = Vector3(1.04,1.04,1.04)
-rotation = Vector3(0,1,0)
-
-[node name="Grove2" parent="Habitats/willow/Land" instance=ExtResource("51_alp8y")]
-position = Vector3(-7.10,0.22,-7.47)
-scale = Vector3(1.05,1.05,1.05)
-rotation = Vector3(0,2,0)
-
-[node name="Grove4" parent="Habitats/willow/Land" instance=ExtResource("54_gy0vx")]
-position = Vector3(5.88,0.22,-5.28)
-scale = Vector3(1.18,1.18,1.18)
-rotation = Vector3(0,4,0)
-
-[node name="Grove5" parent="Habitats/willow/Land" instance=ExtResource("55_iucqd")]
-position = Vector3(10.71,0.22,-6.19)
-scale = Vector3(0.98,0.98,0.98)
-rotation = Vector3(0,5,0)
-
-[node name="Grove6" parent="Habitats/willow/Land" instance=ExtResource("55_iucqd")]
-position = Vector3(14.86,0.22,-3.40)
-scale = Vector3(1.03,1.03,1.03)
-rotation = Vector3(0,6,0)
-
-[node name="Grove7" parent="Habitats/willow/Land" instance=ExtResource("55_iucqd")]
-position = Vector3(17.66,0.22,0.60)
-scale = Vector3(1.12,1.12,1.12)
-rotation = Vector3(0,7,0)
-
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=177606425]
 layer = 2
 visible = false
 
-[node name="Interface" parent="HUD" instance=ExtResource("hud")]
-
-[node name="HomeExit" type="Marker3D" parent="Pier"]
-position = Vector3(0, -0.14, -4.2)
-
-
-[node name="Landing" type="Marker3D" parent="Pier" groups=["landing"]]
-metadata/size = Vector2(3, 10)
-metadata/clearance = 2.0
-
-
-
-
-
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks0_01" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks0_01/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Tree0_01" groups=["lake_solids"]]
-position = Vector3(0, 1.2, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Tree0_01/Solid"]
-shape = SubResource("trunk")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks1_01" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks1_01/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks2_01" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks2_01/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Tree2_01" groups=["lake_solids"]]
-position = Vector3(0, 1.2, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Tree2_01/Solid"]
-shape = SubResource("trunk")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks0_02" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks0_02/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks1_02" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks1_02/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Tree1_01" groups=["lake_solids"]]
-position = Vector3(0, 1.2, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Tree1_01/Solid"]
-shape = SubResource("trunk")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks2_02" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks2_02/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks0_03" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks0_03/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Tree0_02" groups=["lake_solids"]]
-position = Vector3(0, 1.2, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Tree0_02/Solid"]
-shape = SubResource("trunk")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks1_03" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks1_03/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Rocks2_03" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Rocks2_03/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/willow/Tree2_02" groups=["lake_solids"]]
-position = Vector3(0, 1.2, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/willow/Tree2_02/Solid"]
-shape = SubResource("trunk")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks0_01" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks0_01/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks1_01" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks1_01/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks2_01" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks2_01/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks0_02" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks0_02/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks1_02" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks1_02/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks2_02" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks2_02/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks0_03" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks0_03/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks1_03" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks1_03/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks2_03" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks2_03/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks1_04" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks1_04/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/deep/Rocks1_05" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/deep/Rocks1_05/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks0_01" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks0_01/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Tree0_01" groups=["lake_solids"]]
-position = Vector3(0, 1.2, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Tree0_01/Solid"]
-shape = SubResource("trunk")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks1_01" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks1_01/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks2_01" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks2_01/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Tree2_01" groups=["lake_solids"]]
-position = Vector3(0, 1.2, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Tree2_01/Solid"]
-shape = SubResource("trunk")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks0_02" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks0_02/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks1_02" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks1_02/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Tree1_01" groups=["lake_solids"]]
-position = Vector3(0, 1.2, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Tree1_01/Solid"]
-shape = SubResource("trunk")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks2_02" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks2_02/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks0_03" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks0_03/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Tree0_02" groups=["lake_solids"]]
-position = Vector3(0, 1.2, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Tree0_02/Solid"]
-shape = SubResource("trunk")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks1_03" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks1_03/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Rocks2_03" groups=["lake_solids"]]
-position = Vector3(0, 0.82, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Rocks2_03/Solid"]
-shape = SubResource("rock")
-
-[node name="Solid" type="StaticBody3D" parent="Habitats/moon/Tree2_02" groups=["lake_solids"]]
-position = Vector3(0, 1.2, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Habitats/moon/Tree2_02/Solid"]
-shape = SubResource("trunk")
-
-
-[node name="Node3D_40" parent="Habitats/reeds" unique_id=678731722 groups=["nature_assets"] instance=ExtResource("7_gvuoe")]
-transform = Transform3D(0.374914, 0, -0.41161, 0, 0.556761, 0, 0.41161, 0, 0.374914, -13.6719, 0.35000000000000003, -9.954799999999999)
-
-[node name="Node3D_41" parent="Habitats/reeds" unique_id=1970690939 groups=["nature_assets"] instance=ExtResource("8_ojket")]
-transform = Transform3D(0.3445, 0, 0.401754, 0, 0.529232, 0, -0.401754, 0, 0.3445, -10.2724, 0.35000000000000003, -11.750900000000001)
-
-[node name="Node3D_42" parent="Habitats/reeds" unique_id=35991780 groups=["nature_assets"] instance=ExtResource("6_o67gh")]
-transform = Transform3D(-0.611226, 0, 0.194929, 0, 0.641556, 0, -0.194929, 0, -0.611226, -7.18334, 0.35000000000000003, -10.329700000000003)
-
-[node name="Node3D_43" parent="Habitats/reeds" unique_id=810553441 groups=["nature_assets"] instance=ExtResource("7_gvuoe")]
-transform = Transform3D(0.562902, 0, 0.229547, 0, 0.607907, 0, -0.229547, 0, 0.562902, -3.20794, 0.35000000000000003, -11.750799999999998)
-
-[node name="Node3D_44" parent="Habitats/reeds" unique_id=1662067461 groups=["nature_assets"] instance=ExtResource("8_ojket")]
-transform = Transform3D(0.320853, 0, 0.533309, 0, 0.622387, 0, -0.533309, 0, 0.320853, 0.432601, 0.35000000000000003, -9.811300000000003)
-
-[node name="Node3D_45" parent="Habitats/reeds" unique_id=1827764981 groups=["nature_assets"] instance=ExtResource("6_o67gh")]
-transform = Transform3D(0.561932, 0, -0.244549, 0, 0.61284, 0, 0.244549, 0, 0.561932, 3.61715, 0.35000000000000003, -11.081499999999998)
-
-[node name="Node3D_46" parent="Habitats/reeds" unique_id=1109191093 groups=["nature_assets"] instance=ExtResource("7_gvuoe")]
-transform = Transform3D(0.212672, 0, 0.45266, 0, 0.50013, 0, -0.45266, 0, 0.212672, 7.33061, 0.35000000000000003, -10.2502)
-
-[node name="Node3D_47" parent="Habitats/reeds" unique_id=911041233 groups=["nature_assets"] instance=ExtResource("8_ojket")]
-transform = Transform3D(-0.101516, 0, -0.563395, 0, 0.572468, 0, 0.563395, 0, -0.101516, 10.5099, 0.35000000000000003, -9.937899999999999)
-
-[node name="Node3D_48" parent="Habitats/reeds" unique_id=2066626557 groups=["nature_assets"] instance=ExtResource("6_o67gh")]
-transform = Transform3D(-0.427539, 0, -0.358256, 0, 0.557797, 0, 0.358256, 0, -0.427539, 14.4404, 0.35000000000000003, -11.659199999999998)
-
-[node name="EA_Env_Rock_01a_PRE" parent="Habitats/reeds" unique_id=1421782775 groups=["nature_assets"] instance=ExtResource("9_ssk61")]
-transform = Transform3D(-0.404963, 0, -0.441339, 0, 0.598978, 0, 0.441339, 0, -0.404963, -1.97852, 0.26, -8.8157)
-
-[node name="EA_Env_Rock_01b_PRE" parent="Habitats/reeds" unique_id=768956463 groups=["nature_assets"] instance=ExtResource("10_6kny7")]
-transform = Transform3D(0.333103, 0, -0.33109, 0, 0.469657, 0, 0.33109, 0, 0.333103, 13.1334, 0.26, -7.905200000000001)
-
-[node name="EA_Env_Rock_01c_PRE" parent="Habitats/reeds" unique_id=1593632760 groups=["nature_assets"] instance=ExtResource("11_sydr0")]
-transform = Transform3D(-0.270537, 0, -0.23656, 0, 0.359376, 0, 0.23656, 0, -0.270537, -1.62142, 0.26, -9.019199999999998)
-
-[node name="Node3D_49" parent="Habitats/reeds" unique_id=239538039 groups=["nature_assets"] instance=ExtResource("9_ssk61")]
-transform = Transform3D(-0.0933602, 0, -0.609622, 0, 0.61673, 0, 0.609622, 0, -0.0933602, 11.5868, 0.26, -8.811999999999998)
-
-[node name="Node3D_50" parent="Habitats/reeds" unique_id=365708363 groups=["nature_assets"] instance=ExtResource("10_6kny7")]
-transform = Transform3D(-0.114915, 0, -0.467767, 0, 0.481675, 0, 0.467767, 0, -0.114915, -10.1954, 0.26, -8.701300000000003)
-
-[node name="Node3D_51" parent="Habitats/reeds" unique_id=82578169 groups=["nature_assets"] instance=ExtResource("11_sydr0")]
-transform = Transform3D(0.346876, 0, -0.310223, 0, 0.465361, 0, 0.310223, 0, 0.346876, -5.37762, 0.26, -8.545000000000002)
-
-[node name="Node3D_52" parent="Habitats/reeds" unique_id=2090691484 groups=["nature_assets"] instance=ExtResource("9_ssk61")]
-transform = Transform3D(0.114317, 0, -0.43715, 0, 0.45185, 0, 0.43715, 0, 0.114317, -2.70527, 0.26, -8.257399999999997)
-
-[node name="Node3D_53" parent="Habitats/reeds" unique_id=1576572850 groups=["nature_assets"] instance=ExtResource("10_6kny7")]
-transform = Transform3D(-0.217705, 0, -0.598544, 0, 0.636907, 0, 0.598544, 0, -0.217705, -2.07902, 0.26, -8.379800000000003)
-
-[node name="Node3D_54" parent="Habitats/reeds" unique_id=67188484 groups=["nature_assets"] instance=ExtResource("11_sydr0")]
-transform = Transform3D(-0.230517, 0, 0.587764, 0, 0.631352, 0, -0.587764, 0, -0.230517, 12.8676, 0.26, -8.131300000000003)
-
-[node name="Node3D_55" parent="Habitats/reeds" unique_id=1467108660 groups=["nature_assets"] instance=ExtResource("9_ssk61")]
-transform = Transform3D(-0.194714, 0, 0.349715, 0, 0.400268, 0, -0.349715, 0, -0.194714, -7.77325, 0.26, -8.668700000000001)
-
-[node name="Node3D_56" parent="Habitats/reeds" unique_id=547346447 groups=["nature_assets"] instance=ExtResource("10_6kny7")]
-transform = Transform3D(0.365342, 0, 0.490357, 0, 0.611494, 0, -0.490357, 0, 0.365342, 11.0537, 0.26, -8.569499999999998)
-
-[node name="Node3D_57" parent="Habitats/reeds" unique_id=506510965 groups=["nature_assets"] instance=ExtResource("11_sydr0")]
-transform = Transform3D(0.0579391, 0, -0.623403, 0, 0.62609, 0, 0.623403, 0, 0.0579391, 2.39449, 0.26, -7.825899999999997)
-
-[node name="Node3D_58" parent="Habitats/reeds" unique_id=1433303419 groups=["nature_assets"] instance=ExtResource("9_ssk61")]
-transform = Transform3D(0.214011, 0, -0.586558, 0, 0.624381, 0, 0.586558, 0, 0.214011, -6.40718, 0.26, -8.75)
-
-[node name="Node3D_59" parent="Habitats/reeds" unique_id=369021318 groups=["nature_assets"] instance=ExtResource("10_6kny7")]
-transform = Transform3D(0.549319, 0, 0.0664945, 0, 0.553329, 0, -0.0664945, 0, 0.549319, -13.9812, 0.26, -8.280299999999997)
-
-[node name="Node3D_60" parent="Habitats/reeds" unique_id=794344450 groups=["nature_assets"] instance=ExtResource("11_sydr0")]
-transform = Transform3D(0.646175, 0, 0.0551817, 0, 0.648526, 0, -0.0551817, 0, 0.646175, 12.5749, 0.26, -7.6285000000000025)
-
+[node name="Interface" parent="HUD" unique_id=1245703781 instance=ExtResource("hud")]
+grow_horizontal = 2
+grow_vertical = 2
