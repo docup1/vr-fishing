@@ -85,5 +85,9 @@ func run():
 	if game.riding or game.stored_fish.size() != 1: return fail("deliver")
 	game._save_system.reset()
 	print("PASS: VR simulator from cabin to dock, rowing, casting, winding, delivery")
+	# The dummy mixer drains stopped WAV voices on its own thread.
+	for kind in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for player in game.find_children("*", kind, true, false): player.stop()
+	await create_timer(0.15, true, false, true).timeout
 	game.queue_free()
 	quit()

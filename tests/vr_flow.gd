@@ -313,6 +313,10 @@ func run_test() -> void:
 	game._on_vr_left_button("grip_click")
 	check(not game.box_open, "grip closes catch box")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
+	# The dummy mixer drains stopped WAV voices on its own thread.
+	for kind in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for player in game.find_children("*", kind, true, false): player.stop()
+	await create_timer(0.15, true, false, true).timeout
 	game.queue_free()
 	await process_frame
 	await process_frame
