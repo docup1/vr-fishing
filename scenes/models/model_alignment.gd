@@ -27,6 +27,7 @@ extends Resource
 ## Most imported fish face +Z. The displayed profile faces +X.
 @export var fish_model_yaw_degrees := 90.0
 @export var fish_yaw_overrides: Dictionary = {
+	"fish1": -90.0,
 	"som": 0.0,
 	"безумец": -90.0,
 	"камбала": 180.0,
@@ -35,4 +36,4 @@ extends Resource
 @export var fish_pitch_overrides: Dictionary = {"камбала": 90.0}
 ## Turn caught fish toward the viewer while keeping their swimming direction intact.
 @export var catch_yaw_degrees := -50.0
-@export var catch_yaw_overrides: Dictionary = {"безумец": -65.0, "камбала": -20.0}
+@export var catch_yaw_overrides: Dictionary = {"fish1": -65.0, "безумец": -65.0, "камбала": -20.0}

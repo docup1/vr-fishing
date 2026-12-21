@@ -294,7 +294,7 @@ func display_species() -> void:
 		if not shown_fish.is_empty():
 			var model := fish_copy(shown_fish,slot)
 			if slot != game.swimming_fish:
-				_face_caught_fish(model, str(fish_models.get(shown_fish, "")))
+				_face_caught_fish(model, str(fish_models.get(shown_fish, "fish1")))
 			model.set_meta("species",true)
 
 func _asset_bounds(node: Node, parent_transform: Transform3D = Transform3D.IDENTITY) -> AABB:
@@ -346,7 +346,7 @@ func _make_downloaded_fish(parent: Node3D) -> Node3D:
 	parent.add_child(fish)
 	var model = (load("res://GLB/fish/fish1.glb") as PackedScene).instantiate() as Node3D
 	model.scale = Vector3.ONE * game.world_definition.model_alignment.fish_model_scale
-	model.rotation_degrees.y = game.world_definition.model_alignment.fish_model_yaw_degrees
+	_align_fish_model(model, "fish1")
 	fish.add_child(model)
 	# Keep the existing animation interface; this model has no separate tail.
 	var tail = Node3D.new()

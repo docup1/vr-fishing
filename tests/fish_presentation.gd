@@ -43,8 +43,18 @@ func run() -> void:
 				else:
 					check(heading.dot(Vector3.BACK) > 0.3 and heading.dot(Vector3.RIGHT) > 0.3, "caught fish faces viewer: " + model_id)
 	var ordinary: Node3D = world.fish_copy("Прудовая рыбка", holder)
-	check((ordinary.get_child(0).basis * Vector3.BACK).normalized().dot(Vector3.RIGHT) > 0.999, "ordinary fish faces right")
+	check((ordinary.get_child(0).basis * Vector3.FORWARD).normalized().dot(Vector3.RIGHT) > 0.999, "ordinary fish swims head first")
 	ordinary.free()
+	game.current_fish = "Прудовая рыбка"
+	world.display_species()
+	for slot in [game.fish_model, game.boss_model, game.swimming_fish]:
+		for visual in slot.get_children():
+			if not visual.has_meta("species"): continue
+			var heading: Vector3 = (visual.basis * visual.get_child(0).basis * Vector3.FORWARD).normalized()
+			if slot == game.swimming_fish:
+				check(heading.dot(Vector3.RIGHT) > 0.999, "ordinary fish follows swimming direction")
+			else:
+				check(heading.dot(Vector3.BACK) > 0.8, "ordinary fish looks toward the player")
 	for fish_name in ["Кривая щучка", "Лещ", "Рогатый Кузовок", "Прудовая рыбка"]:
 		game.current_fish = fish_name
 		world.display_species()
