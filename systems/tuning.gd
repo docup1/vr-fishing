@@ -196,6 +196,7 @@ func toggle() -> void:
 		update_panel()
 		return
 	game.tuning_open = not game.tuning_open
+	game._update_ui()
 	if not game.vr_active or game.vr_simulator:
 		if game.tuning_open:
 			_previous_mouse_mode = Input.mouse_mode
