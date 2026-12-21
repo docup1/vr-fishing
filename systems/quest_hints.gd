@@ -19,7 +19,14 @@ func actions() -> Array:
 		if menu.controller_guide.visible: return []
 		return [["L","stick","Выбор"],["R","A","Открыть"]]
 	if game.sleep_open: return [["L","stick","Время"],["R","A","Спать"],["R","B","Отмена"]]
-	if game.box_open: return [["L","X","Назад"],["L","Y","Дальше"],["LR","grip","Закрыть"]]
+	if game.box_open:
+		var contents := []
+		for i in 2:
+			if game._interaction_ui.near_lid(i): contents.append(["L" if i == 0 else "R","grip","Закрыть"])
+		if game._interaction_ui.box_pages > 1:
+			contents.append(["L","X","Назад"])
+			contents.append(["L","Y","Дальше"])
+		return contents
 	if game.map_open: return [["L","X","Страница"],["L","Y","Закрыть"]]
 	if game.book_open: return [["L","X","Назад"],["L","Y","Дальше"],["R","A","Закрыть"]]
 	if game.state == "dialogue":
@@ -30,23 +37,24 @@ func actions() -> Array:
 	if not game.riding:
 		var action: String = game._boat_system.nearby_action()
 		return [] if action.is_empty() else [["L","X",action]]
+	var hints := []
 	for i in 2:
-		if game._interaction_ui.near_lid(i): return [["L" if i == 0 else "R","grip","Открыть ящик"]]
-	if game.rod_mode:
-		if game.state in ["waiting", "casting", "reeling"]: return []
-		var hand := "R" if game.vr_rod_hand == 1 else "L"
-		if game.state in ["bite","reeling"]:
-			return [["L" if hand == "R" else "R","grip","Зажать у катушки" if game.state == "bite" else "Держать и крутить"]]
-		if game.vr_trigger_pressed: return [[hand,"trigger","Отпусти на взмахе"]]
-		return [[hand,"","Замах назад и вперёд"]]
-	for i in 2:
-		if not game.vr_holding_oar[i] and game._vr_fishing_system.can_pick_up(i,0.25):
-			return [["L" if i == 0 else "R","grip","Взять удочку"]]
-	for i in 2:
+		var side := "L" if i == 0 else "R"
 		var hand: Node3D = game.left_controller if i == 0 else game.right_controller
-		if not game.vr_holding_oar[i] and game._vr_system.nearest_handle(i, hand.global_position) >= 0:
-			return [["L" if i == 0 else "R","grip","Взять весло"]]
-	return []
+		if game._interaction_ui.near_lid(i):
+			hints.append([side,"grip","Открыть ящик"])
+		elif game.rod_mode:
+			if game.state == "bite" and i != game.vr_rod_hand:
+				hints.append([side,"grip","Зажать у катушки"])
+			elif i == game.vr_rod_hand and game.state == "idle":
+				hints.append([side,"trigger","Отпусти на взмахе"] if game.vr_trigger_pressed else [side,"","Замах назад и вперёд"])
+		elif game.vr_holding_oar[i]:
+			hints.append([side,"grip","Отпустить весло"])
+		elif game._vr_system.nearest_handle(i, hand.global_position) >= 0:
+			hints.append([side,"grip","Взять весло"])
+		elif game._vr_fishing_system.can_pick_up(i,0.25):
+			hints.append([side,"grip","Взять удочку"])
+	return hints
 
 func _process(delta):
 	var next := actions()

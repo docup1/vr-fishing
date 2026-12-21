@@ -1,6 +1,7 @@
 extends RefCounted
 
 var game
+var box_pages := 1
 var lid_label: Label3D
 var previous_view: Transform3D
 var loaded_fish: Node3D
@@ -208,6 +209,7 @@ func update_box_panel() -> void:
 	var names: Array[String] = []
 	for fish_name in groups: names.append("%s × %d" % [fish_name, groups[fish_name]])
 	var page_count = maxi(1, ceili(float(names.size()) / 5.0))
+	box_pages = page_count
 	game.box_page = posmod(game.box_page, page_count)
 	var page = names.slice(game.box_page * 5, game.box_page * 5 + 5)
 	var navigation = "\n‹   ›" if page_count > 1 else ""

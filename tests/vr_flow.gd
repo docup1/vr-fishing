@@ -314,5 +314,7 @@ func run_test() -> void:
 	check(not game.box_open, "grip closes catch box")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	game.queue_free()
+	await process_frame
+	await process_frame
 	print("PASS: VR rig, menus, boat, casting, hooking and fish choice" if failures == 0 else "VR failures: %d" % failures)
 	quit(1 if failures else 0)
