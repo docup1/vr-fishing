@@ -89,6 +89,20 @@ func _has_collision_shape(node: Node) -> bool:
 		if _has_collision_shape(child): return true
 	return false
 
+
+func tint_surface(root: Node3D, material_name: String, tint: Color) -> void:
+	for mesh in root.find_children("*", "MeshInstance3D", true, false):
+		for index in mesh.mesh.get_surface_count():
+			var source: Material = mesh.get_active_material(index)
+			if not source is StandardMaterial3D or source.resource_name != material_name: continue
+			var copy := source.duplicate() as StandardMaterial3D
+			copy.albedo_color = tint
+			if material_name == "Material.005":
+				copy.metallic = 0.0
+				copy.roughness = 0.86
+			mesh.mesh = mesh.mesh.duplicate()
+			mesh.mesh.surface_set_material(index, copy)
+
 var authored_rod := Transform3D.IDENTITY
 var catch_height := 0.45
 var default_lake := false
@@ -112,6 +126,11 @@ func _build_world() -> void:
 	game.collection_root = game.get_node("FishCollection")
 	if default_lake:
 		_bind_lake(water)
+		tint_surface(game.get_node("Designer_house"), "Material.005", Color("966444"))
+		game.home_light.omni_range = 4.7
+		game.home_light.omni_attenuation = 0.65
+		game.home_light.position = game.get_node("Designer_house").position + Vector3(-0.45,2.1,0)
+		game.home_light.light_color = Color("ffe1bb")
 	else:
 		game.world_definition.queue_free()
 		game.world_definition = game.world_layout.instantiate()
@@ -347,6 +366,7 @@ func _make_downloaded_fish(parent: Node3D) -> Node3D:
 	var model = (load("res://GLB/fish/fish1.glb") as PackedScene).instantiate() as Node3D
 	model.scale = Vector3.ONE * game.world_definition.model_alignment.fish_model_scale
 	_align_fish_model(model, "fish1")
+	tint_surface(model, "Material.002", Color("388f92"))
 	fish.add_child(model)
 	# Keep the existing animation interface; this model has no separate tail.
 	var tail = Node3D.new()
@@ -361,9 +381,11 @@ func _refresh_collection() -> void:
 	# A wall display replaces the old tanks, following the cabin's style.
 	# Centers of the six carved mounts, relative to the board center.
 	var mounts := [Vector2(-0.67,0), Vector2(-0.29,0.12), Vector2(0.29,0.12), Vector2(0.67,0), Vector2(-0.29,-0.12), Vector2(0.29,-0.12)]
-	var columns := maxi(3, ceili(sqrt(game.stored_fish.size() * 2.0)))
+	var columns := maxi(3, ceili(sqrt(game.stored_fish.size() * 1.4)))
 	var rows := maxi(1, ceili(float(game.stored_fish.size()) / columns))
-	var spacing := minf(1.75 / columns, 0.46 / (rows * 0.5))
+	var spacing := minf(1.70 / columns, 1.28 / rows)
+	if game.stored_fish.size() > mounts.size():
+		_box(game.collection_root, game.world_definition.collection_anchor + Vector3.BACK * 0.045, Vector3(1.76, rows * spacing + 0.04, 0.07), Color("67412c"))
 	for index in range(game.stored_fish.size()):
 		var entry = game.stored_fish[index]
 		if not entry is Dictionary: continue
@@ -371,15 +393,18 @@ func _refresh_collection() -> void:
 		var offset: Vector2
 		if game.stored_fish.size() <= mounts.size():
 			offset = mounts[index]
-			spacing = 0.54
+			spacing = 0.26
 		else:
-			offset = Vector2(index % columns - (columns - 1) * 0.5, ((rows - 1) * 0.5 - floorf(float(index) / columns)) * 0.5) * spacing
+			offset = Vector2(index % columns - (columns - 1) * 0.5, ((rows - 1) * 0.5 - floorf(float(index) / columns))) * spacing
 		plaque.position = game.world_definition.collection_anchor + Vector3(offset.x, offset.y, 0)
 		plaque.scale = Vector3.ONE * spacing
 		game.collection_root.add_child(plaque)
 		var fish = fish_copy(entry.get("name",""),plaque)
-		fish.position = Vector3(0, 0, -0.10)
-		fish.scale = Vector3.ONE * 0.32
+		var bounds := _asset_bounds(fish)
+		var factor := 0.86 / maxf(bounds.size[bounds.get_longest_axis_index()], 0.001)
+		fish.scale *= factor
+		fish.position = (fish.position - bounds.get_center()) * factor
+		fish.position.z -= bounds.size.z * factor * 0.5
 		fish.add_to_group("collection_fish")
 
 func _water_height(x: float, z: float) -> float:

@@ -139,7 +139,7 @@ func _update_environment() -> void:
 	var daytime = maxf(0.0, sin((fmod(game.clock_minutes, 1440.0) / 1440.0 - 0.25) * TAU))
 	game.sunlight.light_energy = lerpf(0.2, 1.2, daytime)
 	game.sunlight.light_color = Color(0.58, 0.66, 0.82).lerp(Color(1.0, 0.91, 0.77), daytime)
-	game.home_light.light_energy = lerpf(1.5, 0.35, daytime)
+	game.home_light.light_energy = lerpf(2.4, 1.35, daytime) if game._world_system.default_lake else lerpf(1.5, 0.35, daytime)
 	var hour = fmod(game.clock_minutes, 1440.0) / 60.0
 	var hours: Vector2 = game.world_definition.rescue_hours
 	var in_window: bool = (hour >= hours.x or hour < hours.y) if hours.x > hours.y else (hour >= hours.x and hour < hours.y)
