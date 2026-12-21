@@ -6,6 +6,8 @@ const INK := Color("102b35")
 const PAPER := Color("fff4d8")
 const GOLD := Color("ffd075")
 const MINT := Color("99dfca")
+var journal_index: Label
+var last_page := -1
 var speaker: Label
 var shade: ColorRect
 var dialogue_mouse_active := false
@@ -90,6 +92,20 @@ func _skin() -> void:
 		label.add_theme_color_override("font_color", PAPER)
 	for label in [game.hud_title, game.map_title, game.ui_root.get_node("Menu/Column/title")]:
 		label.add_theme_color_override("font_color", GOLD)
+	var page := StyleBoxFlat.new()
+	page.bg_color = Color("efdeb5")
+	page.border_color = Color("724328")
+	page.set_border_width_all(7)
+	page.set_corner_radius_all(10)
+	for panel in [game.overlay_background, game.map_background]:
+		panel.add_theme_stylebox_override("panel", page)
+	for label in [game.map_title, game.map_legend, game.map_footer]:
+		label.add_theme_color_override("font_color", INK)
+		label.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+	journal_index = _label(game.overlay_background, Vector2(32,32), 19)
+	journal_index.add_theme_color_override("font_color", INK)
+	journal_index.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+	game.overlay_background.draw.connect(_draw_binding)
 	speaker = _label(game.overlay, Vector2.ZERO, 22)
 	speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	speaker.add_theme_color_override("font_color", GOLD)
@@ -104,6 +120,16 @@ func _skin() -> void:
 	game.progress_title.add_theme_color_override("font_color", PAPER)
 	game.progress_title.add_theme_color_override("font_outline_color", INK)
 	game.progress_title.add_theme_constant_override("outline_size", 6)
+
+func _draw_binding() -> void:
+	var panel: Panel = game.overlay_background
+	var x: float = panel.size.x * 0.39
+	for i in 12:
+		var color := Color(0.26,0.12,0.05,0.22 * (1.0-i/12.0))
+		for sign_value in [-1,1]:
+			var px: float = x + i * sign_value
+			panel.draw_line(Vector2(px,7),Vector2(px,panel.size.y-7),color,1)
+	panel.draw_line(Vector2(32,76), Vector2(x-30,76), Color("9b643a"),2)
 
 func _label(parent: Node, pos: Vector2, font_size: int) -> Label:
 	var label = Label.new()
@@ -257,16 +283,23 @@ func _update_ui() -> void:
 			var first = (game.map_page - 1) * 2
 			game.map_legend.text = "ЗАМЕТКИ  %d / %d\n\n" % [game.map_page, page_count - 1] + "\n\n".join(game.map_hints.slice(first, first + 2))
 		game.map_footer.text = ("X — страницы  •  Y — закрыть карту" if game.vr_active else "← / → — страницы  •  M — закрыть карту") if page_count > 1 else ("Y — закрыть карту" if game.vr_active else "M — закрыть карту")
+	game.overlay.add_theme_color_override("font_color", INK if game.book_open else PAPER)
+	game.overlay.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
 	if game.book_open:
-		game.overlay.text = "КНИГА РЫБАКА\n\nЗдесь хранятся истории и заметки об озере.\n\nЧастей истории: %d / %d     Главарей: %d / %d\nРыб в коллекции дома: %d\n\nTab — закрыть книгу" % [game._story_count(), game._story_total(), game.caught_bosses.size(), game.ZONES.size(), game.stored_fish.size()]
-		if not game.journal_entries.is_empty():
-			var journal_pages: Array = game._narrative_system.ordered_journal_entries()
-			var page_count = maxi(1, journal_pages.size())
-			game.book_page = clampi(game.book_page, 0, page_count - 1)
-			var first = game.book_page
-			var page = journal_pages.slice(first, mini(first + 1, journal_pages.size()))
-			game.overlay.text = "КНИГА РЫБАКА    •    ЗАПИСЬ  %d / %d\n\n" % [game.book_page + 1, page_count] + "\n".join(page) + "\n\nTab — закрыть книгу"
-			if page_count > 1: game.overlay.text += "\n" + ("X / Y" if game.vr_active else "← / →") + " — страницы"
+		var pages: Array = game._narrative_system.ordered_journal_entries()
+		game.book_page = clampi(game.book_page, 0, maxi(0, pages.size()-1))
+		var split: float = game.overlay_background.size.x * 0.39
+		journal_index.size.x = split - 56
+		journal_index.text = "ДНЕВНИК РЫБАКА\n\n\nИстории     %d / %d\nГлавари     %d / %d\nТрофеи     %d\nВ лодке     %d\n\nЭнергия    %d%%" % [game._story_count(), game._story_total(), game.caught_bosses.size(), game.ZONES.size(), game.stored_fish.size(), game.pending_fish.size(), ceili(game.energy)]
+		if not game.vr_active: journal_index.text += "\n\n←  →   Листать\nTab    Закрыть"
+		game.overlay.position.x = game.overlay_background.position.x + split + 28
+		game.overlay.size.x = game.overlay_background.size.x - split - 56
+		game.overlay.add_theme_font_size_override("font_size", 18)
+		game.overlay.text = "Первая запись\n\nЗдесь появятся истории рыб, которых ты отпустишь." if pages.is_empty() else "Запись %d / %d\n\n%s" % [game.book_page + 1, pages.size(), pages[game.book_page]]
+		if last_page != game.book_page:
+			last_page = game.book_page
+			game.overlay.modulate.a = 0.3
+			game.overlay.create_tween().tween_property(game.overlay,"modulate:a",1.0,0.2)
 	elif game.state == "dialogue":
 		if game._narrative_system.current_dialogue.is_empty(): game._narrative_system.start(game.current_dialogue_id if not game.current_dialogue_id.is_empty() else game.current_type)
 		var node: Dictionary = game._narrative_system.node()
@@ -288,6 +321,7 @@ func _update_ui() -> void:
 		game.overlay_background.size.y = height
 		game.overlay_background.position.y = screen.y - height - 24.0 if game.state == "dialogue" else (screen.y - height) * 0.5
 		game.overlay.position.y = game.overlay_background.position.y + 24.0
+		game.overlay.size.y = height - 48.0
 		if dialogue_open:
 			var count = game._narrative_system.choices().size()
 			var gap := 10.0
