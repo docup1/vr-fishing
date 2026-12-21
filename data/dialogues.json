@@ -971,5 +971,42 @@
         ]
       }
     ]
+  },
+  "veduny_return_delivered": {
+    "start": "greeting",
+    "nodes": [
+      {
+        "id": "greeting",
+        "speaker": "{fish}",
+        "text": "Ты собрал все истории. Все шестеро главарей уже дома. Вернись к причалу, и можно будет начать спасение.",
+        "choices": [
+          {
+            "text": "Дальше",
+            "next": "story"
+          }
+        ]
+      },
+      {
+        "id": "story",
+        "speaker": "{fish}",
+        "text": "Затем приплывай к месту: {rescue_hint}. Нужно выловить клетку.",
+        "choices": [
+          {
+            "text": "Я помогу",
+            "outcome": "release",
+            "effects": [
+              {
+                "type": "flag",
+                "id": "rescue_planned"
+              },
+              {
+                "type": "hint",
+                "text": "Все главари дома. Вернись к причалу. Место спасения — {rescue_hint}."
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 }

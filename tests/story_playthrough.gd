@@ -89,7 +89,7 @@ func run():
 	game._interact()
 	check(game.caught_bosses.size() == 6 and not game.story_flags.get("rescue_ready", false), "delivery alone does not unlock rescue")
 	cast_at("pier", "friend")
-	check(game.current_dialogue_id == "veduny_return", "all chapters unlock the plan")
+	check(game.current_dialogue_id == "veduny_return_delivered", "plan acknowledges already delivered bosses")
 	answer(0)
 	finish_read()
 	check(game.story_flags.get("rescue_planned", false), "professor sets plan")
