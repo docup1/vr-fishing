@@ -73,6 +73,7 @@ func open(next_mode: String):
 	game.book_open = false
 	game.map_open = false
 	game._update_ui()
+	if is_instance_valid(game._ui_system.camera_notice): game._ui_system.camera_notice.hide()
 	for control in [game.hud_background, game.hud_title, game.hud, game.prompt_background, game.prompt, game.info_background, game.info, game.bar, game.progress_title, game.overlay_background, game.overlay]:
 		control.visible = false
 	for button in game.dialogue_buttons: button.visible = false
@@ -104,6 +105,7 @@ func close():
 		game._boat_system.align_land_view()
 	root.visible = false
 	game._interaction_ui.last_context = ""
+	if game._catch_presentation.show_choices(): game._catch_presentation.place_choices()
 	game._update_ui()
 	mode = ""
 	confirmation = ""

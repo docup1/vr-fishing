@@ -7,6 +7,11 @@ func update(delta: float) -> void:
 	if game._menu_system.root.visible:
 		game._menu_system.update_vr_input()
 		return
+	if game._catch_presentation.active():
+		if game.vr_active: game._vr_system.update_hand_visibility()
+		game._catch_presentation.update(delta)
+		game._update_ui()
+		return
 	game._interaction_ui.sync_anchor()
 	if game.map_open or game.book_open:
 		game._update_ui()
@@ -145,6 +150,7 @@ func _update_fishing(delta: float) -> void:
 				game.state = "dialogue"
 				game._narrative_system.catch_fish()
 				game._position_vr_ui()
+				game._catch_presentation.begin()
 				game.bobber.visible = false
 				game.holding_zone.visible = false
 				game.fish_wake.visible = false
@@ -174,7 +180,7 @@ func _update_environment() -> void:
 	game.scene_environment.ambient_light_energy = lerpf(0.35, 0.8, daytime)
 
 func update_physics(delta: float) -> void:
-	if game._menu_system.root.visible or game.map_open or game.book_open: return
+	if game._menu_system.root.visible or game.map_open or game.book_open or game._catch_presentation.active(): return
 	game._boat_system.check_head(delta)
 	if game.tuning_open or game.box_open or game.sleep_open or game._menu_system.root.visible: return
 	if not game.riding and game.state == "idle" and not game.book_open and not game.map_open:

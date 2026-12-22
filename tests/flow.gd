@@ -50,6 +50,8 @@ func run_flow() -> void:
 	game.map_open = false
 	game._update_ui()
 	check(not game.map_image.visible and game.map_viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED, "map closes and stops rendering")
+	game.player.rotation.y = 0.0 # Face the open doorway for the movement test.
+	var start_z: float = game.player.position.z
 	var press := InputEventKey.new()
 	press.keycode = KEY_W
 	press.pressed = true
@@ -60,7 +62,7 @@ func run_flow() -> void:
 	release.keycode = KEY_W
 	release.pressed = false
 	Input.parse_input_event(release)
-	check(game.player.position.z < 19.95, "keyboard moves the character through physics")
+	check(game.player.position.z < start_z - 0.05, "keyboard moves the character through physics")
 	game.player_velocity = Vector3.ZERO
 	game.player.position = Vector3(0, 0, 19)
 	var wall_hit = game.player.move_and_collide(Vector3(8, 0, 0))
@@ -134,8 +136,12 @@ func run_flow() -> void:
 	check(game.overlay_background.position.x >= 0 and game.overlay_background.position.x + game.overlay_background.size.x <= root.get_visible_rect().size.x, "dialogue panel fits viewport")
 	check(game.overlay_background.position.y >= 0 and game.overlay_background.position.y + game.overlay_background.size.y <= root.get_visible_rect().size.y, "dialogue panel fits viewport height")
 	check(game._narrative_system.deciding and game._narrative_system.node().text.is_empty(), "story hidden until release")
+	game._catch_presentation.update(game._catch_presentation.APPROACH_TIME)
+	game._update_ui()
 	game._choose_dialogue(0)
 	check(game._narrative_system.promised_release, "release unlocks story")
+	game._catch_presentation.update(game._catch_presentation.RETURN_TIME)
+	game._update_ui()
 	for step in 12:
 		if game.state != "dialogue": break
 		game._choose_dialogue(0)

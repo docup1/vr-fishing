@@ -188,6 +188,7 @@ var tuning_geometry_pending := false
 var tuning_panel: Label
 var _menu_system
 var _session_system
+var _catch_presentation
 var _tuning_system
 var _remote_tuning: Node
 var _interaction_ui
@@ -216,6 +217,7 @@ func _ready() -> void:
 	_save_system = preload("res://systems/save.gd").new(self)
 	_menu_system = preload("res://systems/menu.gd").new(self)
 	_session_system = preload("res://systems/session.gd").new(self)
+	_catch_presentation = preload("res://systems/catch_presentation.gd").new(self)
 	_tuning_system = preload("res://systems/tuning.gd").new(self)
 	_settings_system = preload("res://systems/settings.gd").new(self)
 	_shore_system = preload("res://systems/shore.gd").new(self)
@@ -435,6 +437,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_update_tuning_panel()
 			return
 	if tuning_open: return
+	if _catch_presentation.active() and event is InputEventMouseMotion: return
 	_vr_system._unhandled_input(event)
 
 func _next_tuning_profile() -> void:
@@ -505,6 +508,7 @@ func _choose_dialogue(index: int) -> void:
 	if state != "dialogue": return
 	if _narrative_system.current_dialogue.is_empty():
 		_narrative_system.start(current_dialogue_id if not current_dialogue_id.is_empty() else current_type)
+	if _catch_presentation.handle_choice(index): return
 	_narrative_system.choose(index)
 
 func _choose_fish(release: bool) -> void:

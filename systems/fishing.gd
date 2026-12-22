@@ -315,7 +315,7 @@ func _choose_fish(release: bool) -> void:
 		else:
 			game._show_message("Рыба рассказала часть истории Кузовка. Запись в книге.", 6)
 	elif not release:
-		game._interaction_ui.store_animation()
+		if not game._catch_presentation.active(): game._interaction_ui.store_animation()
 		game.pending_fish.append({"name": game.current_fish, "type": game.current_type, "zone": game.current_zone, "zone_id": game._zone_id(game.current_zone)})
 		if game.current_type == "boss": game.boss_in_box = true
 		else: game.caught_other += 1

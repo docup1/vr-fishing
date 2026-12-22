@@ -148,7 +148,8 @@ func _dialogue_sets_flag(dialogue_id: String, flag: String) -> bool:
 func catch_fish() -> void:
 	start(game.current_dialogue_id if not game.current_dialogue_id.is_empty() else game.current_type)
 	species[game.current_fish] = true
-	deciding = game.current_type == "friend"
+	# The rescue cage has its own scripted opening sequence.
+	deciding = game.current_type != "rescue"
 	if game.vr_active:
 		game.rod_mode = false
 		game._vr_fishing_system.place_on_boat(true)
@@ -205,7 +206,7 @@ func _journal_effects(dialogue: Variant) -> Array:
 
 func node() -> Dictionary:
 	if deciding:
-		return {"speaker":"{fish}", "text":"", "choices":[{"text":"Отпустить"},{"text":"В ящик"}]}
+		return {"speaker":"{fish}", "text":"", "choices":[{"text":"Отпустить"},{"text":"Убрать в ящик"}]}
 	for item in dialogues.get(current_dialogue, {}).get("nodes", []):
 		if item is Dictionary and str(item.get("id", "")) == current_node: return item
 	return {}
@@ -227,6 +228,9 @@ func choices() -> Array:
 		var absent = str(choice.get("condition_not", ""))
 		if not absent.is_empty() and game.story_flags.get(absent, false): continue
 		if promised_release and choice.get("outcome","") == "keep": continue
+		if promised_release and choice.get("outcome", "") == "release" and choice.get("text", "") == "Отпустить":
+			choice = choice.duplicate()
+			choice["text"] = "Дальше"
 		result.append(choice)
 	if result.is_empty():
 		# An incorrectly authored condition must not trap the player forever.
@@ -241,7 +245,17 @@ func choose(index: int):
 		if index == 1:
 			game._fishing_system._choose_fish(false)
 			current_dialogue = ""
+			current_node = ""
+			game.current_dialogue_id = ""
 		else:
+			# Ordinary fish have no story. Other fish keep their authored
+			# dialogue and effects after the release animation.
+			if current_dialogue == "other":
+				var release_options := choices()
+				for i in release_options.size():
+					if release_options[i].get("outcome", "") == "release":
+						choose(i)
+						return
 			promised_release = true
 			game._save_system.autosave()
 		return

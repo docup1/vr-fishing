@@ -26,7 +26,12 @@ func _save_game(automatic := false) -> bool:
 		data["catch"] = {"name":game.current_fish,"type":game.current_type,"zone":game.current_zone,"id":story.current_dialogue,"node":story.current_node,"decision":story.deciding,"release":story.promised_release}
 	data["journal_entry_ids"] = game.journal_entry_ids
 	if not game.vr_active:
-		data["desktop_view"] = [game.player.rotation.y, game.camera.rotation.x]
+		# The catch camera temporarily looks down into the box. Persist the
+		# player's original view even if an autosave occurs during the move.
+		var pitch: float = game.camera.rotation.x
+		if game._catch_presentation.active():
+			pitch = game._catch_presentation.home_pose.basis.get_euler().x
+		data["desktop_view"] = [game.player.rotation.y, pitch]
 	var temp_path: String = game.save_path + ".tmp"
 	var file := FileAccess.open(temp_path, FileAccess.WRITE)
 	if not file:

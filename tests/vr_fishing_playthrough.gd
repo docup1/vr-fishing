@@ -16,6 +16,8 @@ func run() -> void:
 	game.save_path = "user://vr_fishing_playthrough_%d.json" % Time.get_ticks_usec()
 	root.add_child(game)
 	await process_frame
+	# Ballistic vectors below are expressed in world coordinates with -Z forward.
+	game.player.rotation.y = 0.0
 	game.riding = true
 	game.boat.position = Vector3(45, 0, -25)
 	game.player.position = game.boat.position + Vector3(0, 0.5, 0)

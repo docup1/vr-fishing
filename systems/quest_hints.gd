@@ -13,6 +13,7 @@ func _ready():
 	z_index = 25
 
 func actions() -> Array:
+	if game._catch_presentation.active() and not game._catch_presentation.show_choices(): return []
 	var menu = game._menu_system
 	if not menu or not is_instance_valid(menu.root) or game.tuning_open: return []
 	if menu.root.visible:
@@ -31,8 +32,9 @@ func actions() -> Array:
 	if game.book_open: return [["L","X","Назад"],["L","Y","Дальше"],["R","A","Закрыть"]]
 	if game.state == "dialogue":
 		var list := []
-		for i in game._narrative_system.choices().size():
-			list.append(["L" if i == 2 else "R",["A","B","X"][i],""])
+		var choices: Array = game._narrative_system.choices()
+		for i in choices.size():
+			list.append(["L" if i == 2 else "R",["A","B","X"][i],str(choices[i].get("text", ""))])
 		return list
 	if not game.riding:
 		var action: String = game._boat_system.nearby_action()
@@ -72,6 +74,23 @@ func _draw():
 	var menu: bool = game._menu_system.root.visible
 	var dialog: bool = not menu and game.state == "dialogue"
 	var screen: Vector2 = game.ui_root.size
+	if dialog:
+		# Keep button instructions in the camera's upper corner, clear of the
+		# world-space dialogue and its selectable answers.
+		for i in cards.size():
+			var card: Array = cards[i]
+			var center := Vector2(screen.x - 190, 86 + i * 72)
+			var style := StyleBoxFlat.new()
+			style.bg_color = Color("102b32f5")
+			style.set_corner_radius_all(14)
+			draw_style_box(style, Rect2(center - Vector2(160, 30), Vector2(320, 60)))
+			device(center - Vector2(130, 0), card[0] == "L", card[1], 0.46)
+			var badge := center - Vector2(83, 0)
+			draw_circle(badge, 15, SUN)
+			draw_string(ThemeDB.fallback_font, badge + Vector2(-13, 7), card[1], HORIZONTAL_ALIGNMENT_CENTER, 26, 20, INK)
+			var label := fit_text(str(card[2]), 222, 21)
+			draw_string(ThemeDB.fallback_font, center + Vector2(-58, 7), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, SHELL)
+		return
 	var width := minf(280, (screen.x-30)/cards.size())
 	var y := 67.0 if game.riding and not menu and not game.box_open and not game.map_open and not game.book_open and not dialog else screen.y-68
 	for i in cards.size():
@@ -79,8 +98,6 @@ func _draw():
 		var center := Vector2(screen.x/2 + (i-(cards.size()-1)*0.5)*width,y)
 		if menu or game.map_open:
 			center = Vector2(screen.x/2 + (-1 if i == 0 else 1) * minf(screen.x/2-70, 385 if menu else 545),screen.y/2)
-		elif dialog:
-			center = game.dialogue_buttons[i].get_global_rect().get_center() - Vector2(0,75)
 		elif y == 67.0:
 			center.x = screen.x-24-(cards.size()-i-0.5)*minf(width, (screen.x-500)/cards.size())
 		var vertical: bool = menu or game.map_open or dialog
@@ -98,6 +115,13 @@ func _draw():
 		if not dialog:
 			var start := center + (Vector2(-w/2,50) if vertical else Vector2(83-w/2,6))
 			draw_string(ThemeDB.fallback_font,start,card[2],HORIZONTAL_ALIGNMENT_CENTER,w if vertical else w-88,18,SHELL)
+
+func fit_text(value: String, width: float, font_size: int) -> String:
+	var font := ThemeDB.fallback_font
+	if font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width: return value
+	while not value.is_empty() and font.get_string_size(value + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+		value = value.left(value.length() - 1)
+	return value + "…"
 
 func device(center: Vector2,left: bool,active: String,scale_factor: float):
 	draw_set_transform(center,0,Vector2.ONE*scale_factor)

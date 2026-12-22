@@ -12,6 +12,7 @@ var journal_index: Label
 var last_page := -1
 var speaker: Label
 var shade: ColorRect
+var camera_notice: Label
 var dialogue_mouse_active := false
 var dialogue_previous_mouse_mode := Input.MOUSE_MODE_VISIBLE
 
@@ -58,7 +59,49 @@ func _build_ui() -> void:
 		game._interaction_ui.setup_anchor()
 		var hints = preload("res://systems/quest_hints.gd").new()
 		hints.game = game
-		game.ui_root.add_child(hints)
+		if is_instance_valid(game.vr_ui_viewport):
+			# Controller hints stay in the headset's field of view even when
+			# the dialogue or menu is anchored elsewhere in the world.
+			var hint_view := SubViewport.new()
+			hint_view.size = game.vr_ui_viewport.size
+			hint_view.transparent_bg = true
+			hint_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			game.add_child(hint_view)
+			hint_view.add_child(hints)
+			hints.size = Vector2(hint_view.size)
+			var hud := MeshInstance3D.new()
+			hud.name = "ControllerHints"
+			var quad := QuadMesh.new()
+			# Use a larger angular area than the world panel so hints remain
+			# readable near the edge of the headset view.
+			quad.size = Vector2(3.8, 2.1375)
+			hud.mesh = quad
+			var material := StandardMaterial3D.new()
+			material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			material.albedo_texture = hint_view.get_texture()
+			material.no_depth_test = true
+			material.render_priority = 125
+			hud.material_override = material
+			hud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			game.camera.add_child(hud)
+			hud.position = Vector3(0, 0, -2.0)
+			camera_notice = Label.new()
+			camera_notice.name = "CameraNotice"
+			camera_notice.position = Vector2(290, 135)
+			camera_notice.size = Vector2(700, 80)
+			camera_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			camera_notice.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			camera_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			camera_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			camera_notice.add_theme_font_size_override("font_size", 26)
+			camera_notice.add_theme_color_override("font_color", PAPER)
+			camera_notice.add_theme_color_override("font_outline_color", INK)
+			camera_notice.add_theme_constant_override("outline_size", 7)
+			camera_notice.hide()
+			hint_view.add_child(camera_notice)
+		else:
+			game.ui_root.add_child(hints)
 	for i in 3:
 		var button = game.ui_root.get_node("Answer"+str(i))
 		button.pressed.connect(game._choose_dialogue.bind(i))
@@ -75,7 +118,7 @@ func _build_ui() -> void:
 	_layout_ui()
 
 func style_button(button: Button) -> void:
-	button.add_theme_font_size_override("font_size", 21 if game.vr_active else 19)
+	button.add_theme_font_size_override("font_size", 26 if game.vr_active else 19)
 
 func _skin() -> void:
 	shade = ColorRect.new()
@@ -156,7 +199,7 @@ func _layout_ui() -> void:
 	var vr_boat_hud: bool = game.vr_active and game.riding
 	game.prompt.add_theme_font_size_override("font_size", 16 if vr_boat_hud else (14 if small_screen else 18))
 	game.hud.add_theme_font_size_override("font_size", 15 if small_screen else 19)
-	game.overlay.add_theme_font_size_override("font_size", 16 if small_screen else (23 if game.vr_active else 21))
+	game.overlay.add_theme_font_size_override("font_size", 16 if small_screen else (27 if game.vr_active else 21))
 	game.info.add_theme_font_size_override("font_size", 15 if small_screen else 18)
 	var hud_width = minf(460.0, screen.x - margin * 2.0)
 	game.hud_background.position = Vector2(margin, margin)
@@ -216,7 +259,7 @@ func _layout_ui() -> void:
 
 func _update_ui() -> void:
 	_layout_ui()
-	game._interaction_ui.sync_anchor()
+	if not game._catch_presentation.active(): game._interaction_ui.sync_anchor()
 	shade.visible = not game.vr_active and (game.book_open or game.map_open or game.sleep_open)
 	var dialogue_open = game.state == "dialogue"
 	if not game.vr_active or game.vr_simulator:
@@ -262,7 +305,12 @@ func _update_ui() -> void:
 	game.info_background.visible = false
 	game.info.modulate.a = clampf(game.message_time * 3.0, 0, 1)
 	if game.message.begins_with("✦"): game.info.modulate.a *= clampf((3.2-game.message_time)*3,0,1)
-	game.fish_display.visible = game.state == "dialogue"
+	if is_instance_valid(camera_notice):
+		camera_notice.text = game.info.text
+		camera_notice.modulate.a = game.info.modulate.a
+		camera_notice.visible = game.info.visible and (not is_instance_valid(game._menu_system.root) or not game._menu_system.root.visible)
+		game.info.hide()
+	game.fish_display.visible = game.state == "dialogue" and not game._narrative_system.promised_release and not game._catch_presentation.hide_source_fish()
 	if game.fish_display.visible: game._world_system.display_species()
 	game.fish_model.visible = game.current_type not in ["boss", "rescue"] or (game.current_type == "rescue" and game.story_flags.get("rescue_freed", false))
 	game.boss_model.visible = game.current_type == "boss"
@@ -320,6 +368,9 @@ func _update_ui() -> void:
 			button.visible = true
 		speaker.text = str(node.get("speaker", "{fish}")).replace("{fish}", game.current_fish) + ":"
 		game.overlay.text = "«%s»" % str(node.get("text", "")).replace("{rescue_hint}", game.world_definition.rescue_hint)
+		if game._narrative_system.deciding:
+			speaker.text = game.current_fish
+			game.overlay.text = ""
 		var font: Font = game.overlay.get_theme_font("font")
 		var pixels: int = game.overlay.get_theme_font_size("font_size")
 		speaker.add_theme_font_size_override("font_size", pixels)
@@ -355,6 +406,10 @@ func _update_ui() -> void:
 	if game.vr_active:
 		game.map_footer.visible = false
 		if game.book_open: game.overlay.text = game.overlay.text.split("Tab —")[0]
+	if game._catch_presentation.active() and not game._catch_presentation.show_choices():
+		for control in [game.overlay, game.overlay_background, speaker]:
+			control.hide()
+		for button in game.dialogue_buttons: button.hide()
 
 func _show_message(text: String, duration: float) -> void:
 	if game.vr_active:
