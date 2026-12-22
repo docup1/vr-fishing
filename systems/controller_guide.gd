@@ -20,4 +20,4 @@ func _draw():
 		var entries := ["Стик · ходьба", "X · действие", "Y · карта", "Меню · пауза"] if left else ["Стик · поворот", "A · книга", "B · улов / назад", "Захват · предметы"]
 		for i in 4:
 			draw_string(font,Vector2(x+24+(i%2)*210,263+floori(i/2.0)*43),entries[i],HORIZONTAL_ALIGNMENT_LEFT,205,18,SHELL)
-	draw_string(font,Vector2(0,426),"Меню: наведи луч и нажми указательный курок. Заброс: отпусти курок на взмахе.",HORIZONTAL_ALIGNMENT_CENTER,940,18,INK)
+	draw_string(font,Vector2(0,426),"В меню выбирай стиком и подтверждай кнопкой A или наведи луч и нажми курок.",HORIZONTAL_ALIGNMENT_CENTER,940,18,INK)

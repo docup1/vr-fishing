@@ -19,6 +19,7 @@ var old_mouse_mode := Input.MOUSE_MODE_VISIBLE
 var settings_parent := "main"
 var controls_parent := "main"
 var vr_stick_ready := true
+var stick_selected := false
 var main_tracking_pending := false
 var startup_view := false
 
@@ -69,6 +70,8 @@ func place_main_when_tracked() -> void:
 	game._position_vr_ui()
 
 func open(next_mode: String):
+	stick_selected = false
+	vr_stick_ready = true
 	if not root.visible:
 		old_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -141,15 +144,29 @@ func setup_rays() -> void:
 		ray.visible = false
 		rays.append(ray)
 
+func navigate_stick(axis: float) -> void:
+	if absf(axis) < 0.3:
+		vr_stick_ready = true
+	elif vr_stick_ready and absf(axis) > 0.65:
+		vr_stick_ready = false
+		stick_selected = true
+		move_selection(-1 if axis > 0 else 1)
+
 func update_vr_input() -> void:
 	if not game.vr_active or not root.visible: return
 	place_main_when_tracked()
+	var axis: float = game.left_controller.get_vector2("primary").y
+	var other: float = game.right_controller.get_vector2("primary").y
+	navigate_stick(other if absf(other) > absf(axis) else axis)
 	game._vr_system.update_hand_visibility()
 	if rays.is_empty(): setup_rays()
 	hovered = -1
 	ray_targets = [-1, -1]
 	if not is_instance_valid(game.vr_ui_screen): return
 	var screen: MeshInstance3D = game.vr_ui_screen
+	var to_panel: Vector3 = game.camera.global_position.direction_to(screen.global_position)
+	if to_panel.dot(-game.camera.global_basis.z) < 0.7:
+		game._position_vr_ui()
 	var quad := screen.mesh as QuadMesh
 	for i in 2:
 		var controller: XRController3D = game.left_controller if i == 0 else game.right_controller
@@ -176,7 +193,7 @@ func update_vr_input() -> void:
 				ray_targets[i] = j
 				if hovered < 0: hovered = j
 				break
-	if hovered >= 0:
+	if hovered >= 0 and not stick_selected:
 		selection = hovered
 		buttons[selection].grab_focus()
 	for i in 2:
@@ -201,6 +218,7 @@ func update_trigger(hand: int, value: float) -> bool:
 	return false
 
 func select_ray(hand: int) -> void:
+	stick_selected = false
 	var target: int = ray_targets[hand]
 	if target >= 0 and target < buttons.size() and not buttons[target].disabled:
 		selection = target

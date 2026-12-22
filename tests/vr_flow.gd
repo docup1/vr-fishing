@@ -43,6 +43,16 @@ func run_test() -> void:
 	check(not game._save_system._inside_cabin_object(), "cabin spawn is clear of furniture")
 	var menu_offset: Vector3 = game.vr_ui_screen.global_position - game.camera.global_position
 	check(menu_offset.dot(-game.camera.global_basis.z) > 0.5, "main menu is in front of the player")
+	game.camera.rotation.y += PI
+	game._session_system.update(0.016)
+	check(game.camera.global_position.direction_to(game.vr_ui_screen.global_position).dot(-game.camera.global_basis.z) > 0.99, "late headset rotation recenters menu")
+	game.camera.rotation.y -= PI
+	game._menu_system.navigate_stick(-1)
+	game._menu_system.navigate_stick(-1)
+	check(game._menu_system.selection == 2, "held stick advances once from new game to controls")
+	game.right_controller.button_pressed.emit("ax_button")
+	check(game._menu_system.mode == "controls", "A confirms stick selection")
+	game._menu_system.perform("controls_back")
 	game.camera.position = Vector3(-2.0, 1.15, 1.1)
 	game._session_system.update(0.016)
 	check(game.camera.global_position.distance_to(game.world_definition.player_spawn + Vector3.UP * 2.0) < 0.001, "late XR offset is cancelled while startup menu is still open")
