@@ -14,6 +14,7 @@ var speaker: Label
 var shade: ColorRect
 var dialogue_mouse_active := false
 var dialogue_previous_mouse_mode := Input.MOUSE_MODE_VISIBLE
+var energy_hud: Node3D
 
 func _init(owner):
 	game = owner
@@ -78,6 +79,10 @@ func style_button(button: Button) -> void:
 	button.add_theme_font_size_override("font_size", 21 if game.vr_active else 19)
 
 func _skin() -> void:
+	if game.vr_active:
+		energy_hud = preload("res://scenes/energy_hud.tscn").instantiate()
+		game.camera.add_child(energy_hud)
+		energy_hud.set_energy(game.energy)
 	shade = ColorRect.new()
 	shade.color = Color("06192875")
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -254,6 +259,10 @@ func _update_ui() -> void:
 		item.hide()
 	game.bar.visible = not (game.vr_active or dialogue_open or game.book_open or game.map_open or game.sleep_open or game.box_open or game.tuning_open)
 	game.bar.value = game.energy
+	if is_instance_valid(energy_hud):
+		var menu_open: bool = is_instance_valid(game._menu_system.root) and game._menu_system.root.visible
+		energy_hud.visible = not (menu_open or dialogue_open or game.book_open or game.map_open or game.sleep_open or game.box_open or game.tuning_open)
+		energy_hud.set_energy(game.energy)
 	var clear_view: bool = game.state == "idle" and not (game.book_open or game.map_open or game.sleep_open or game.box_open or game.tuning_open)
 	if clear_view and not game.vr_active and game.message.is_empty():
 		var action: String = game._boat_system.nearby_action()

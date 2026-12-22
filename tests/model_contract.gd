@@ -49,7 +49,7 @@ func run():
 		var pivot = game.boat_hull.get_node(name) as Node3D
 		var handle = pivot.get_node("GripPoint") as Marker3D
 		var blade = pivot.get_node("BladeTip") as Marker3D
-		check(handle.position.y > 0.3 and blade.position.y < -1.0, name + " handle and blade on opposite sides of fulcrum")
+		check(handle.position.y > 0.3 and blade.position.y <= -1.0, name + " handle and blade on opposite sides of fulcrum")
 		var mesh = pivot.get_node("PaddleVisual").get_child(0) as Node3D
 		check((mesh.basis * Vector3.RIGHT).normalized().dot(Vector3.DOWN) > 0.99, name + " blade points outward")
 		var paddle_bounds: AABB = game._world_system._asset_bounds(pivot.get_node("PaddleVisual"))

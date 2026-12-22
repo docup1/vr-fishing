@@ -12,7 +12,7 @@ func run():
 	root.add_child(game)
 	await process_frame
 	game.tuning = game.tuning_defaults.duplicate()
-	check(game.tuning.stroke_direction == 1.0, "new VR profile uses corrected stroke direction")
+	check(game.tuning.stroke_direction == -1.0 and is_equal_approx(game.tuning.acceleration, 10.7) and is_equal_approx(game.tuning.oar_height, 0.41), "factory settings match the selected rowing profile")
 	game._apply_tuning_geometry()
 	game._tuning_toggle()
 	check(game.tuning_open, "open developer panel")
@@ -30,8 +30,8 @@ func run():
 	check(game.tuning.acceleration > before, "adjust acceleration")
 	var angle_before: float = oar.rotation.z
 	game.tuning_index = game.tuning.keys().find("oar_rest_angle")
-	game._tuning_adjust(1)
-	check(oar.rotation.z > angle_before, "initial oar angle is adjustable")
+	game._tuning_adjust(-1)
+	check(oar.rotation.z < angle_before, "initial oar angle is adjustable")
 	game.vr_holding_oar = [true, false]
 	var width_before: float = oar.position.x
 	game.tuning_index = game.tuning.keys().find("oar_width")

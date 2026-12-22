@@ -40,6 +40,12 @@ func run_test() -> void:
 	game._menu_system.close()
 	check(game.camera.global_position.distance_to(game.player.global_position + Vector3.UP * 2.0) < 0.001, "late seated tracking cannot put camera below cabin")
 	check(game.camera is XRCamera3D, "tracked stereo camera")
+	var energy_hud: Node3D = game._ui_system.energy_hud
+	check(energy_hud.get_parent() == game.camera, "energy bar follows the VR camera")
+	game.energy = 25.0
+	game._update_ui()
+	check(is_equal_approx(energy_hud.get_node("Fill").scale.x, 0.25), "energy bar reflects current stamina")
+	game.energy = 100.0
 	check(game.left_controller.tracker == "left_hand" and game.right_controller.tracker == "right_hand", "controller trackers")
 	check(game.vr_hand_anchors.size() == 2 and game.vr_hand_anchors[0].collision_mask == 1, "physical hand anchors collide with world")
 	await physics_frame
