@@ -80,7 +80,6 @@ func _on_vr_left_button(action: String) -> void:
 		if action in ["ax_button", "by_button"]: game._interaction_ui.change_box_page(-1 if action == "ax_button" else 1)
 		return
 	if game._menu_system.root.visible:
-		if action == "ax_button": game._menu_system.select_ray(0)
 		return
 	if game.tuning_open:
 		if action == "primary_click": game._next_tuning_profile()
@@ -117,7 +116,6 @@ func _on_vr_right_button(action: String) -> void:
 		if action == "grip_click" and game._interaction_ui.near_lid(1): game._toggle_catch_box()
 		return
 	if game._menu_system.root.visible:
-		if action == "ax_button": game._menu_system.select_ray(1)
 		if action == "by_button" and game._menu_system.mode == "pause": game._menu_system.close()
 		return
 	if game.tuning_open:

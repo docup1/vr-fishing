@@ -420,7 +420,7 @@ albedo_color = Color(0.52, 0.33, 0.19, 1)
 size = Vector3(3, 0.3, 10)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_27qg7"]
-size = Vector3(14.5, 2, 6)
+size = Vector3(3, 0.3, 10)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_10na7"]
 size = Vector3(14.5, 2, 6)
@@ -1879,16 +1879,10 @@ material_override = SubResource("StandardMaterial3D_4w4ig")
 mesh = SubResource("BoxMesh_6bd7u")
 
 [node name="StaticBody3D_168" type="StaticBody3D" parent="Pier" unique_id=1329043569]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, 0.76, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="CollisionShape3D_169" type="CollisionShape3D" parent="Pier/StaticBody3D_168" unique_id=1884772547]
 shape = SubResource("BoxShape3D_27qg7")
-
-[node name="StaticBody3D_170" type="StaticBody3D" parent="Pier" unique_id=424864325]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 0.76, -2)
-
-[node name="CollisionShape3D_171" type="CollisionShape3D" parent="Pier/StaticBody3D_170" unique_id=1085793426]
-shape = SubResource("BoxShape3D_10na7")
 
 [node name="HomeExit" type="Marker3D" parent="Pier" unique_id=1026563362]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, -4.2)
@@ -1904,6 +1898,8 @@ mesh = SubResource("BoxMesh_ieybd")
 
 [node name="Designer_house" type="Node3D" parent="." unique_id=1742458135]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.3, 20)
+
+[node name="PlayerSpawn" type="Marker3D" parent="Designer_house"]
 
 [node name="house" parent="Designer_house" unique_id=465074317 instance=ExtResource("16_1iulx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5128, -3.73987, -3.61411)
@@ -2173,7 +2169,7 @@ material_override = SubResource("StandardMaterial3D_synx8")
 mesh = SubResource("TorusMesh_l7qlk")
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=1201022410]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 20)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 20)
 
 [node name="CollisionShape3D_208" type="CollisionShape3D" parent="Player" unique_id=1947454265]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.025, 0)
@@ -2362,7 +2358,7 @@ bone_name = "Wrist_L"
 bone_idx = 0
 
 [node name="WristWatch" type="Node3D" parent="Player/Origin/Left/Wrist" unique_id=7948505]
-transform = Transform3D(-4.371139e-08, -1, 4.371139e-08, 0, -4.371139e-08, -1, 1, -4.371139e-08, 1.9106855e-15, 0, 0.009, 0)
+transform = Transform3D(-4.371139e-08, -1, -4.371139e-08, 1, -4.371139e-08, 0, 0, -4.371139e-08, 1, 0, 0.009, 0)
 
 [node name="Node3D_236" type="Node3D" parent="Player/Origin/Left/Wrist/WristWatch" unique_id=520286751]
 transform = Transform3D(0.9986295, 0, -0.052335955, 0, 1, 0, 0.052335955, 0, 0.9986295, -0.8467841, -0.474, -0.29769373)

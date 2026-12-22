@@ -74,7 +74,6 @@ func open(next_mode: String):
 	if game.vr_active and game.rod_mode: game._vr_system.recall_held = true
 	game.get_tree().paused = true
 	root.visible = true
-	if is_instance_valid(game._ui_system.energy_hud): game._ui_system.energy_hud.hide()
 	if is_instance_valid(game.vr_ui_screen): game.vr_ui_screen.material_override.no_depth_test = true
 	game._ui_system.shade.visible = true
 	if not game.vr_active: game.rod.hide()
@@ -100,6 +99,7 @@ func close():
 var rays: Array[MeshInstance3D] = []
 var hovered := -1
 var ray_targets := [-1, -1]
+var trigger_armed := [false, false]
 
 func setup_rays() -> void:
 	for controller in [game.left_controller, game.right_controller]:
@@ -154,6 +154,26 @@ func update_vr_input() -> void:
 	if hovered >= 0:
 		selection = hovered
 		buttons[selection].grab_focus()
+	for i in 2:
+		var controller: XRController3D = game.left_controller if i == 0 else game.right_controller
+		var value := controller.get_float("trigger")
+		if game.vr_simulator:
+			value = float(Input.is_key_pressed(KEY_3 if i == 0 else KEY_4))
+			if game.sim_joy_id >= 0:
+				value = maxf(value, Input.get_joy_axis(game.sim_joy_id, JOY_AXIS_TRIGGER_LEFT if i == 0 else JOY_AXIS_TRIGGER_RIGHT))
+		elif not controller.get_is_active():
+			trigger_armed[i] = false
+			continue
+		if update_trigger(i, value): return
+
+func update_trigger(hand: int, value: float) -> bool:
+	if value <= 0.25: trigger_armed[hand] = true
+	elif value >= 0.75 and trigger_armed[hand]:
+		trigger_armed[hand] = false
+		if ray_targets[hand] >= 0:
+			select_ray(hand)
+			return true
+	return false
 
 func select_ray(hand: int) -> void:
 	var target: int = ray_targets[hand]
@@ -164,6 +184,7 @@ func select_ray(hand: int) -> void:
 func hide_rays() -> void:
 	hovered = -1
 	ray_targets = [-1, -1]
+	trigger_armed = [false, false]
 	for ray in rays: ray.hide()
 
 func rebuild():

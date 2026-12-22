@@ -184,7 +184,10 @@ func _build_world() -> void:
 
 func _bind_lake(water: MeshInstance3D):
 	var layout = game.world_definition
-	layout.player_spawn = game.player.position
+	# Player coordinates use the terrain datum 0.3 m below the cabin floor.
+	var spawn: Marker3D = game.get_node("Designer_house/PlayerSpawn")
+	layout.player_spawn = spawn.global_position - Vector3.UP * 0.3
+	game.player.position = layout.player_spawn
 	layout.home_exit_spawn = game.get_node("Pier/HomeExit").global_position
 	layout.walkable_areas.clear()
 	layout.boat_obstacles.clear()

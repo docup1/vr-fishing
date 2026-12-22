@@ -40,12 +40,17 @@ func run_test() -> void:
 	game._menu_system.close()
 	check(game.camera.global_position.distance_to(game.player.global_position + Vector3.UP * 2.0) < 0.001, "late seated tracking cannot put camera below cabin")
 	check(game.camera is XRCamera3D, "tracked stereo camera")
-	var energy_hud: Node3D = game._ui_system.energy_hud
-	check(energy_hud.get_parent() == game.camera, "energy bar follows the VR camera")
-	game.energy = 25.0
-	game._update_ui()
-	check(is_equal_approx(energy_hud.get_node("Fill").scale.x, 0.25), "energy bar reflects current stamina")
-	game.energy = 100.0
+	check(not game.bar.visible, "energy bar is hidden")
+	var spawn: Marker3D = game.get_node("Designer_house/PlayerSpawn")
+	check((game.world_definition.player_spawn + Vector3.UP * 0.3).is_equal_approx(spawn.global_position), "spawn uses the cabin floor marker")
+	var probe := PhysicsShapeQueryParameters3D.new()
+	var probe_shape := SphereShape3D.new()
+	probe_shape.radius = 0.13
+	probe.shape = probe_shape
+	probe.collision_mask = 1
+	probe.exclude = [game.player.get_rid(), game.boat_blocker.get_rid()]
+	probe.transform = Transform3D(Basis.IDENTITY, Vector3(8, 1.9, 7))
+	check(game.get_world_3d().direct_space_state.intersect_shape(probe).is_empty(), "water beside the pier has no invisible head-blocking collider")
 	check(game.left_controller.tracker == "left_hand" and game.right_controller.tracker == "right_hand", "controller trackers")
 	check(game.vr_hand_anchors.size() == 2 and game.vr_hand_anchors[0].collision_mask == 1, "physical hand anchors collide with world")
 	await physics_frame
@@ -324,6 +329,9 @@ func run_test() -> void:
 	game.left_controller.global_basis = Basis.looking_at(target-game.left_controller.global_position, Vector3.UP)
 	game._menu_system.update_vr_input()
 	check(game._menu_system.hovered == 1, "controller ray highlights the pointed button")
+	game._menu_system.update_trigger(0, 0.0)
+	check(game._menu_system.update_trigger(0, 1.0), "index trigger confirms the pointed menu item")
+	check(not game._menu_system.update_trigger(0, 1.0), "held trigger cannot confirm twice")
 	game.left_controller.global_transform = controller_pose
 	game.vr_simulator = false
 	var pause_pose: Transform3D = game.camera.global_transform

@@ -17,7 +17,7 @@ func actions() -> Array:
 	if not menu or not is_instance_valid(menu.root) or game.tuning_open: return []
 	if menu.root.visible:
 		if menu.controller_guide.visible: return []
-		return [["L","X","Выбор лучом"],["R","A","Выбор лучом"]]
+		return [["L","trigger","Выбор лучом"],["R","trigger","Выбор лучом"]]
 	if game.sleep_open: return [["L","stick","Время"],["R","A","Спать"],["R","B","Отмена"]]
 	if game.box_open:
 		var contents := []

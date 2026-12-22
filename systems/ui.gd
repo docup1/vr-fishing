@@ -14,7 +14,6 @@ var speaker: Label
 var shade: ColorRect
 var dialogue_mouse_active := false
 var dialogue_previous_mouse_mode := Input.MOUSE_MODE_VISIBLE
-var energy_hud: Node3D
 
 func _init(owner):
 	game = owner
@@ -79,20 +78,14 @@ func style_button(button: Button) -> void:
 	button.add_theme_font_size_override("font_size", 21 if game.vr_active else 19)
 
 func _skin() -> void:
-	if game.vr_active:
-		energy_hud = preload("res://scenes/energy_hud.tscn").instantiate()
-		game.camera.add_child(energy_hud)
-		energy_hud.set_energy(game.energy)
 	shade = ColorRect.new()
 	shade.color = Color("06192875")
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	game.ui_root.add_child(shade)
 	game.ui_root.move_child(shade, 0)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for part in ["background", "fill"]:
-		game.bar.add_theme_stylebox_override(part, StyleBoxEmpty.new())
-	game.bar.draw.connect(_draw_energy)
 	game.bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	game.bar.hide()
 	var wood: Theme = game.ui_root.theme
 	game.sleep_panel.size = Vector2(560, 440)
 	game.sleep_panel.draw.connect(game._interaction_ui.draw_alarm)
@@ -120,26 +113,6 @@ func _skin() -> void:
 	game.progress_title.add_theme_color_override("font_color", PAPER)
 	game.progress_title.add_theme_color_override("font_outline_color", INK)
 	game.progress_title.add_theme_constant_override("outline_size", 6)
-
-func _draw_energy() -> void:
-	var bar: ProgressBar = game.bar
-	var width := bar.size.x
-	var brass := Color("d6a559")
-	var dark := Color("241914")
-	bar.draw_rect(Rect2(-2, -2, width+4, 16), dark)
-	bar.draw_rect(Rect2(0, 0, width, 12), brass)
-	bar.draw_rect(Rect2(1, 1, width-2, 10), Color("362922"))
-	var amount := roundf((width-6) * bar.ratio)
-	var fill := Color("9ccb75") if bar.value > 30 else (Color("ffc35e") if bar.value > 10 else Color("f47050"))
-	if amount > 0:
-		bar.draw_rect(Rect2(3, 3, amount, 6), fill)
-		bar.draw_rect(Rect2(3, 3, amount, 2), fill.lightened(0.35))
-	for x in [0.0, width]:
-		var center := Vector2(x, 6)
-		for r: int in [9, 6, 3]:
-			var h := Vector2.RIGHT * r
-			var v := Vector2.DOWN * r
-			bar.draw_colored_polygon(PackedVector2Array([center-h, center-v, center+h, center+v]), brass if r == 6 else dark)
 
 func _draw_binding() -> void:
 	var panel: Panel = game.overlay_background
@@ -257,12 +230,7 @@ func _update_ui() -> void:
 	for button in game.dialogue_buttons: button.visible = false
 	for item in [game.hud, game.hud_title, game.hud_background, game.prompt, game.prompt_background, game.progress_title]:
 		item.hide()
-	game.bar.visible = not (game.vr_active or dialogue_open or game.book_open or game.map_open or game.sleep_open or game.box_open or game.tuning_open)
-	game.bar.value = game.energy
-	if is_instance_valid(energy_hud):
-		var menu_open: bool = is_instance_valid(game._menu_system.root) and game._menu_system.root.visible
-		energy_hud.visible = not (menu_open or dialogue_open or game.book_open or game.map_open or game.sleep_open or game.box_open or game.tuning_open)
-		energy_hud.set_energy(game.energy)
+	game.bar.hide()
 	var clear_view: bool = game.state == "idle" and not (game.book_open or game.map_open or game.sleep_open or game.box_open or game.tuning_open)
 	if clear_view and not game.vr_active and game.message.is_empty():
 		var action: String = game._boat_system.nearby_action()
