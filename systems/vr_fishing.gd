@@ -187,7 +187,7 @@ func toggle_rod(hand_index: int = -1) -> void:
 		game._show_message("Поднесите контроллер к рукояти удочки на борту.", 4)
 
 func drop_rod() -> void:
-	if not game.rod_mode or not game.riding: return
+	if not game.rod_mode or not game.riding or game.state == "reeling": return
 	if game.state in ["casting", "waiting", "bite", "reeling"]:
 		game._end_attempt("Удочка выпущена, рыба сорвалась.")
 	game.rod_mode = false

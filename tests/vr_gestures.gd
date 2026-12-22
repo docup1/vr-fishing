@@ -56,6 +56,9 @@ func run():
 	check(game.vr_reel_active, "a wider hand circle still turns the reel")
 	game._on_vr_right_button("by_button")
 	check(game.state == "reeling" and game.rod_mode, "B does not override the assigned L3/R3 reel hold")
+	game._on_vr_right_button("grip_click")
+	game._vr_fishing_system.drop_rod()
+	check(game.state == "reeling" and game.rod_mode and game.rod.get_parent() == game.right_controller, "rod cannot be stowed while reeling")
 	game._on_vr_hand_released("grip_click", 0)
 	check(game.state == "idle" and game.rod_mode, "releasing reel-hand L3 loses fish but keeps rod")
 	game.right_controller.global_position = game.rod.global_position

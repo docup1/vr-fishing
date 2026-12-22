@@ -2358,7 +2358,7 @@ bone_name = "Wrist_L"
 bone_idx = 0
 
 [node name="WristWatch" type="Node3D" parent="Player/Origin/Left/Wrist" unique_id=7948505]
-transform = Transform3D(-4.371139e-08, -1, -4.371139e-08, 1, -4.371139e-08, 0, 0, -4.371139e-08, 1, 0, 0.009, 0)
+transform = Transform3D(-4.371139e-08, -1, 4.371139e-08, 0, -4.371139e-08, -1, 1, -4.371139e-08, 1.9106855e-15, 0, 0.009, 0)
 
 [node name="Node3D_236" type="Node3D" parent="Player/Origin/Left/Wrist/WristWatch" unique_id=520286751]
 transform = Transform3D(0.9986295, 0, -0.052335955, 0, 1, 0, 0.052335955, 0, 0.9986295, -0.8467841, -0.474, -0.29769373)
@@ -2366,7 +2366,7 @@ transform = Transform3D(0.9986295, 0, -0.052335955, 0, 1, 0, 0.052335955, 0, 0.9
 [node name="Nerka | Lake equipment" parent="Player/Origin/Left/Wrist/WristWatch/Node3D_236" unique_id=1877580233 instance=ExtResource("30_p7hol")]
 
 [node name="Time" type="Label3D" parent="Player/Origin/Left/Wrist/WristWatch" unique_id=201528261]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.04, 0)
+transform = Transform3D(0, -1, 0, -4.371139e-08, 0, 1, -1, 0, -4.371139e-08, 0, 0.04, 0)
 pixel_size = 0.0005
 text = "08:00"
 font_size = 16

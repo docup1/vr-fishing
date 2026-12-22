@@ -35,6 +35,10 @@ func run_test() -> void:
 	await process_frame
 	check(is_equal_approx(game.camera.global_position.y, 2.0), "initial head above cabin floor before headset tracking")
 	game._menu_system.show_main()
+	check(game.player.position.is_equal_approx(game.world_definition.player_spawn), "main menu starts at the cabin spawn")
+	check(not game._save_system._inside_cabin_object(), "cabin spawn is clear of furniture")
+	var menu_offset: Vector3 = game.vr_ui_screen.global_position - game.camera.global_position
+	check(menu_offset.dot(-game.camera.global_basis.z) > 0.5, "main menu is in front of the player")
 	game.camera.position = Vector3(0.35, 1.15, -0.5)
 	game._session_system.update(0.016)
 	game._menu_system.close()

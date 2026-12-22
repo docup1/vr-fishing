@@ -1,7 +1,6 @@
 extends RefCounted
 
 var game
-var lake_view: Camera3D
 var root: Control
 var title: Label
 var status: Label
@@ -20,18 +19,13 @@ var old_mouse_mode := Input.MOUSE_MODE_VISIBLE
 var settings_parent := "main"
 var controls_parent := "main"
 var vr_stick_ready := true
+var main_tracking_pending := false
 
 func _init(owner):
 	game = owner
 
 func build():
 	root = game.ui_root.get_node("Menu")
-	if not game.vr_active and not game.rokid_mode:
-		lake_view = Camera3D.new()
-		lake_view.name = "TitleView"
-		game.add_child(lake_view)
-		lake_view.global_position = game.BOAT_MOORING + Vector3(7, 2.4, -5)
-		lake_view.look_at(game.BOAT_MOORING + Vector3(-3, 0.9, 3))
 	title = root.get_node("Column/title")
 	status = root.get_node("Column/status")
 	controller_guide = root.get_node("Column/controller_guide")
@@ -43,9 +37,29 @@ func build():
 		if child is Node3D: child.process_mode = Node.PROCESS_MODE_PAUSABLE
 
 func show_main():
+	# Start at the cabin marker before positioning the menu in front of the player.
+	game.player.position = game.world_definition.player_spawn
+	game.player_velocity = Vector3.ZERO
+	game.player.velocity = Vector3.ZERO
+	if game.vr_active:
+		game._boat_system.align_land_view()
+		var xr := XRServer.primary_interface
+		main_tracking_pending = not game.vr_simulator and xr != null and xr.get_tracking_status() != XRInterface.XR_NORMAL_TRACKING
+	else:
+		game.camera.current = true
 	open("main")
 	if not game.vr_active or game.vr_simulator:
 		old_mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func place_main_when_tracked() -> void:
+	if not main_tracking_pending or mode != "main": return
+	var xr := XRServer.primary_interface
+	if xr == null or xr.get_tracking_status() != XRInterface.XR_NORMAL_TRACKING: return
+	# Tracking may start after the first frame. Recenter once, then leave the
+	# menu in space so normal head movement does not drag it around.
+	main_tracking_pending = false
+	game._boat_system.align_land_view()
+	game._position_vr_ui()
 
 func open(next_mode: String):
 	if not root.visible:
@@ -53,7 +67,6 @@ func open(next_mode: String):
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	game._position_vr_ui()
 	mode = next_mode
-	if is_instance_valid(lake_view): lake_view.current = mode == "main"
 	confirmation = ""
 	selection = 0
 	if game.box_open: game._toggle_catch_box()
@@ -83,6 +96,7 @@ func open(next_mode: String):
 
 func close():
 	hide_rays()
+	main_tracking_pending = false
 	game.get_tree().paused = false
 	if is_instance_valid(game.vr_ui_screen): game.vr_ui_screen.material_override.no_depth_test = false
 	game.camera.current = true
@@ -119,6 +133,7 @@ func setup_rays() -> void:
 
 func update_vr_input() -> void:
 	if not game.vr_active or not root.visible: return
+	place_main_when_tracked()
 	game._vr_system.update_hand_visibility()
 	if rays.is_empty(): setup_rays()
 	hovered = -1

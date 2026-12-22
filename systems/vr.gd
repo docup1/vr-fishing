@@ -231,7 +231,7 @@ func _toggle_hand_interaction(index: int, action: String) -> void:
 			game._vr_fishing_system.interrupt_reel()
 		elif action == "grip_click" and game.state == "bite" and index != game.vr_rod_hand:
 			game._vr_fishing_system.begin_reel(index)
-		elif action == "grip_click" and index == game.vr_rod_hand and game.state != "dialogue":
+		elif action == "grip_click" and index == game.vr_rod_hand and game.state not in ["dialogue", "reeling"]:
 			if game.state != "idle": game._end_attempt("")
 			game._vr_fishing_system.toggle_rod(index)
 		return
