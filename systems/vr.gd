@@ -339,14 +339,16 @@ func haptic_strength(intensity: float) -> float:
 	return clampf(intensity * game.tuning.haptics * game.user_haptic_scale * XRToolsUserSettings.haptics_scale, 0.0, 1.0)
 
 func hand_haptic(index: int, intensity: float, duration: float) -> void:
+	if index not in [0, 1]: return
 	var strength = haptic_strength(intensity)
 	if strength <= 0.0: return
 	if game.vr_simulator:
 		if game.sim_joy_id >= 0:
 			Input.start_joy_vibration(game.sim_joy_id, strength if index == 0 else 0.0, strength if index == 1 else 0.0, duration)
-	elif XRServer.primary_interface:
-		var controller = game.left_controller if index == 0 else game.right_controller
-		XRServer.primary_interface.trigger_haptic_pulse("haptic", controller.tracker, 0.0, strength, duration, 0.0)
+	elif XRServer.primary_interface and XRServer.primary_interface.is_initialized():
+		var controller: XRController3D = game.left_controller if index == 0 else game.right_controller
+		if controller.get_is_active():
+			controller.trigger_haptic_pulse(&"haptic", 0.0, strength, duration, 0.0)
 
 func _oar_water_force(hand_force: float, depth: float, gripping: bool) -> float:
 	return hand_force * clampf(depth / game.tuning.water_depth, 0.0, 1.0) if gripping and depth > 0.0 else 0.0

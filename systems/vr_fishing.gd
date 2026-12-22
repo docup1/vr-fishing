@@ -268,6 +268,7 @@ func launch(velocity: Vector3) -> bool:
 		return false
 	game.bobber.global_position = start
 	game.cast_start = start
+	game._vr_system.hand_haptic(game.vr_rod_hand, 0.45, 0.075)
 	return true
 
 func begin_reel(index: int) -> bool:
@@ -277,6 +278,8 @@ func begin_reel(index: int) -> bool:
 	if controller.global_position.distance_to(handle.global_position) > HANDLE_REACH:
 		return false
 	attach_hand_visual(index, handle)
+	game._vr_system.hand_haptic(index, 0.5, 0.08)
+	game._vr_system.hand_haptic(game.vr_rod_hand, 0.75, 0.12)
 	game.vr_reel_grip = true
 	aim_tip_origin = game.rod_tip.global_position - rod_controller().global_position
 	game._fishing_action()
@@ -309,6 +312,9 @@ func _update_reel_position(hand: Vector3, delta: float):
 		var rotation := angle_difference(reel_previous_angle, angle)
 		# Limit angular speed to ignore tracking discontinuities.
 		if rotation * game.tuning.reel_direction > delta * game.tuning.reel_speed and absf(rotation) < 1.5:
+			var tick := PI / 4.0
+			if fmod(reel_accumulated, tick) + absf(rotation) >= tick:
+				game._vr_system.hand_haptic(1 - game.vr_rod_hand, 0.27, 0.035)
 			reel_accumulated += absf(rotation)
 			game.vr_reel_active = true
 			game.vr_reel_rate = clampf(absf(rotation) / (TAU * delta), 0.0, 2.0)

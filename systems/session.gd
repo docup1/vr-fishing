@@ -54,7 +54,6 @@ func update(delta: float) -> void:
 	for i in range(game.reeds.size()):
 		game.reeds[i].rotation.z = 0.035 * sin(game.water_time * 0.9 + float(i) * 0.7)
 	if game.fish_display.visible:
-		game.fish_display.position.y = game._world_system.catch_height + 0.035 * sin(game.water_time * 2.0)
 		var active_fish = game.boss_model if game.current_type == "boss" else game.fish_model
 		active_fish.rotation.y = 0.08 * sin(game.water_time * 2.3)
 	if game.message_time > 0.0:
@@ -145,6 +144,7 @@ func _update_fishing(delta: float) -> void:
 			game.energy = maxf(0,game.energy - gained * cost)
 			if game.state == "reeling" and game.progress >= 1.0:
 				if game.vr_active:
+					game._vr_system.hand_haptic(game.vr_rod_hand, 0.85, 0.18)
 					game._vr_fishing_system.release_reel()
 				game.map_open = false
 				game.state = "dialogue"
