@@ -422,7 +422,7 @@ func _update_ui() -> void:
 				button.size = Vector2(width, 42.0)
 	if game.vr_active:
 		game.map_footer.visible = false
-		if game._catch_presentation.show_choices() and game._narrative_system.deciding and not game.vr_simulator:
+		if game._catch_presentation.show_choices() and game.current_type != "rescue" and not game.vr_simulator:
 			for button in game.dialogue_buttons: button.hide()
 		if game.book_open: game.overlay.text = game.overlay.text.split("Tab —")[0]
 	if game._catch_presentation.active() and not game._catch_presentation.show_choices():

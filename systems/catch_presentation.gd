@@ -61,7 +61,7 @@ func begin() -> void:
 	fish_view.global_transform = game.fish_display.global_transform
 	fish_view.visible = true
 	fish_start = fish_view.global_transform
-	fish_box = Transform3D(eye_pose.basis.scaled(Vector3.ONE * 0.58), box_center + Vector3.UP * 0.34)
+	fish_box = Transform3D(eye_pose.basis.scaled(Vector3.ONE * 0.48), box_center + Vector3.UP * 0.34)
 	phase = "approach"
 	elapsed = 0.0
 	game.fish_display.hide()
@@ -134,7 +134,7 @@ func place_choices() -> void:
 	var screen: MeshInstance3D = game.vr_ui_screen
 	# The panel is fixed above the box while the player makes the choice.
 	var eye: Transform3D = game.camera.global_transform.orthonormalized()
-	screen.global_transform = eye * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.62), Vector3(0, -0.035, -0.95))
+	screen.global_transform = eye * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.82), Vector3(0, 0.085, -0.95))
 	screen.material_override.no_depth_test = true
 
 func finish() -> void:

@@ -149,7 +149,7 @@ func catch_fish() -> void:
 	start(game.current_dialogue_id if not game.current_dialogue_id.is_empty() else game.current_type)
 	species[game.current_fish] = true
 	# The rescue cage has its own scripted opening sequence.
-	deciding = game.current_type != "rescue"
+	deciding = game.current_type == "friend"
 	if game.vr_active:
 		game.rod_mode = false
 		game._vr_fishing_system.place_on_boat(true)

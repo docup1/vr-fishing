@@ -101,16 +101,15 @@ func run() -> void:
 		game._narrative_system.catch_fish()
 		view.begin()
 		view.update(view.APPROACH_TIME)
-		game._choose_dialogue(0)
-		view.update(view.RETURN_TIME)
-		check(game._narrative_system.promised_release and not game._narrative_system.node().text.is_empty(), "released boss retains its dialogue")
 		game._update_ui()
-		check(game.fish_display.visible and game.overlay.position.y < 80, "speech appears above the speaking fish")
+		check(game.overlay.visible and game.overlay.text.contains("Камыши") and game.overlay.position.y < 80, "boss speaks above box before choice")
 		if vr and "--capture" in OS.get_cmdline_user_args():
 			await process_frame
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("user://speech_review.png")
 		game._choose_dialogue(0)
+		view.update(view.RETURN_TIME)
+		check(game.state == "idle", "boss release finishes without repeating line")
 		for suffix in ["", ".bak", ".tmp"]:
 			if FileAccess.file_exists(game.save_path + suffix): DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path + suffix))
 		game.queue_free()

@@ -75,7 +75,7 @@ func _draw():
 	var dialog: bool = not menu and game.state == "dialogue"
 	var screen: Vector2 = game.ui_root.size
 	if dialog:
-		var deciding: bool = game._catch_presentation.show_choices() and game._narrative_system.deciding
+		var deciding: bool = game._catch_presentation.show_choices() and game.current_type != "rescue"
 		for i in cards.size():
 			var card: Array = cards[i]
 			var center := Vector2(screen.x - 190, 86 + i * 72)
