@@ -31,6 +31,7 @@ func run() -> void:
 		if vr:
 			game.camera.position = Vector3(0.18, 1.35, -0.12)
 			game.camera.rotation = Vector3(-0.2, 1.4, 0.12)
+		game._update_boat_pose(0.01)
 		var eye_start: Vector3 = game.camera.global_position
 		var home := rig.transform
 		var lid: float = game.box_lid.rotation.x
@@ -103,6 +104,12 @@ func run() -> void:
 		game._choose_dialogue(0)
 		view.update(view.RETURN_TIME)
 		check(game._narrative_system.promised_release and not game._narrative_system.node().text.is_empty(), "released boss retains its dialogue")
+		game._update_ui()
+		check(game.fish_display.visible and game.overlay.position.y < 80, "speech appears above the speaking fish")
+		if vr and "--capture" in OS.get_cmdline_user_args():
+			await process_frame
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("user://speech_review.png")
 		game._choose_dialogue(0)
 		for suffix in ["", ".bak", ".tmp"]:
 			if FileAccess.file_exists(game.save_path + suffix): DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path + suffix))

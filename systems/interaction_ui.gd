@@ -79,6 +79,8 @@ func position_vr_ui() -> void:
 		if screen.get_parent() != anchor: screen.reparent(anchor, false)
 		var distance: float = minf(game.ui_distance, 0.85) if reading else game.ui_distance
 		var scale_factor := 0.62 if reading else 1.0
+		if game.state == "dialogue" and not game._menu_system.root.visible:
+			scale_factor = 1.35
 		screen.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * scale_factor), Vector3(0, -0.07, -distance))
 		var ratio: float = game.ui_distance / 2.0
 		game.fish_display.position.z = -game.ui_distance

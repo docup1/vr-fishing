@@ -320,7 +320,12 @@ func _update_ui() -> void:
 		camera_notice.modulate.a = game.info.modulate.a
 		camera_notice.visible = game.info.visible and (not is_instance_valid(game._menu_system.root) or not game._menu_system.root.visible)
 		game.info.hide()
-	game.fish_display.visible = game.state == "dialogue" and not game._narrative_system.promised_release and not game._catch_presentation.hide_source_fish()
+	game.fish_display.visible = game.state == "dialogue" and not game._catch_presentation.hide_source_fish()
+	if game.fish_display.visible:
+		var ratio: float = game.ui_distance / 2.0 if is_instance_valid(game.vr_ui_screen) else 1.0
+		game.fish_display.scale = Vector3.ONE * ratio * (0.48 if is_instance_valid(game.vr_ui_screen) else 0.8)
+		game._world_system.catch_height = -0.10 * ratio
+		game.fish_display.position.y = game._world_system.catch_height + 0.018 * sin(game.water_time * 2.0)
 	if game.fish_display.visible: game._world_system.display_species()
 	game.fish_model.visible = game.current_type not in ["boss", "rescue"] or (game.current_type == "rescue" and game.story_flags.get("rescue_freed", false))
 	game.boss_model.visible = game.current_type == "boss"
@@ -401,6 +406,8 @@ func _update_ui() -> void:
 		var screen = Vector2(game.vr_ui_viewport.size) if is_instance_valid(game.vr_ui_viewport) else game.get_viewport().get_visible_rect().size
 		var required_height = game.overlay.get_combined_minimum_size().y + ((210.0 if game.vr_active else 112.0) if dialogue_open else 48.0)
 		var height = minf(maxf(game.overlay_background.size.y, required_height), screen.y - 48.0)
+		if dialogue_open and not game._narrative_system.deciding:
+			height = screen.y - 48.0
 		game.overlay_background.size.y = height
 		game.overlay_background.position.y = screen.y - height - 24.0 if game.state == "dialogue" else (screen.y - height) * 0.5
 		game.overlay.position.y = game.overlay_background.position.y + 24.0
