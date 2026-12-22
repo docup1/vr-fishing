@@ -24,6 +24,10 @@ func run_test() -> void:
 			var action_name: String = binding.action.resource_name
 			if not bindings.has(action_name): bindings[action_name] = []
 			bindings[action_name].append(binding.binding_path)
+		for key in ["ax_button", "by_button"]:
+			var left := "x" if key == "ax_button" else "y"
+			var right := "a" if key == "ax_button" else "b"
+			check(bindings.get(key, []).has("/user/hand/left/input/" + left + "/click") and bindings.get(key, []).has("/user/hand/right/input/" + right + "/click"), "Quest button sides " + key)
 		check(bindings.get("primary_click", []).has("/user/hand/left/input/thumbstick/click") and bindings.get("primary_click", []).has("/user/hand/right/input/thumbstick/click"), "L3/R3 are mapped to both thumbstick clicks")
 		check(bindings.get("grip_click", []).has("/user/hand/left/input/squeeze/value") and bindings.get("grip_click", []).has("/user/hand/right/input/squeeze/value"), "both grips emit clicks")
 		check(bindings.get("grip", []).has("/user/hand/left/input/squeeze/value") and bindings.get("grip", []).has("/user/hand/right/input/squeeze/value"), "both grips mapped")
@@ -39,8 +43,13 @@ func run_test() -> void:
 	check(not game._save_system._inside_cabin_object(), "cabin spawn is clear of furniture")
 	var menu_offset: Vector3 = game.vr_ui_screen.global_position - game.camera.global_position
 	check(menu_offset.dot(-game.camera.global_basis.z) > 0.5, "main menu is in front of the player")
+	game.camera.position = Vector3(-2.0, 1.15, 1.1)
+	game._session_system.update(0.016)
+	check(game.camera.global_position.distance_to(game.world_definition.player_spawn + Vector3.UP * 2.0) < 0.001, "late XR offset is cancelled while startup menu is still open")
+	var menu_pose: Transform3D = game.vr_ui_screen.global_transform
 	game.camera.position = Vector3(0.35, 1.15, -0.5)
 	game._session_system.update(0.016)
+	check(game.camera.global_position.distance_to(game.world_definition.player_spawn + Vector3.UP * 2.0) < 0.001 and game.vr_ui_screen.global_transform.is_equal_approx(menu_pose), "startup remains centered without moving the menu")
 	game._menu_system.close()
 	check(game.camera.global_position.distance_to(game.player.global_position + Vector3.UP * 2.0) < 0.001, "late seated tracking cannot put camera below cabin")
 	check(game.camera is XRCamera3D, "tracked stereo camera")
@@ -106,15 +115,16 @@ func run_test() -> void:
 	game._turn_vr(1.0, 0.25)
 	check(absf(game.xr_origin.rotation.y + game.VR_TURN_SPEED * 0.25) < 0.001, "held stick turns smoothly at configured speed")
 	check(game.camera.global_position.distance_to(head_before) < 0.001, "turn keeps head position fixed")
-	game._on_vr_left_button("by_button")
+	check(game.left_controller.tracker == &"left_hand" and game.right_controller.tracker == &"right_hand", "controller trackers match hands")
+	game.left_controller.button_pressed.emit("by_button")
 	check(game.map_open, "Y opens map")
 	game.map_hints = ["Первая заметка", "Вторая заметка", "Третья заметка"]
-	game._on_vr_left_button("ax_button")
+	game.left_controller.button_pressed.emit("ax_button")
 	check(game.map_page == 1, "X opens map notes in VR")
 	game._on_vr_left_button("ax_button")
 	check(game.map_page == 2, "X advances to the next map notes")
 	game._on_vr_left_button("by_button")
-	game._on_vr_right_button("ax_button")
+	game.right_controller.button_pressed.emit("ax_button")
 	check(game.book_open, "A opens book")
 	game._on_vr_right_button("ax_button")
 	game.player.position = Vector3(0, 0, 5)

@@ -20,6 +20,7 @@ var settings_parent := "main"
 var controls_parent := "main"
 var vr_stick_ready := true
 var main_tracking_pending := false
+var startup_view := false
 
 func _init(owner):
 	game = owner
@@ -37,6 +38,7 @@ func build():
 		if child is Node3D: child.process_mode = Node.PROCESS_MODE_PAUSABLE
 
 func show_main():
+	startup_view = true
 	# Start at the cabin marker before positioning the menu in front of the player.
 	game.player.position = game.world_definition.player_spawn
 	game.player_velocity = Vector3.ZERO
@@ -52,6 +54,11 @@ func show_main():
 		old_mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func place_main_when_tracked() -> void:
+	# OpenXR can report normal tracking before it publishes the first real
+	# head pose. Compensate translation throughout the startup menu, even
+	# while the world is paused. Leave head rotation and the panel independent.
+	if startup_view:
+		game._boat_system.align_land_view()
 	if not main_tracking_pending or mode != "main": return
 	var xr := XRServer.primary_interface
 	if xr == null or xr.get_tracking_status() != XRInterface.XR_NORMAL_TRACKING: return
@@ -96,6 +103,7 @@ func open(next_mode: String):
 	rebuild()
 
 func close():
+	startup_view = false
 	hide_rays()
 	main_tracking_pending = false
 	game.get_tree().paused = false
