@@ -75,11 +75,12 @@ func _draw():
 	var dialog: bool = not menu and game.state == "dialogue"
 	var screen: Vector2 = game.ui_root.size
 	if dialog:
-		# Keep button instructions in the camera's upper corner, clear of the
-		# world-space dialogue and its selectable answers.
+		var deciding: bool = game._catch_presentation.show_choices() and game._narrative_system.deciding
 		for i in cards.size():
 			var card: Array = cards[i]
 			var center := Vector2(screen.x - 190, 86 + i * 72)
+			if deciding:
+				center = screen * 0.5 + Vector2((i - 0.5) * 334, 172)
 			var style := StyleBoxFlat.new()
 			style.bg_color = Color("102b32f5")
 			style.set_corner_radius_all(14)

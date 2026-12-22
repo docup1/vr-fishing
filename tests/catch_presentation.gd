@@ -28,6 +28,10 @@ func run() -> void:
 		game._position_vr_ui()
 		var view = game._catch_presentation
 		var rig: Node3D = game.xr_origin if vr else game.camera
+		if vr:
+			game.camera.position = Vector3(0.18, 1.35, -0.12)
+			game.camera.rotation = Vector3(-0.2, 1.4, 0.12)
+		var eye_start: Vector3 = game.camera.global_position
 		var home := rig.transform
 		var lid: float = game.box_lid.rotation.x
 		view.begin()
@@ -35,6 +39,7 @@ func run() -> void:
 		game._choose_dialogue(1)
 		check(game.pending_fish.is_empty(), "choice is locked during approach")
 		view.update(view.APPROACH_TIME * 0.5)
+		var midpoint: Vector3 = game.camera.global_position
 		check(not rig.transform.is_equal_approx(home), "camera moves smoothly")
 		if not vr:
 			game.persistence_enabled = true
@@ -43,6 +48,8 @@ func run() -> void:
 			check(is_equal_approx(float(saved.desktop_view[1]), home.basis.get_euler().x), "save keeps the original camera pitch")
 			game.persistence_enabled = false
 		view.update(view.APPROACH_TIME)
+		check(midpoint.distance_to(eye_start.lerp(game.camera.global_position, 0.5)) < 0.001, "eye travels straight")
+		check(absf(game.camera.global_basis.x.y) < 0.001, "view finishes level")
 		game._update_ui()
 		check(view.show_choices() and is_equal_approx(game.box_lid.rotation.x, view.LID_ANGLE), "box opens before the choice")
 		if vr:

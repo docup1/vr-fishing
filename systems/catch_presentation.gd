@@ -10,7 +10,7 @@ var phase := ""
 var elapsed := 0.0
 var rig: Node3D
 var home_pose := Transform3D.IDENTITY
-var from_pose := Transform3D.IDENTITY
+var head_offset := Transform3D.IDENTITY
 var box_pose := Transform3D.IDENTITY
 var fish_view: Node3D
 var fish_start := Transform3D.IDENTITY
@@ -36,18 +36,18 @@ func begin() -> void:
 	if active() or not game.riding or not is_instance_valid(game.box_lid): return
 	rig = game.xr_origin if game.vr_active else game.camera
 	home_pose = rig.transform
-	from_pose = home_pose
+	head_offset = Transform3D.IDENTITY
 	lid_start = game.box_lid.rotation.x
 	if is_instance_valid(game.box_tween): game.box_tween.kill()
 	box_center = game.box_lid.to_global(Vector3(0, 0, 0.17))
 	var boat_basis: Basis = game.boat_hull.global_basis.orthonormalized()
-	var eye_pos := box_center + Vector3.UP * 0.78 + boat_basis * Vector3(0, 0, 0.64)
+	var eye_pos := box_center + Vector3.UP * 0.78 + boat_basis.z.slide(Vector3.UP).normalized() * 0.85
 	var eye_pose := Transform3D(Basis.looking_at(box_center + Vector3.UP * 0.16 - eye_pos, Vector3.UP), eye_pos)
 	var target_global: Transform3D
 	if game.vr_active:
 		# Keep the tracked head pose intact inside the moving XR origin.
-		var head_local: Transform3D = rig.global_transform.affine_inverse() * game.camera.global_transform
-		target_global = eye_pose * head_local.affine_inverse()
+		head_offset = rig.global_transform.affine_inverse() * game.camera.global_transform
+		target_global = eye_pose * head_offset.affine_inverse()
 	else:
 		target_global = eye_pose
 	var parent := rig.get_parent() as Node3D
@@ -75,7 +75,6 @@ func handle_choice(index: int) -> bool:
 	var choice: Dictionary = choices[index]
 	if game._narrative_system.deciding or choice.get("outcome", "") in ["keep", "release"]:
 		storing = index == 1 if game._narrative_system.deciding else choice.get("outcome") == "keep"
-		from_pose = rig.transform
 		fish_start = fish_view.global_transform
 		if storing:
 			fish_end = Transform3D(fish_start.basis.scaled(Vector3.ONE * 0.12), box_center - Vector3.UP * 0.12)
@@ -94,13 +93,24 @@ func handle_choice(index: int) -> bool:
 	game._narrative_system.choose(index)
 	return true
 
+func move_view(t: float) -> void:
+	# Interpolate at eye level so the tracked headset offset never swings
+	# around the origin. Keep subsequent physical head movement live.
+	var start := home_pose * head_offset
+	var end := box_pose * head_offset
+	var a := start.basis.get_euler()
+	var b := end.basis.get_euler()
+	var angles := Vector3(lerp_angle(a.x,b.x,t), lerp_angle(a.y,b.y,t), lerp_angle(a.z,b.z,t))
+	var eye := Transform3D(Basis.from_euler(angles), start.origin.lerp(end.origin,t))
+	rig.transform = eye * head_offset.affine_inverse()
+
 func update(delta: float) -> void:
 	if not active(): return
 	elapsed += delta
 	match phase:
 		"approach":
 			var t := smoothstep(0.0, APPROACH_TIME, elapsed)
-			rig.transform = home_pose.interpolate_with(box_pose, t)
+			move_view(t)
 			fish_view.global_transform = fish_start.interpolate_with(fish_box, t)
 			game.box_lid.rotation.x = lerpf(lid_start, LID_ANGLE, smoothstep(0.15, 0.85, elapsed))
 			if elapsed >= APPROACH_TIME:
@@ -111,7 +121,7 @@ func update(delta: float) -> void:
 			pass
 		"resolve":
 			var t := smoothstep(0.0, RETURN_TIME, elapsed)
-			rig.transform = from_pose.interpolate_with(home_pose, t)
+			move_view(1.0 - t)
 			var flight := smoothstep(0.0, FISH_TIME, elapsed)
 			fish_view.global_transform = fish_start.interpolate_with(fish_end, flight)
 			if not storing:
@@ -124,7 +134,7 @@ func place_choices() -> void:
 	var screen: MeshInstance3D = game.vr_ui_screen
 	# The panel is fixed above the box while the player makes the choice.
 	var eye: Transform3D = game.camera.global_transform.orthonormalized()
-	screen.global_transform = eye * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.62), Vector3(0, -0.16, -0.8))
+	screen.global_transform = eye * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.62), Vector3(0, -0.035, -0.95))
 	screen.material_override.no_depth_test = true
 
 func finish() -> void:
