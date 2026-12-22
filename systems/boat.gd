@@ -236,11 +236,21 @@ func _update_boat_pose(delta: float) -> void:
 		game.player.position = game.boat.position
 		game.player.position.y += game.tuning.seat_height + game.boat_hull.position.y
 
+func nearby_tent() -> Node3D:
+	if game.riding: return null
+	for tent in game.get_tree().get_nodes_in_group("sleep_tents"):
+		if not game.is_ancestor_of(tent) or not tent.is_visible_in_tree(): continue
+		var point: Vector3 = tent.to_local(game.player.global_position)
+		if absf(point.y) < 1.5 and Vector2(point.x, point.z).length() <= 2.8:
+			return tent
+	return null
+
 func nearby_action() -> String:
 	if game.riding or game.state != "idle": return ""
 	if Vector2(game.player.position.x - game.boat.position.x, game.player.position.z - game.boat.position.z).length() < 3.5 and game._shore_system.can_reach_boat(): return "Сесть в лодку"
 	if game.player.position.distance_to(game.world_definition.book_position) < 2.5: return "Читать"
 	if game.player.position.distance_to(game.world_definition.bed_position) < 2.5: return "Отдохнуть"
+	if nearby_tent(): return "Спать в палатке"
 	return ""
 
 func _interact() -> void:
@@ -325,7 +335,7 @@ func _interact() -> void:
 		game.book_open = true
 		game.book_page = 0
 		game._position_vr_ui()
-	elif nearby_action() == "Отдохнуть":
+	elif nearby_action() in ["Отдохнуть", "Спать в палатке"]:
 		game._show_sleep()
 	else:
 		game._show_message("E: книга на столе, кровать или лодка у причала.", 4)

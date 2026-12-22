@@ -191,8 +191,8 @@ func _update_watch_input() -> void:
 	if game.riding or game.state != "idle" or game.book_open or game.map_open: return
 	if not is_instance_valid(game.watch_label): return
 	if game.right_controller.global_position.distance_to(game.watch_label.global_position) > 0.18: return
-	if game.player.position.distance_to(game.world_definition.bed_position) >= 2.5:
-		game._show_message("Будильник можно установить рядом с кроватью.", 4)
+	if game.player.position.distance_to(game.world_definition.bed_position) >= 2.5 and not game._boat_system.nearby_tent():
+		game._show_message("Подойди к кровати или палатке, чтобы установить будильник.", 4)
 		return
 	game._show_sleep()
 

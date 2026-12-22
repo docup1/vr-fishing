@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://GLB/palatka.glb" id="1"]
+
+[sub_resource type="BoxShape3D" id="TentBody"]
+size = Vector3(2.55, 1.65, 2.85)
+
+[node name="Tent" type="StaticBody3D" groups=["sleep_tents"]]
+
+[node name="Canvas" parent="." instance=ExtResource("1")]
+position = Vector3(0, 1, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.825, 0)
+shape = SubResource("TentBody")

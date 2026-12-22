@@ -292,6 +292,7 @@ func _update_ui() -> void:
 			var target: Vector3 = game.boat.global_position + Vector3.UP * 0.8
 			if action == "Читать": target = game.world_definition.book_position
 			elif action == "Отдохнуть": target = game.world_definition.bed_position + Vector3.UP * 0.55
+			elif action == "Спать в палатке": target = game._boat_system.nearby_tent().global_position + Vector3.UP
 			if game.camera.is_position_in_frustum(target):
 				var point: Vector2 = game.camera.unproject_position(target)
 				var extent: Vector2 = game.get_viewport().get_visible_rect().size

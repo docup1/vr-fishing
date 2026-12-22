@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://jbvw4jpj6nj7"]
 
+[ext_resource type="PackedScene" path="res://scenes/world/tent.tscn" id="camp_tent"]
 [ext_resource type="Script" uid="uid://bybbwvjhu1jja" path="res://game.gd" id="1_0mywm"]
 [ext_resource type="PackedScene" path="res://scenes/world/prototype_world.tscn" id="2_7e16v"]
 [ext_resource type="Material" path="res://Materials/EA_Sky_Meadow.tres" id="4_cmecs"]
@@ -2765,6 +2766,9 @@ alternate = true
 [node name="ReedBank" type="Node3D" parent="Habitats/reeds" unique_id=586756747]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.8)
 
+[node name="Tent" parent="Habitats/reeds/ReedBank" instance=ExtResource("camp_tent")]
+position = Vector3(-1, 0.25, -6)
+
 [node name="Beach" type="CSGPolygon3D" parent="Habitats/reeds/ReedBank" unique_id=1739069559 groups=["lake_banks", "landing_banks"]]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.105, 0)
 polygon = PackedVector2Array(-25.995, 0.76, -24.645, 3.46, -23.316, 4.41, -19.94, 5.085, -18.42, 5.845, -16.395, 7.87, -14.686, 8.25, -10.634, 7.575, -8.545, 7.955, -5.17, 9.98, -2.891, 10.36, 1.836, 9.685, 4.115, 8.925, 7.49, 6.9, 9.769, 6.52, 14.496, 7.195, 17.154, 6.815, 21.881, 4.79, 23.59, 3.46, 24.94, 0.76, 24.37, -0.76, 20.995, -3.46, 18.906, -4.03, 14.854, -3.355, 12.576, -3.545, 8.524, -4.895, 6.056, -5.047, 1.329, -4.237, -1.139, -4.18, -5.191, -4.788, -7.659, -4.636, -12.386, -3.488, -14.665, -3.355, -18.041, -4.03, -19.94, -3.84, -23.316, -2.49, -24.645, -1.73, -25.995, -0.38)
@@ -2991,6 +2995,9 @@ night_clue = true
 [node name="OldLanding" type="Node3D" parent="Habitats/pier" unique_id=62599663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -10)
 
+[node name="Tent" parent="Habitats/pier/OldLanding" instance=ExtResource("camp_tent")]
+position = Vector3(-11, 0.25, -1)
+
 [node name="Beach" type="CSGPolygon3D" parent="Habitats/pier/OldLanding" unique_id=1884202841 groups=["lake_banks", "landing_banks"]]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.105, 0)
 polygon = PackedVector2Array(-19.665, 4.304, -18.315, 8.356, -16.796, 9.875, -12.744, 11.225, -10.655, 11.035, -7.279, 9.01, -5.191, 8.63, -1.139, 9.305, 1.519, 10.065, 6.921, 12.09, 9.389, 11.9, 12.765, 9.2, 14.095, 7.68, 15.445, 4.98, 15.445, 3.46, 14.095, 0.76, 12.766, -0.95, 9.389, -4.325, 7.68, -5.085, 4.98, -4.41, 3.46, -4.315, 0.76, -4.653, -1.139, -4.842, -5.191, -5.18, -7.09, -4.895, -9.79, -3.545, -11.499, -3.355, -14.876, -4.03, -16.585, -2.891, -19.285, 1.836)
@@ -3137,6 +3144,9 @@ night_clue = true
 
 [node name="DriftBank" type="Node3D" parent="Habitats/snags" unique_id=2114496926]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -10)
+
+[node name="Tent" parent="Habitats/snags/DriftBank" instance=ExtResource("camp_tent")]
+position = Vector3(11, 0.25, 2)
 
 [node name="Beach" type="CSGPolygon3D" parent="Habitats/snags/DriftBank" unique_id=1463982585 groups=["lake_banks", "landing_banks"]]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.105, 0)
@@ -3412,6 +3422,9 @@ transform = Transform3D(-0.138225, 0, 0.93989, 0, 0.95, 0, -0.93989, 0, -0.13822
 
 [node name="Land" type="Node3D" parent="Habitats/willow" unique_id=2024546427]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.3)
+
+[node name="Tent" parent="Habitats/willow/Land" instance=ExtResource("camp_tent")]
+position = Vector3(-3, 0.25, -5)
 
 [node name="Beach" type="CSGPolygon3D" parent="Habitats/willow/Land" unique_id=1894728550 groups=["lake_banks", "landing_banks"]]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.105, 0)
@@ -3731,6 +3744,9 @@ shape = SubResource("trunk")
 
 [node name="Land" type="Node3D" parent="Habitats/moon" unique_id=1589437907]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.3)
+
+[node name="Tent" parent="Habitats/moon/Land" instance=ExtResource("camp_tent")]
+position = Vector3(2, 0.25, -4)
 
 [node name="Beach" type="CSGPolygon3D" parent="Habitats/moon/Land" unique_id=1009945396 groups=["lake_banks", "landing_banks"]]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.105, 0)
