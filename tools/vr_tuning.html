@@ -29,7 +29,8 @@
 const groups = [
   ['Весла и посадка', ['oar_width','oar_height','oar_rest_angle','grip_length','blade_length','seat_height','grab_radius']],
   ['Движение лодки', ['stroke_direction','acceleration','player_mass','boat_mass','drag','turn','turn_drag','max_speed','water_depth']],
-  ['Рыбалка и отклик', ['hook_velocity','reel_radius','reel_speed','reel_direction','haptics']]
+  ['Рыбалка и отклик', ['hook_velocity','reel_radius','reel_speed','reel_direction','haptics']],
+  ['Интерфейс камеры VR', ['hud_y','hud_width','hud_height']]
 ];
 const sliders = new Map(), pending = new Map(), dragging = new Set();
 let connected = false, strokeDirection = -1;

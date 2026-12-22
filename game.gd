@@ -447,6 +447,7 @@ func _save_tuning() -> void:
 	_tuning_system.save_profile()
 
 func _process(delta: float) -> void:
+	if vr_active: _ui_system.update_camera_hud()
 	_session_system.update(delta)
 
 func _physics_process(delta: float) -> void:

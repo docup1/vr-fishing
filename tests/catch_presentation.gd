@@ -82,6 +82,10 @@ func run() -> void:
 		check(not view.active() and rig.transform.is_equal_approx(home), "camera returns after release")
 		if vr:
 			var hints = game.camera.get_node_or_null("ControllerHints")
+			for key in {"hud_y":0.2,"hud_width":3.0,"hud_height":1.8}:
+				check(game._tuning_system.set_remote_value(key, {"hud_y":0.2,"hud_width":3.0,"hud_height":1.8}[key]), "remote HUD adjustment")
+			game._ui_system.update_camera_hud()
+			check(hints.mesh.size.is_equal_approx(Vector2(3,1.8)) and is_equal_approx(hints.position.y,0.2), "live HUD size and offset")
 			check(hints != null and hints.get_parent() == game.camera and hints.material_override.no_depth_test, "controller hints follow the XR camera without occlusion")
 			game._show_message("Проверка подсказки", 3.0)
 			game._update_ui()

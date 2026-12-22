@@ -13,6 +13,15 @@ var last_page := -1
 var speaker: Label
 var shade: ColorRect
 var camera_notice: Label
+var camera_hud: MeshInstance3D
+
+func update_camera_hud() -> void:
+	if not is_instance_valid(camera_hud): return
+	var quad := camera_hud.mesh as QuadMesh
+	var dimensions := Vector2(game.tuning.hud_width, game.tuning.hud_height)
+	if not quad.size.is_equal_approx(dimensions): quad.size = dimensions
+	if not is_equal_approx(camera_hud.position.y, game.tuning.hud_y):
+		camera_hud.position.y = game.tuning.hud_y
 var dialogue_mouse_active := false
 var dialogue_previous_mouse_mode := Input.MOUSE_MODE_VISIBLE
 
@@ -71,6 +80,7 @@ func _build_ui() -> void:
 			hints.size = Vector2(hint_view.size)
 			var hud := MeshInstance3D.new()
 			hud.name = "ControllerHints"
+			camera_hud = hud
 			var quad := QuadMesh.new()
 			# Use a larger angular area than the world panel so hints remain
 			# readable near the edge of the headset view.
