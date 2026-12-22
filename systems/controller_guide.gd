@@ -10,21 +10,14 @@ func _draw():
 	for side in 2:
 		var left := side == 0
 		var x := 10 + side * 466
-		var title := "ЛЕВАЯ РУКА" if left else "ПРАВАЯ РУКА"
-		draw_string(font, Vector2(x,26),title,HORIZONTAL_ALIGNMENT_CENTER,454,20,INK)
-		var entries := [["stick","Идти","Выбор в меню"],["X","Действие","Войти / выйти"],["Y","Карта","Страницы"],["≡","Пауза","Вернуться"]] if left else [["stick","Поворот","На берегу"],["A","Книга","Подтвердить"],["B","Улов","Оставить рыбу"],["grip","Ящик","У крышки"]]
+		var panel := StyleBoxFlat.new()
+		panel.bg_color = INK
+		panel.set_corner_radius_all(16)
+		draw_style_box(panel, Rect2(x, 4, 454, 390))
+		var title := "L · ЛЕВЫЙ КОНТРОЛЛЕР" if left else "R · ПРАВЫЙ КОНТРОЛЛЕР"
+		draw_string(font, Vector2(x,33),title,HORIZONTAL_ALIGNMENT_CENTER,454,20,SUN)
+		device(Vector2(x+227,143), left, "", 1.15)
+		var entries := ["Стик · ходьба", "X · действие / выбор", "Y · карта", "Меню · пауза"] if left else ["Стик · поворот", "A · книга / выбор", "B · улов / назад", "Захват · предметы"]
 		for i in 4:
-			var p := Vector2(x+(i%2)*230,39+floori(i/2.0)*118)
-			tile(p,222,left,entries[i])
-	tile(Vector2(10,284),454,true,["grip","Вёсла и удочка","Взять у рукояти"])
-	tile(Vector2(476,284),454,false,["","Заброс без кнопки","Замах назад и вперёд"])
-	draw_string(font,Vector2(0,429),"Задний курок убирает удочку. При поклёвке зажми его свободной рукой у катушки.",HORIZONTAL_ALIGNMENT_CENTER,940,18,INK)
-
-func tile(p: Vector2, width: float, left: bool, entry: Array):
-	var panel := StyleBoxFlat.new()
-	panel.bg_color = INK
-	panel.set_corner_radius_all(14)
-	draw_style_box(panel,Rect2(p,Vector2(width,110)))
-	device(p+Vector2(47,55), left, entry[0],0.68)
-	draw_string(ThemeDB.fallback_font,p+Vector2(91,49),entry[1],HORIZONTAL_ALIGNMENT_LEFT,width-94,19,SHELL)
-	draw_string(ThemeDB.fallback_font,p+Vector2(91,76),entry[2],HORIZONTAL_ALIGNMENT_LEFT,width-94,16,SUN)
+			draw_string(font,Vector2(x+24+(i%2)*210,263+floori(i/2.0)*43),entries[i],HORIZONTAL_ALIGNMENT_LEFT,205,18,SHELL)
+	draw_string(font,Vector2(0,426),"Меню: наведи луч и нажми X или A. Заброс: удерживай указательный курок при взмахе.",HORIZONTAL_ALIGNMENT_CENTER,940,18,INK)

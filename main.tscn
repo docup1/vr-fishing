@@ -2355,7 +2355,6 @@ mesh = SubResource("CapsuleMesh_mjc4a")
 
 [node name="Glove" parent="Player/Origin/Left" unique_id=1216873145 instance=ExtResource("26_v2gva")]
 process_physics_priority = -70
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 20)
 
 [node name="Wrist" type="BoneAttachment3D" parent="Player/Origin/Left" unique_id=526169253]
 transform = Transform3D(1, -1.8307694e-05, 1.526405e-08, 1.5267688e-08, 0.0016677378, 0.99999857, -1.8307695e-05, -0.9999985, 0.001667738, 3.8642522e-08, -1.8697472e-05, 0.027175574)
@@ -2387,7 +2386,6 @@ mesh = SubResource("CapsuleMesh_tgbeu")
 
 [node name="Glove" parent="Player/Origin/Right" unique_id=2006246539 instance=ExtResource("31_6f2u1")]
 process_physics_priority = -70
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 20)
 
 [node name="DesktopCamera" type="Camera3D" parent="Player" unique_id=1539645373]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)

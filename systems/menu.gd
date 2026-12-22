@@ -82,6 +82,7 @@ func open(next_mode: String):
 	rebuild()
 
 func close():
+	hide_rays()
 	game.get_tree().paused = false
 	if is_instance_valid(game.vr_ui_screen): game.vr_ui_screen.material_override.no_depth_test = false
 	game.camera.current = true
@@ -95,14 +96,74 @@ func close():
 	Input.mouse_mode = old_mouse_mode
 	game.vr_row_tracking = [false, false]
 
+var rays: Array[MeshInstance3D] = []
+var hovered := -1
+var ray_targets := [-1, -1]
+
+func setup_rays() -> void:
+	for controller in [game.left_controller, game.right_controller]:
+		var ray := MeshInstance3D.new()
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = 0.0015
+		mesh.bottom_radius = 0.0015
+		mesh.height = 1.0
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = Color("ffd075")
+		ray.mesh = mesh
+		ray.material_override = material
+		controller.add_child(ray)
+		ray.visible = false
+		rays.append(ray)
+
 func update_vr_input() -> void:
-	if not game.vr_active or game.vr_simulator or not root.visible: return
-	var stick: Vector2 = game.left_controller.get_vector2("primary")
-	if absf(stick.y) < 0.35:
-		vr_stick_ready = true
-	elif vr_stick_ready and absf(stick.y) > 0.7:
-		move_selection(1 if stick.y > 0.0 else -1)
-		vr_stick_ready = false
+	if not game.vr_active or not root.visible: return
+	game._vr_system.update_hand_visibility()
+	if rays.is_empty(): setup_rays()
+	hovered = -1
+	ray_targets = [-1, -1]
+	if not is_instance_valid(game.vr_ui_screen): return
+	var screen: MeshInstance3D = game.vr_ui_screen
+	var quad := screen.mesh as QuadMesh
+	for i in 2:
+		var controller: XRController3D = game.left_controller if i == 0 else game.right_controller
+		var ray := rays[i]
+		ray.visible = false
+		if not game.vr_simulator and not controller.get_is_active(): continue
+		var origin: Vector3 = screen.to_local(controller.global_position)
+		var direction: Vector3 = screen.global_basis.inverse() * (-controller.global_basis.z)
+		if absf(direction.z) < 0.0001: continue
+		var distance := -origin.z / direction.z
+		if distance <= 0 or distance > 10: continue
+		var hit := origin + direction * distance
+		var uv := Vector2(hit.x / quad.size.x + 0.5, 0.5 - hit.y / quad.size.y)
+		var end: Vector3 = screen.to_global(hit)
+		var local_end: Vector3 = controller.to_local(end)
+		ray.position = local_end * 0.5
+		ray.quaternion = Quaternion(Vector3.UP, local_end.normalized())
+		ray.scale = Vector3(1, local_end.length(), 1)
+		ray.visible = true
+		if not Rect2(Vector2.ZERO, Vector2.ONE).has_point(uv): continue
+		var point := uv * Vector2(game.vr_ui_viewport.size)
+		for j in buttons.size():
+			if not buttons[j].disabled and buttons[j].get_global_rect().has_point(point):
+				ray_targets[i] = j
+				if hovered < 0: hovered = j
+				break
+	if hovered >= 0:
+		selection = hovered
+		buttons[selection].grab_focus()
+
+func select_ray(hand: int) -> void:
+	var target: int = ray_targets[hand]
+	if target >= 0 and target < buttons.size() and not buttons[target].disabled:
+		selection = target
+		select()
+
+func hide_rays() -> void:
+	hovered = -1
+	ray_targets = [-1, -1]
+	for ray in rays: ray.hide()
 
 func rebuild():
 	var column = title.get_parent()

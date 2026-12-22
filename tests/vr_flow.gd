@@ -42,6 +42,12 @@ func run_test() -> void:
 	check(game.camera is XRCamera3D, "tracked stereo camera")
 	check(game.left_controller.tracker == "left_hand" and game.right_controller.tracker == "right_hand", "controller trackers")
 	check(game.vr_hand_anchors.size() == 2 and game.vr_hand_anchors[0].collision_mask == 1, "physical hand anchors collide with world")
+	await physics_frame
+	await physics_frame
+	for i in 2:
+		var controller: Node3D = game.left_controller if i == 0 else game.right_controller
+		check(game.hand_visuals[i].global_position.distance_to(controller.global_position) < 0.1, "glove follows its controller")
+
 	check(game.rod.get_parent() == game.boat_hull and game.rod.visible, "rod starts on the boat within reach of either hand")
 	check(game.fish_model.name == "Fish1" and game.fish_model.get_child_count() >= 2, "downloaded fish is used in catch dialogue")
 	var rod_model := game.rod.get_child(0) as Node3D
@@ -295,6 +301,25 @@ func run_test() -> void:
 	check(game.box_open, "grip opens box")
 	game._on_vr_left_button("menu_button")
 	check(game._menu_system.root.visible and not game.box_open, "pause opens and closes catch box in VR")
+	await process_frame
+	await process_frame
+	game._menu_system.update_vr_input()
+	check(game.hand_visuals.size() == 2, "both tracked glove nodes exist")
+	var screen: MeshInstance3D = game.vr_ui_screen
+	var button: Button = game._menu_system.buttons[1]
+	var uv: Vector2 = button.get_global_rect().get_center() / Vector2(game.vr_ui_viewport.size)
+	var quad: QuadMesh = screen.mesh
+	var target: Vector3 = screen.to_global(Vector3((uv.x-0.5)*quad.size.x, (0.5-uv.y)*quad.size.y, 0))
+	var controller_pose: Transform3D = game.left_controller.global_transform
+	game.vr_simulator = true
+	game._menu_system.update_vr_input()
+	check(game.hand_visuals[0].visible and game.hand_visuals[1].visible, "hands remain visible in paused VR menus")
+	game.left_controller.global_position = target + screen.global_basis.z.normalized() * 0.4
+	game.left_controller.global_basis = Basis.looking_at(target-game.left_controller.global_position, Vector3.UP)
+	game._menu_system.update_vr_input()
+	check(game._menu_system.hovered == 1, "controller ray highlights the pointed button")
+	game.left_controller.global_transform = controller_pose
+	game.vr_simulator = false
 	var pause_pose: Transform3D = game.camera.global_transform
 	var menu_anchor: Transform3D = game.vr_ui_screen.global_transform
 	var paused_clock: float = game.clock_minutes
